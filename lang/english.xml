@@ -4607,5 +4607,12 @@
 		<Replace Tag="LOC_CCB_QUEUE_MULTI_TT_ON" Language="en_US">
 			<Text>X5 multi-queue: ON. Clicking a unit/building/project in the queue (or multi-queue) adds 5 copies at once (does not apply to purchases, wonders or districts). Click again to turn off.</Text>
 		</Replace>
+	<!-- 2026-10-16 CCB Carrier supply aura (friendly/allied ships within 1 tile heal as if in friendly territory) -->
+	<Replace Tag="LOC_ABILITY_CCB_CARRIER_SUPPLY_AURA_NAME" Language="en_US">
+		<Text>Resupply Aura</Text>
+	</Replace>
+	<Replace Tag="LOC_ABILITY_CCB_CARRIER_SUPPLY_AURA_DESCRIPTION" Language="en_US">
+		<Text>Adjacent friendly and allied ships heal extra HP each turn, enough to match healing inside friendly territory even in neutral or enemy waters.</Text>
+	</Replace>
 </LocalizedText>
 </GameData>

@@ -4326,6 +4326,137 @@ function OnCityBuiltExtraUiClean(iPlayerID, iCityID, iX, iY)
 end
 
 
+
+-- ===========================================================================
+-- 2026/10/16 CCB：舰载机交战 → 航空母舰获得「该机所得经验的一半」（用户需求）
+--
+-- 需求原文：「航母里存放的飞机进行战斗交互时，能为航空母舰提供单位经验值，
+--            经验值等同于飞机交战产生经验值的一半。」
+--
+-- 实现要点（Lua 没有"经验变化"事件，本体全库也没有 UnitExperienceChanged）：
+--   ① GameEvents.OnCombatOccurred(attackerPlayerID, attackerUnitID, defenderPlayerID,
+--      defenderUnitID, attackerDistrictID, defenderDistrictID) —— 攻击方/防守方都检查
+--      （舰载机可能主动出击，也可能被防空/拦截打）
+--   ② 用「经验前后差值」算增量：缓存上一次看到的经验点数 → delta = 现在 - 上次
+--      （引擎何时结算经验不确定，所以战斗里只做"能算就算"，算不到就等下一回合兜底）
+--   ③ 兜底：每回合开始扫描所有玩家的空军单位，把漏掉的增量补结算
+--   ④ 反查母舰：遍历该玩家 GetAirSlots()>0 的单位，看目标机是否在其 GetAirUnits() 里
+--   ⑤ 只给 floor(delta / 2)；delta<=0（例如升级后进度归零）时仅刷新缓存
+--
+-- ⚠ 多人局注意：本段会在每个客户端各跑一次。若实测出现"经验翻倍"，
+--    把 CCB_CARRIER_XP_LOCAL_PLAYER_ONLY 改成 true（只结算本地玩家的航母）。
+-- ===========================================================================
+local g_CarrierXpCache                 = {};      -- [playerID][unitID] = 上次记录的经验点数
+local CCB_CARRIER_XP_DEBUG             = false;   -- 调试点：true 时打印每次结算
+local CCB_CARRIER_XP_LOCAL_PLAYER_ONLY = false;   -- 多人去重开关（见上方 ⚠）
+
+local function CCB_IsAirUnit(pUnit)
+	local kUnitInfo = GameInfo.Units[pUnit:GetUnitType()];
+	return kUnitInfo ~= nil and kUnitInfo.Domain == "DOMAIN_AIR";
+end
+
+-- 反查：这架舰载机现在停在谁身上（没停在任何航母上 → nil）
+local function CCB_GetCarrierOfAirUnit(pPlayer, pAirUnit)
+	local iAirID = pAirUnit:GetID();
+	for _, pUnit in pPlayer:GetUnits():Members() do
+		if (pUnit:GetAirSlots() > 0) then
+			local bHasAirUnits, tAirUnits = pUnit:GetAirUnits();
+			if (bHasAirUnits and tAirUnits ~= nil) then
+				for _, pStored in ipairs(tAirUnits) do
+					if (pStored:GetID() == iAirID) then
+						return pUnit;
+					end
+				end
+			end
+		end
+	end
+	return nil;
+end
+
+-- 结算一架舰载机的经验增量：把一半转给它的航母
+--   bGrant == false 时只刷新缓存（首次见到该机）
+local function CCB_SyncCarrierXp(playerID, pAirUnit, bGrant)
+	if (pAirUnit == nil or pAirUnit:IsDead() or pAirUnit:IsDelayedDeath()) then
+		return;
+	end
+	local iXpNow = pAirUnit:GetExperiencePoints();
+	if (iXpNow == nil) then
+		return;
+	end
+
+	g_CarrierXpCache[playerID] = g_CarrierXpCache[playerID] or {};
+	local iUnitID = pAirUnit:GetID();
+	local iXpPrev = g_CarrierXpCache[playerID][iUnitID];
+
+	if (iXpPrev == nil or bGrant == false) then
+		g_CarrierXpCache[playerID][iUnitID] = iXpNow;
+		return;
+	end
+
+	local iDelta = iXpNow - iXpPrev;
+	if (iDelta <= 0) then
+		-- 没有涨（或升级后进度归零）→ 只刷新缓存
+		g_CarrierXpCache[playerID][iUnitID] = iXpNow;
+		return;
+	end
+
+	local pPlayer = Players[playerID];
+	if (pPlayer == nil) then
+		return;
+	end
+	if (CCB_CARRIER_XP_LOCAL_PLAYER_ONLY and Game.GetLocalPlayer() >= 0 and Game.GetLocalPlayer() ~= playerID) then
+		return;
+	end
+
+	local pCarrier = CCB_GetCarrierOfAirUnit(pPlayer, pAirUnit);
+	if (pCarrier == nil) then
+		-- 出击途中暂时不在机库里 → 缓存不动，等下一回合兜底重试
+		return;
+	end
+
+	local iGrant = math.floor(iDelta * 0.5);
+	if (iGrant > 0) then
+		pCarrier:ChangeExperience(iGrant);
+		if (CCB_CARRIER_XP_DEBUG) then
+			print("[CCB-CarrierXP] unit=" .. tostring(iUnitID) .. " gain=" .. tostring(iDelta) ..
+				" -> carrier=" .. tostring(pCarrier:GetID()) .. " +" .. tostring(iGrant));
+		end
+	end
+	g_CarrierXpCache[playerID][iUnitID] = iXpNow;
+end
+
+function OnCCBCarrierXpCombat(attackerPlayerID, attackerUnitID, defenderPlayerID, defenderUnitID,
+		attackerDistrictID, defenderDistrictID)
+	local tSides = { { attackerPlayerID, attackerUnitID }, { defenderPlayerID, defenderUnitID } };
+	for _, tSide in ipairs(tSides) do
+		local pid = tSide[1];
+		local uid = tSide[2];
+		if (pid ~= nil and pid ~= NO_PLAYER and uid ~= nil and uid ~= NO_UNIT) then
+			local pPlayer = Players[pid];
+			if (pPlayer ~= nil) then
+				local pUnit = pPlayer:GetUnits():FindID(uid);
+				if (pUnit ~= nil and CCB_IsAirUnit(pUnit)) then
+					CCB_SyncCarrierXp(pid, pUnit, true);
+				end
+			end
+		end
+	end
+end
+
+-- 兜底：每回合开始把"漏算"的舰载机经验补结算（战斗里结算不到的都在这补）
+function OnCCBCarrierXpTurnStart()
+	for _, pPlayer in ipairs(Players) do
+		if (pPlayer ~= nil and pPlayer:IsAlive()) then
+			local playerID = pPlayer:GetID();
+			for _, pUnit in pPlayer:GetUnits():Members() do
+				if (CCB_IsAirUnit(pUnit)) then
+					CCB_SyncCarrierXp(playerID, pUnit, true);
+				end
+			end
+		end
+	end
+end
+
 -- ===========================================================================
 --	Initialize
 -- ===========================================================================
@@ -4359,6 +4490,10 @@ function Initialize()
 	GameEvents.OnGameTurnStarted.Add(MacedonUpdateRemainingTurns);
 
 	GameEvents.OnCombatOccurred.Add(OnMonkCombatOccurred);
+
+	-- 2026/10/16 CCB：舰载机交战 → 航母获得一半经验（见 OnCCBCarrierXpCombat）
+	GameEvents.OnCombatOccurred.Add(OnCCBCarrierXpCombat);
+	GameEvents.OnGameTurnStarted.Add(OnCCBCarrierXpTurnStart);
 
 	GameEvents.CityConquered.Add(OnMacedonConqueredCity);
 

@@ -9088,5 +9088,12 @@
 		<Replace Tag="LOC_CCB_QUEUE_MULTI_TT_ON" Language="zh_Hans_CN">
 			<Text>X5 连点：开启。在队列（多队列）中点击单位/建筑/项目会连续排入 5 个（不作用于购买、奇观与区域）。再点一次关闭。</Text>
 		</Replace>
+	<!-- 2026-10-16 CCB 航母补给光环（用户需求：航母 1 环内的己方/同盟船只按己方领土水平回血） -->
+	<Replace Tag="LOC_ABILITY_CCB_CARRIER_SUPPLY_AURA_NAME" Language="zh_Hans_CN">
+		<Text>补给光环</Text>
+	</Replace>
+	<Replace Tag="LOC_ABILITY_CCB_CARRIER_SUPPLY_AURA_DESCRIPTION" Language="zh_Hans_CN">
+		<Text>相邻的己方与同盟船只每回合额外回复生命值；在中立水域或敌方水域时，其恢复量等同于停泊在己方领土内。</Text>
+	</Replace>
 </LocalizedText>
 </GameData>

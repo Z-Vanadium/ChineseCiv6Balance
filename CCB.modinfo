@@ -1105,6 +1105,14 @@
 		     原版那条 STAUEZEUS_ANTI_CAVALRY_PRODUCTION 的 EraType=NO_ERA（不限时代）；
 		     摘掉它，改按 5 个时代（远古/古典/中世纪/文艺复兴/工业）各挂一条，写法照抄原版政策线
 		     LoadOrder 11698：排在 BBG/CCB 常规批次（11600~11670）之后 -->
+		<!-- CCB 航母补给光环（2026-10-16 用户需求）：纯数据 —— 单位能力 + 4 条回血修正器 + 需求集
+		     实现 = sql/Base/CCB_CarrierSupplyAura.sql（LoadOrder 11697，排在常规平衡批次之后） -->
+		<UpdateDatabase id="CCB_CarrierSupplyAura">
+			<Properties>
+				<LoadOrder>11697</LoadOrder>
+			</Properties>
+			<File>sql/Base/CCB_CarrierSupplyAura.sql</File>
+		</UpdateDatabase>
 		<UpdateDatabase id="CCB_StatueOfZeus">
 			<Properties>
 				<LoadOrder>11698</LoadOrder>
@@ -1796,6 +1804,7 @@
 		<File>sql/Base/CCB_SteamPower.sql</File>
 		<File>sql/Base/CCB_StatueOfZeus.sql</File>
 		<File>sql/Base/CCB_ReinforcedFort.sql</File>
+		<File>sql/Base/CCB_CarrierSupplyAura.sql</File>
 		<File>sql/Base/CCB_PlantedForest.sql</File>
 		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>scripts/ccb_legacycards.lua</File>
