@@ -4614,5 +4614,12 @@
 	<Replace Tag="LOC_ABILITY_CCB_CARRIER_SUPPLY_AURA_DESCRIPTION" Language="en_US">
 		<Text>Adjacent friendly and allied ships heal extra HP each turn, enough to match healing inside friendly territory even in neutral or enemy waters.</Text>
 	</Replace>
+	<!-- 2026-10-16 CCB Mobile SAM: +20 anti-air strength once Lasers is researched (105 -> 125) -->
+	<Replace Tag="LOC_ABILITY_CCB_MOBILE_SAM_LASER_AA_NAME" Language="en_US">
+		<Text>Laser Guidance Upgrade</Text>
+	</Replace>
+	<Replace Tag="LOC_ABILITY_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="en_US">
+		<Text>+20 Anti-Air Strength after researching Lasers.</Text>
+	</Replace>
 </LocalizedText>
 </GameData>

@@ -147,7 +147,9 @@ INSERT INTO RequirementSetRequirements(RequirementSetId, RequirementId) VALUES
 -- 16/12/23 Mobile SAM buff 110 anti air
 -- 29/03/25 5 movement (from 3)
 -- 30/06/25 SAM 125 anti air (stop all nukes)
-UPDATE Units SET AntiAirCombat=125, BaseMoves=5 WHERE UnitType='UNIT_MOBILE_SAM';
+-- 2026/10/16 用户需求：解锁制导系统时只有 105 防空；完成「激光」后再 +20 = 125
+--   （+20 那一段见 sql/Base/CCB_MobileSam.sql，不要把这里改回去）
+UPDATE Units SET AntiAirCombat=105, BaseMoves=5 WHERE UnitType='UNIT_MOBILE_SAM';
 
 -- 2026/08/07 战舰防空降低至 85（从90）
 UPDATE Units SET AntiAirCombat=85 WHERE UnitType='UNIT_BATTLESHIP';

@@ -1107,6 +1107,14 @@
 		     LoadOrder 11698：排在 BBG/CCB 常规批次（11600~11670）之后 -->
 		<!-- CCB 航母补给光环（2026-10-16 用户需求）：纯数据 —— 单位能力 + 4 条回血修正器 + 需求集
 		     实现 = sql/Base/CCB_CarrierSupplyAura.sql（LoadOrder 11697，排在常规平衡批次之后） -->
+		<!-- CCB 防空导弹车：制导系统解锁时防空 105，完成「激光」后 +20 = 125（2026-10-16 用户需求）
+		     基础值在 sql/Base/Units.sql；本文件只做「激光后 +20」的授予链 -->
+		<UpdateDatabase id="CCB_MobileSam">
+			<Properties>
+				<LoadOrder>11696</LoadOrder>
+			</Properties>
+			<File>sql/Base/CCB_MobileSam.sql</File>
+		</UpdateDatabase>
 		<UpdateDatabase id="CCB_CarrierSupplyAura">
 			<Properties>
 				<LoadOrder>11697</LoadOrder>
@@ -1804,6 +1812,7 @@
 		<File>sql/Base/CCB_SteamPower.sql</File>
 		<File>sql/Base/CCB_StatueOfZeus.sql</File>
 		<File>sql/Base/CCB_ReinforcedFort.sql</File>
+		<File>sql/Base/CCB_MobileSam.sql</File>
 		<File>sql/Base/CCB_CarrierSupplyAura.sql</File>
 		<File>sql/Base/CCB_PlantedForest.sql</File>
 		<File>sql/Base/CCB_PlantedForestRules.sql</File>
