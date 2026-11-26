@@ -4329,63 +4329,146 @@ end
 
 -- ===========================================================================
 -- 2026/10/16 CCB：舰载机交战 → 航空母舰获得「该机所得经验的一半」（用户需求）
+-- 2026/10/16 修订 v2：修正 gameplay/UI 两套 API 混用导致的运行时报错（见下）
 --
--- 需求原文：「航母里存放的飞机进行战斗交互时，能为航空母舰提供单位经验值，
---            经验值等同于飞机交战产生经验值的一半。」
+-- 【踩过的坑 —— gameplay 与 UI 的 Lua API 名字不是一套】
+--   · 单位类型：gameplay 用 pUnit:GetType()        （UI 才是 GetUnitType()）
+--   · 经验读写：gameplay 必须走 XP 对象
+--         pUnit:GetExperience():GetExperiencePoints()
+--         pUnit:GetExperience():ChangeExperience(n)      （UI 才是 pUnit:ChangeExperience()）
+--   证据：本文件 L561-580、L1257-1258 的既有写法；v1 用错了名字 → 每回合
+--   "function expected instead of nil"，整段扫描直接挂掉，航母永远拿不到经验。
+--   → 本版全部改成「gameplay 正确名称为主 + 另一种名字兜底 + pcall 保护」，
+--     即使某个方法在这台机器上不可用，也只降级、不刷错误。
 --
--- 实现要点（Lua 没有"经验变化"事件，本体全库也没有 UnitExperienceChanged）：
---   ① GameEvents.OnCombatOccurred(attackerPlayerID, attackerUnitID, defenderPlayerID,
---      defenderUnitID, attackerDistrictID, defenderDistrictID) —— 攻击方/防守方都检查
---      （舰载机可能主动出击，也可能被防空/拦截打）
---   ② 用「经验前后差值」算增量：缓存上一次看到的经验点数 → delta = 现在 - 上次
---      （引擎何时结算经验不确定，所以战斗里只做"能算就算"，算不到就等下一回合兜底）
---   ③ 兜底：每回合开始扫描所有玩家的空军单位，把漏掉的增量补结算
---   ④ 反查母舰：遍历该玩家 GetAirSlots()>0 的单位，看目标机是否在其 GetAirUnits() 里
---   ⑤ 只给 floor(delta / 2)；delta<=0（例如升级后进度归零）时仅刷新缓存
---
--- ⚠ 多人局注意：本段会在每个客户端各跑一次。若实测出现"经验翻倍"，
---    把 CCB_CARRIER_XP_LOCAL_PLAYER_ONLY 改成 true（只结算本地玩家的航母）。
+-- 【逻辑】① GameEvents.OnCombatOccurred（攻守双方都查，舰载机主动出击/被打都算）
+--         ② 用「经验前后差值」算增量（本机无"经验变化"事件），给航母 floor(delta/2)
+--         ③ 每回合开始兜底扫描一次，补算战斗里没算到的
+--         ④ 反查母舰：GetAirSlots()>0 的单位里找 GetAirUnits() 含该机的；失败再试 GetParentID()
 -- ===========================================================================
 local g_CarrierXpCache                 = {};      -- [playerID][unitID] = 上次记录的经验点数
-local CCB_CARRIER_XP_DEBUG             = false;   -- 调试点：true 时打印每次结算
-local CCB_CARRIER_XP_LOCAL_PLAYER_ONLY = false;   -- 多人去重开关（见上方 ⚠）
+local CCB_CARRIER_XP_DEBUG             = false;   -- true = 每次结算打印一行
+local CCB_CARRIER_XP_LOCAL_PLAYER_ONLY = false;   -- 多人去重开关（若经验翻倍就改 true）
+local g_CarrierXpDiagDone              = false;   -- 能力探测只打印一次
+local CCB_unpack                       = unpack or table.unpack;
+
+-- 只看方法是否存在（不调用，零副作用）
+local function CCB_HasMethod(obj, name)
+	if (obj == nil) then return false; end
+	local ok, fn = pcall(function() return obj[name]; end);
+	return ok and type(fn) == "function";
+end
+
+-- 安全取方法：名字不存在 / 调用抛错 → 返回 (nil, false)，绝不 raise
+local function CCB_TryMethod(obj, name, ...)
+	if (obj == nil) then return nil, false; end
+	local ok, fn = pcall(function() return obj[name]; end);
+	if (not ok or type(fn) ~= "function") then return nil, false; end
+	local args = { ... };
+	local ok2, r1 = pcall(function() return fn(obj, CCB_unpack(args)); end);
+	if (not ok2) then return nil, false; end
+	return r1, true;
+end
+
+-- 单位信息：gameplay 用 GetType()，UI 用 GetUnitType()，两种都试
+local function CCB_GetUnitInfo(pUnit)
+	local iType, bOk = CCB_TryMethod(pUnit, "GetType");
+	if (not bOk or iType == nil) then
+		iType = CCB_TryMethod(pUnit, "GetUnitType");
+	end
+	if (iType == nil or iType < 0) then return nil; end
+	return GameInfo.Units[iType];
+end
 
 local function CCB_IsAirUnit(pUnit)
-	local kUnitInfo = GameInfo.Units[pUnit:GetUnitType()];
+	local kUnitInfo = CCB_GetUnitInfo(pUnit);
 	return kUnitInfo ~= nil and kUnitInfo.Domain == "DOMAIN_AIR";
+end
+
+-- 读经验：gameplay 走 pUnit:GetExperience():GetExperiencePoints()
+local function CCB_GetXp(pUnit)
+	local pExp = CCB_TryMethod(pUnit, "GetExperience");
+	if (pExp ~= nil) then
+		local iXp, bOk = CCB_TryMethod(pExp, "GetExperiencePoints");
+		if (bOk and iXp ~= nil) then return iXp; end
+	end
+	local iXp2, bOk2 = CCB_TryMethod(pUnit, "GetExperiencePoints");   -- UI 侧写法兜底
+	if (bOk2) then return iXp2; end
+	return nil;
+end
+
+-- 加经验：gameplay 走 pUnit:GetExperience():ChangeExperience(n)
+local function CCB_GrantXp(pUnit, iAmount)
+	local pExp = CCB_TryMethod(pUnit, "GetExperience");
+	if (pExp ~= nil) then
+		local _, bOk = CCB_TryMethod(pExp, "ChangeExperience", iAmount);
+		if (bOk) then return true; end
+	end
+	local _, bOk2 = CCB_TryMethod(pUnit, "ChangeExperience", iAmount);  -- UI 侧写法兜底
+	return bOk2 == true;
 end
 
 -- 反查：这架舰载机现在停在谁身上（没停在任何航母上 → nil）
 local function CCB_GetCarrierOfAirUnit(pPlayer, pAirUnit)
-	local iAirID = pAirUnit:GetID();
+	local iAirID = CCB_TryMethod(pAirUnit, "GetID");
+	if (iAirID == nil) then return nil; end
+
 	for _, pUnit in pPlayer:GetUnits():Members() do
-		if (pUnit:GetAirSlots() > 0) then
-			local bHasAirUnits, tAirUnits = pUnit:GetAirUnits();
-			if (bHasAirUnits and tAirUnits ~= nil) then
-				for _, pStored in ipairs(tAirUnits) do
-					if (pStored:GetID() == iAirID) then
+		local iSlots, bSlotsOk = CCB_TryMethod(pUnit, "GetAirSlots");
+		if (bSlotsOk and iSlots ~= nil and iSlots > 0) then
+			local ok, tAir = pcall(function()
+				local bHas, tList = pUnit:GetAirUnits();
+				if (bHas and tList ~= nil) then return tList; end
+				return nil;
+			end);
+			if (ok and tAir ~= nil) then
+				for _, pStored in ipairs(tAir) do
+					if (CCB_TryMethod(pStored, "GetID") == iAirID) then
 						return pUnit;
 					end
 				end
 			end
 		end
 	end
+
+	-- 兜底：有些版本能直接拿到"父单位"（即运输/母舰）
+	local iParent = CCB_TryMethod(pAirUnit, "GetParentID");
+	if (iParent ~= nil and iParent >= 0) then
+		local pParent = pPlayer:GetUnits():FindID(iParent);
+		if (pParent ~= nil) then return pParent; end
+	end
 	return nil;
 end
 
+-- 能力探测（只打印一次，写进 Lua.log，方便失败时定位缺哪个方法）
+local function CCB_CarrierXpDiag(pUnit, playerID)
+	if (g_CarrierXpDiagDone or pUnit == nil) then return; end
+	g_CarrierXpDiagDone = true;
+	local pExp, bHasExp = CCB_TryMethod(pUnit, "GetExperience");
+	local parts = {
+		"unit.GetType=" .. tostring(CCB_HasMethod(pUnit, "GetType")),
+		"unit.GetUnitType=" .. tostring(CCB_HasMethod(pUnit, "GetUnitType")),
+		"unit.GetExperience=" .. tostring(bHasExp and pExp ~= nil),
+		"exp.GetExperiencePoints=" .. tostring(CCB_HasMethod(pExp, "GetExperiencePoints")),
+		"exp.ChangeExperience=" .. tostring(CCB_HasMethod(pExp, "ChangeExperience")),
+		"unit.ChangeExperience=" .. tostring(CCB_HasMethod(pUnit, "ChangeExperience")),
+		"unit.GetAirSlots=" .. tostring(CCB_HasMethod(pUnit, "GetAirSlots")),
+		"unit.GetAirUnits=" .. tostring(CCB_HasMethod(pUnit, "GetAirUnits")),
+	};
+	print("[CCB-CarrierXP] 能力探测 " .. table.concat(parts, " | "));
+end
+
 -- 结算一架舰载机的经验增量：把一半转给它的航母
---   bGrant == false 时只刷新缓存（首次见到该机）
 local function CCB_SyncCarrierXp(playerID, pAirUnit, bGrant)
-	if (pAirUnit == nil or pAirUnit:IsDead() or pAirUnit:IsDelayedDeath()) then
-		return;
-	end
-	local iXpNow = pAirUnit:GetExperiencePoints();
-	if (iXpNow == nil) then
-		return;
-	end
+	if (pAirUnit == nil) then return; end
+	if (CCB_TryMethod(pAirUnit, "IsDead") == true) then return; end
+	if (CCB_TryMethod(pAirUnit, "IsDelayedDeath") == true) then return; end
+
+	local iUnitID = CCB_TryMethod(pAirUnit, "GetID");
+	local iXpNow = CCB_GetXp(pAirUnit);
+	if (iUnitID == nil or iXpNow == nil) then return; end
 
 	g_CarrierXpCache[playerID] = g_CarrierXpCache[playerID] or {};
-	local iUnitID = pAirUnit:GetID();
 	local iXpPrev = g_CarrierXpCache[playerID][iUnitID];
 
 	if (iXpPrev == nil or bGrant == false) then
@@ -4395,31 +4478,26 @@ local function CCB_SyncCarrierXp(playerID, pAirUnit, bGrant)
 
 	local iDelta = iXpNow - iXpPrev;
 	if (iDelta <= 0) then
-		-- 没有涨（或升级后进度归零）→ 只刷新缓存
-		g_CarrierXpCache[playerID][iUnitID] = iXpNow;
+		g_CarrierXpCache[playerID][iUnitID] = iXpNow;   -- 没涨 / 升级后归零 → 只刷新
 		return;
 	end
 
 	local pPlayer = Players[playerID];
-	if (pPlayer == nil) then
-		return;
-	end
+	if (pPlayer == nil) then return; end
 	if (CCB_CARRIER_XP_LOCAL_PLAYER_ONLY and Game.GetLocalPlayer() >= 0 and Game.GetLocalPlayer() ~= playerID) then
 		return;
 	end
 
 	local pCarrier = CCB_GetCarrierOfAirUnit(pPlayer, pAirUnit);
 	if (pCarrier == nil) then
-		-- 出击途中暂时不在机库里 → 缓存不动，等下一回合兜底重试
-		return;
+		return;   -- 出击途中不在机库 → 缓存不动，等下一回合兜底重试
 	end
 
 	local iGrant = math.floor(iDelta * 0.5);
-	if (iGrant > 0) then
-		pCarrier:ChangeExperience(iGrant);
+	if (iGrant > 0 and CCB_GrantXp(pCarrier, iGrant)) then
 		if (CCB_CARRIER_XP_DEBUG) then
-			print("[CCB-CarrierXP] unit=" .. tostring(iUnitID) .. " gain=" .. tostring(iDelta) ..
-				" -> carrier=" .. tostring(pCarrier:GetID()) .. " +" .. tostring(iGrant));
+			print("[CCB-CarrierXP] 飞机 unit=" .. tostring(iUnitID) .. " 得经验 " .. tostring(iDelta) ..
+				" → 航母 " .. tostring(CCB_TryMethod(pCarrier, "GetID")) .. " +" .. tostring(iGrant));
 		end
 	end
 	g_CarrierXpCache[playerID][iUnitID] = iXpNow;
@@ -4444,18 +4522,27 @@ function OnCCBCarrierXpCombat(attackerPlayerID, attackerUnitID, defenderPlayerID
 end
 
 -- 兜底：每回合开始把"漏算"的舰载机经验补结算（战斗里结算不到的都在这补）
+-- ⚠ Players 是 **0 基数组**：用 ipairs(Players) 会从 1 开始、跳过 0 号玩家（常常就是人类）。
+--   本工程 gameplay 的标准写法是 PlayerManager.GetAliveMajorIDs()（见 L345/L1133 等处）。
 function OnCCBCarrierXpTurnStart()
-	for _, pPlayer in ipairs(Players) do
-		if (pPlayer ~= nil and pPlayer:IsAlive()) then
-			local playerID = pPlayer:GetID();
-			for _, pUnit in pPlayer:GetUnits():Members() do
-				if (CCB_IsAirUnit(pUnit)) then
-					CCB_SyncCarrierXp(playerID, pUnit, true);
+	local tMajorIDs = PlayerManager.GetAliveMajorIDs();
+	if (tMajorIDs == nil) then return; end
+	for _, iPlayerID in ipairs(tMajorIDs) do
+		local pPlayer = Players[iPlayerID];
+		if (pPlayer ~= nil) then
+			-- 整个玩家体内再包一层 pcall：一个单位出问题不影响其它玩家/其它单位
+			pcall(function()
+				for _, pUnit in pPlayer:GetUnits():Members() do
+					if (CCB_IsAirUnit(pUnit)) then
+						CCB_CarrierXpDiag(pUnit, iPlayerID);
+						CCB_SyncCarrierXp(iPlayerID, pUnit, true);
+					end
 				end
-			end
+			end);
 		end
 	end
 end
+
 
 -- ===========================================================================
 --	Initialize
