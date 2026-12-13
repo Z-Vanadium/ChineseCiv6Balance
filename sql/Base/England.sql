@@ -132,3 +132,31 @@ INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
 ('REQ_CCB_UNIT_PROMOTION_IS_NAVAL_MELEE', 'REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES');
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES 
 ('REQ_CCB_UNIT_PROMOTION_IS_NAVAL_MELEE', 'UnitPromotionClass', 'PROMOTION_CLASS_NAVAL_MELEE');
+
+--==============================================================================================
+-- 2026/12/05 用户需求：英国「工业革命」的「军事工程师 +2 建造次数」增加前置条件 —— 需完成「军事学」
+--
+--   原实现（原版数据）：TRAIT_CIVILIZATION_INDUSTRIAL_REVOLUTION
+--     → TRAIT_ADJUST_MILITARY_ENGINEER_BUILDCHARGES
+--         = MODIFIER_PLAYER_TRAINED_UNITS_ADJUST_BUILDER_CHARGES，Amount=2
+--           SubjectRequirementSetId = UNIT_IS_MILITARY_ENGINEER
+--
+--   改法：给该修正器补 **OwnerRequirementSetId**（玩家级）=「玩家已完成军事学」。
+--     · 这个 modifier 是 "TRAINED_UNITS ..." 型：在**训练单位的那一刻**求值并写进单位状态，
+--       所以 owner 需求集正好在"训练时"生效 —— 完成军事学之前训练的军事工程师不带 +2，
+--       完成之后训练的才带 +2，与文案「完成军事学科技后，军事工程师额外获得2点劳动力次数」一致。
+--     · ⚠ 不要写成 SubjectRequirementSetId：subject 是**单位**，把玩家级需求混进 subject 集
+--       会改变求值域（本工程在别处踩过同类坑），owner 集才是正确的"玩家条件"挂点。
+--   文案：lang/chinese.xml + lang/english.xml 的 LOC_TRAIT_CIVILIZATION_INDUSTRIAL_REVOLUTION_DESCRIPTION。
+--==============================================================================================
+INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
+    ('CCB_REQ_PLAYER_HAS_MILITARY_SCIENCE', 'REQUIREMENT_PLAYER_HAS_TECHNOLOGY', 0);
+INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
+    ('CCB_REQ_PLAYER_HAS_MILITARY_SCIENCE', 'TechnologyType', 'TECH_MILITARY_SCIENCE');
+INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
+    ('CCB_REQSET_PLAYER_HAS_MILITARY_SCIENCE', 'REQUIREMENTSET_TEST_ALL');
+INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+    ('CCB_REQSET_PLAYER_HAS_MILITARY_SCIENCE', 'CCB_REQ_PLAYER_HAS_MILITARY_SCIENCE');
+
+UPDATE Modifiers SET OwnerRequirementSetId = 'CCB_REQSET_PLAYER_HAS_MILITARY_SCIENCE'
+    WHERE ModifierId = 'TRAIT_ADJUST_MILITARY_ENGINEER_BUILDCHARGES';
