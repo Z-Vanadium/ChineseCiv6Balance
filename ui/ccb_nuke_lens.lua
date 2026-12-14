@@ -185,8 +185,11 @@ end
 -- 取官方命名颜色的 RGB，替换成指定 alpha（原版命名色都是不透明的）
 local function TintedColor(name, alpha, rgbOverride)
 	if rgbOverride ~= nil then
-		-- 自定 RGB：直接拼 0xAARRGGBB 打包值（与 UI.GetColorValue 同构）
-		return alpha * 16777216 + (rgbOverride.r * 65536 + rgbOverride.g * 256 + rgbOverride.b)
+		-- 自定 RGB：打包成引擎格式 —— ⚠ 是 0xAABBGGRR（ABGR），不是 ARGB！
+		-- 证据：COLOR_YELLOW(=rgb 247,216,1) 由 UI.GetColorValue 返回 0x6601D8F7
+		--       ⇒ 字节序为 A|B|G|R；原版 StagingRoom.lua:156-157 亦把 0xFF00FF00 记为绿色、
+		--       0xFF0000FF 记为红色。v0.42 按 ARGB 拼导致红蓝对调（黄→青、红→紫）。
+		return alpha * 16777216 + (rgbOverride.b * 65536 + rgbOverride.g * 256 + rgbOverride.r)
 	end
 	local ok, color = pcall(UI.GetColorValue, name)
 	if not ok or color == nil then
@@ -722,7 +725,9 @@ local function RebuildLens(mode)
 		for _, g in ipairs(groups) do
 			if #g.ids > 0 then
 				local color = TintedColor(g.cname, g.alpha, g.rgb)
-				Logf("③ %s：颜色名=%s alpha=0x%02X 值=%s", g.name, g.cname, g.alpha, tostring(color))
+				Logf("③ %s：颜色名=%s alpha=0x%02X 目标RGB=%s,%s,%s 值=%s", g.name, g.cname, g.alpha,
+					g.rgb and tostring(g.rgb.r) or "?", g.rgb and tostring(g.rgb.g) or "?",
+					g.rgb and tostring(g.rgb.b) or "?", tostring(color))
 				if color ~= nil then
 					local okP, errP = Try(function()
 						UILens.SetLayerHexesColoredArea(m_layerAppeal, iPlayer, g.ids, color)
@@ -1261,7 +1266,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.42 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.43 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
