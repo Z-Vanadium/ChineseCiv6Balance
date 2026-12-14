@@ -1177,21 +1177,6 @@
 			</Properties>
 			<File>CCB_PlantedForestArt.dep</File>
 		</UpdateArt>
-		<!-- 核打击视角的自定义覆盖层美术（2026-12-14）：
-		     原版 Hex_Coloring_Attack 的颜色是 artdef 烘焙值
-		     （AttackRange_Target · TintColor = rgb(202,37,39)），无法从 Lua 覆盖（v0.24 实测无效）。
-		     因此照 DLC 的做法再带一份 Overlay.artdef（引擎按模板名合并），
-		     用同一张原版贴图（Overlay.xlp · Target_RangedAttack）克隆出两个不同染色的变体：
-		       CCB_NukeSafe = 绿 rgb(60,220,90)    能打进去
-		       CCB_NukeRisk = 黄 rgb(245,200,40)   视野不全，无法确定
-		     红色（确定被拦截）沿用原版 AttackRange_Target，不新增资产。
-		     ⚠ 只合并 artdef 且引用原版现成贴图，**无需 AssetEditor 重新 Cook**。 -->
-		<UpdateArt id="CCB_NukeLensArt">
-			<Properties>
-				<LoadOrder>11616</LoadOrder>
-			</Properties>
-			<File>CCB_NukeLensArt.dep</File>
-		</UpdateArt>
 		<!-- CCB 人工林规则别名层（2026-09-19 用户反馈：人工林吃不到森林加成）
 		     ① 把"地块是森林"的需求整体改成特征类别 tag 判定（森林与人工林共用 CCB_CLASS_TREES）
 		     ② 对把 FEATURE_FOREST 当参数的修正器做孪生（圣杖教堂 / 生物圈 / 越南 / 神圣之路 / 泰迪）
@@ -1501,7 +1486,6 @@
 			<Criteria>NoConflictingUIMod</Criteria>
 		</ReplaceUIScript>
 
-
 		<AddGameplayScripts id="Lua">
 			<Criteria>BBGExpanded</Criteria>
 			<Criteria>XP1_AND_XP2</Criteria>
@@ -1752,8 +1736,6 @@
 		<File>sql/LP/VictoriaSteam.sql</File>
 		<File>sql/LP/Varangian.sql</File>
 
-
-
 		<!-- BBG Expanded -->
 		<File>sql/BBG_Expanded/Vercingetorix.sql</File>
 		<File>sql/BBG_Expanded/Olympia.sql</File>
@@ -1872,7 +1854,5 @@
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>CCB_PlantedForestArt.dep</File>
-		<File>ArtDefs/Overlay.artdef</File>
-		<File>CCB_NukeLensArt.dep</File>
 	</Files>
 </Mod>
