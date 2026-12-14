@@ -196,13 +196,17 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
 --   ① 艺术槽：**不管是不是同作者，一件巨作都按本体给 4 文化 + 4 旅游**；
 --   ② 主题化：**2 著作 + 2 艺术 + 2 音乐 六个槽位全部填满**后，文化/旅游**翻倍**。
 --
--- 【实现】
+-- 【实现 v2 · 2026-12-15 标定】
 --   ① 艺术槽 NonUniquePerson* 改成与巨作本体一致的 4/4（著作/音乐槽保持原版，不动）；
---   ② 全建筑三条槽位一起打开主题化：四个判定条件全 0（不要求不同作者/同类型/不同文明/同时代）
---      → 只要六个槽位填满即视为"主题化"，配合 100/100 的乘数实现翻倍；
---      同时补主题化说明文本 LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING（zh/en 在 lang 文件里）。
---   ⚠ 待实测：Civ6 没有"三种槽位共用一套主题化"的原版先例（艺术博物馆只有单一艺术槽），
---     若实测发现主题化按"每一种槽位分别判定"（例如只放满 2 画就翻倍），回报我改成 Lua 判定。
+--   ② 主题化乘数**只写在艺术槽这一行**（100/100），写作/音乐两行保持 0。
+--      v1 把三条行都写 100/100 → 实测文化 152（期望 76），正好多乘了一次 2×，
+--      说明引擎是"**每个带主题化的槽位行各对整栋建筑乘一次**"（写作行 ×2、艺术行 ×2 → 总共 ×4）。
+--      故只保留一行 = 整栋 ×2，正好对应"六格填满 → 文化/旅游翻倍"。
+--   ⚠ 待实测：若只填满 2 画（写作/音乐空）就翻倍 → 说明是"行级判定"，需要 Lua 补判六格全满。
+-- ==============================================================================================
+-- 【已排除的错误假设】v1 曾想把 NonUniquePersonYield 当作"同作者第二件"的补偿开关，
+--   但实际上原版露天剧场/大图书馆的写作槽就是 0/0，而同作者两件著作玩家一直照放
+--   → 该字段并非"同作者惩罚"的开关，改成 4/4 后实测同作者仍只 +4（无变化），保留无害但不起作用。
 --==============================================================================================
 UPDATE Building_GreatWorks
    SET NonUniquePersonYield = 4, NonUniquePersonTourism = 4
@@ -213,8 +217,16 @@ UPDATE Building_GreatWorks
        ThemingSameObjectType = 0,
        ThemingUniqueCivs = 0,
        ThemingSameEras = 0,
-       ThemingYieldMultiplier = 100,
+       ThemingYieldMultiplier = 0,
+       ThemingTourismMultiplier = 0,
+       ThemingBonusDescription = NULL
+ WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE';
+
+-- 只保留艺术槽这一行的主题化乘数（见段首说明：每行会各乘一次整栋建筑）
+UPDATE Building_GreatWorks
+   SET ThemingYieldMultiplier = 100,
        ThemingTourismMultiplier = 100,
        ThemingBonusDescription = 'LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING'
- WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE';
+ WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE'
+   AND GreatWorkSlotType = 'GREATWORKSLOT_ART';
     
