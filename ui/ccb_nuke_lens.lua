@@ -269,19 +269,63 @@ end
 
 -- ---------------------------------------------------------------- 视野
 local m_visibility = nil
+local m_visibilityId = nil
 
+-- ⚠ 热座（hotseat）里 Game.GetLocalPlayer() 会换人 → 缓存必须跟着失效，
+--   否则上一位玩家的视野会被用来判定当前玩家的靶标（表现为「串台」）。
 local function PlayerVisibility()
-	if m_visibility ~= nil then
+	local id = Game.GetLocalPlayer()
+	if id == nil or id < 0 then
+		return nil
+	end
+	if m_visibility ~= nil and m_visibilityId == id then
 		return m_visibility
 	end
-	local id = Game.GetLocalPlayer()
 	local ok, vis = pcall(function() return PlayersVisibility[id] end)
 	if ok and vis ~= nil then
 		m_visibility = vis
+		m_visibilityId = id
 		return m_visibility
 	end
 	Logf("警告：取不到 PlayersVisibility[%s]", tostring(id))
 	return nil
+end
+
+-- ---------------------------------------------------------------- 队伍判定
+-- 己方（含同队盟友）的防空单位**不会**拦截自己发射的核弹 → 比力时跳过；
+-- 敌方及其盟友的防空照常计入。
+local function LocalPlayerId()
+	local id = Game.GetLocalPlayer()
+	if id == nil or id < 0 then
+		return -1
+	end
+	return id
+end
+
+local function TeamOf(ownerId)
+	if ownerId == nil or ownerId < 0 then
+		return nil
+	end
+	local ok, team = pcall(function() return Players[ownerId]:GetTeam() end)
+	if ok then
+		return team
+	end
+	return nil
+end
+
+local function IsOwnSide(ownerId, myId)
+	if ownerId == nil or ownerId < 0 then
+		return false
+	end
+	if ownerId == myId then
+		return true
+	end
+	local t1 = TeamOf(ownerId)
+	local t2 = TeamOf(myId)
+	if t1 ~= nil and t2 ~= nil then
+		return t1 == t2
+	end
+	return false
 end
 
 local function IsPlotVisible(plot)
@@ -479,6 +523,7 @@ end
 local function DefenseStrength(plot)
 	local candidates = {}
 	local known, total = 0, 0
+	local myId = LocalPlayerId()   -- 本地玩家（= 发射核弹的一方）
 	for _, p in ipairs(Neighbor1(plot)) do
 		total = total + 1
 		if IsPlotVisible(p) then
@@ -486,7 +531,10 @@ local function DefenseStrength(plot)
 			for _, u in ipairs(UnitsInPlot(p)) do
 				local info = UnitInfo(u)
 				if info.ok and info.aa and info.aa > 0 and info.domain ~= "DOMAIN_AIR" then
-					table.insert(candidates, { owner = info.owner, aa = info.aa, support = 0 })
+					-- ★ v0.46：跳过己方/同队（队友）的防空单位 —— 自己发射的核弹不会被自己拦截
+					if not IsOwnSide(info.owner, myId) then
+						table.insert(candidates, { owner = info.owner, aa = info.aa, support = 0 })
+					end
 				end
 			end
 		end
@@ -1286,6 +1334,23 @@ end
 
 if CCB_NUKE_LENS_ENABLED then
 	pcall(function() Events.InterfaceModeChanged.Add(OnInterfaceModeChanged) end)
+	-- ★ v0.46：热座换人时清掉视野缓存；若正在核打击视野里就重算一次（防串台）
+	local okLPC = pcall(function()
+		Events.LocalPlayerChanged.Add(function()
+			m_visibility = nil
+			m_visibilityId = nil
+			m_entryPainted = false
+			m_entryMarked = false
+			local m = m_curMode
+			if IsNukeMode(m) then
+				Log("本地玩家切换 → 清除视野缓存并重算")
+				pcall(RebuildLens, m)
+			else
+				pcall(CleanMarks)
+			end
+		end)
+	end)
+	Log("LocalPlayerChanged 订阅: " .. tostring(okLPC))
 	-- v0.41：原版会在 LensLayerOn 里重画彩色图层，我们在事件里排在它之后补写
 	local okLensOn = pcall(function() Events.LensLayerOn.Add(OnLensLayerOnLocal) end)
 	local okLensOff = pcall(function() Events.LensLayerOff.Add(OnLensLayerOffLocal) end)
@@ -1299,7 +1364,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.45 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.46 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
