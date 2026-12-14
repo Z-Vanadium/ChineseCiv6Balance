@@ -182,4 +182,39 @@ INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
 DELETE FROM RequirementSetRequirements WHERE RequirementSetId='NOBEL_PRIZE_TARGET_REQUIREMENTS' AND RequirementId='REQUIRES_GAME_ERA_AFTER_RENAISSANCE';
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('NOBEL_PRIZE_TARGET_REQUIREMENTS', 'BBG_REQUIRES_GAME_ERA_AFTER_MEDIEVAL');
+
+--==============================================================================================
+-- 2026-12-14 用户需求：女王图书馆的巨作产出与主题化
+--
+-- 【问题】两件艺术画**同作者**时，第二件不提供任何文化/旅游（实测 6+4=10，而非 6+4+4=14）。
+--   根因在 `Building_GreatWorks` 的两个字段：
+--       NonUniquePersonYield / NonUniquePersonTourism = "该巨作的作者在本建筑里已出现过"时的取值
+--   女王图书馆原版填的是 3/2，而本建筑又没有主题化加成（ThemingYieldMultiplier=0）
+--   → 引擎按"非唯一作者"分支处理，同作者的第二件实际结算为 0（不是 3）。
+--
+-- 【用户定稿规则】
+--   ① 艺术槽：**不管是不是同作者，一件巨作都按本体给 4 文化 + 4 旅游**；
+--   ② 主题化：**2 著作 + 2 艺术 + 2 音乐 六个槽位全部填满**后，文化/旅游**翻倍**。
+--
+-- 【实现】
+--   ① 艺术槽 NonUniquePerson* 改成与巨作本体一致的 4/4（著作/音乐槽保持原版，不动）；
+--   ② 全建筑三条槽位一起打开主题化：四个判定条件全 0（不要求不同作者/同类型/不同文明/同时代）
+--      → 只要六个槽位填满即视为"主题化"，配合 100/100 的乘数实现翻倍；
+--      同时补主题化说明文本 LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING（zh/en 在 lang 文件里）。
+--   ⚠ 待实测：Civ6 没有"三种槽位共用一套主题化"的原版先例（艺术博物馆只有单一艺术槽），
+--     若实测发现主题化按"每一种槽位分别判定"（例如只放满 2 画就翻倍），回报我改成 Lua 判定。
+--==============================================================================================
+UPDATE Building_GreatWorks
+   SET NonUniquePersonYield = 4, NonUniquePersonTourism = 4
+ WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE' AND GreatWorkSlotType = 'GREATWORKSLOT_ART';
+
+UPDATE Building_GreatWorks
+   SET ThemingUniquePerson = 0,
+       ThemingSameObjectType = 0,
+       ThemingUniqueCivs = 0,
+       ThemingSameEras = 0,
+       ThemingYieldMultiplier = 100,
+       ThemingTourismMultiplier = 100,
+       ThemingBonusDescription = 'LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING'
+ WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE';
     
