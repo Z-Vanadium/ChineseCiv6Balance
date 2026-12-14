@@ -117,10 +117,18 @@ local APPEAL_LAYER_NAME = "Hex_Coloring_Appeal_Level"
 local COLOR_NAME_SAFE = "COLOR_GREEN"
 local COLOR_NAME_RISK = "COLOR_YELLOW"
 local COLOR_NAME_BLOCKED = "COLOR_RED"
+
+-- ★ v0.42：改用**自定 RGB**（不再直接用命名色）。
+--   实测 Colors.xml 的真实数值：COLOR_RED = rgb(202,20,21) 偏暗、
+--   COLOR_GREEN = rgb(97,191,34)（在草原/平原上几乎认不出）、COLOR_YELLOW = rgb(247,216,1)。
+--   打包格式与 UI.GetColorValue 的返回值同构（0xAARRGGBB），此前只改 alpha 已被证明可行。
+local RGB_SAFE    = { r = 0,   g = 255, b = 140 }   -- 亮青绿：与草地明显区分
+local RGB_RISK    = { r = 255, g = 225, b = 0   }   -- 亮黄
+local RGB_BLOCKED = { r = 255, g = 45,  b = 45  }   -- 亮红（沙漠背景上也能看清）
 -- 不透明度：直接用命名颜色会把格线糊住（尤其战略视图），这里把 alpha 调低
-local ALPHA_SAFE = 0x55      -- 能打：约 33%
-local ALPHA_RISK = 0x66      -- 不确定：约 40%
-local ALPHA_BLOCKED = 0x88   -- 被拦截：约 53%
+local ALPHA_SAFE = 0xA8      -- 能打：约 66%（v0.42 由 0x55 提高，草地背景上更清楚）
+local ALPHA_RISK = 0xB8      -- 不确定：约 72%
+local ALPHA_BLOCKED = 0xD8   -- 被拦截：约 85%（红必须一眼可见）
 -- 白色射程边框：用原版的 AttackBorder 覆盖层（BorderOverlay / RangedAttackBorder）
 -- 注意：与「只留箭头」的写入是互斥的（SetLayerHexesArea 为替换语义），
 --      true 时优先画边框，false 时回到「只留箭头」。
@@ -175,7 +183,11 @@ local function Try(fn, ...)
 end
 
 -- 取官方命名颜色的 RGB，替换成指定 alpha（原版命名色都是不透明的）
-local function TintedColor(name, alpha)
+local function TintedColor(name, alpha, rgbOverride)
+	if rgbOverride ~= nil then
+		-- 自定 RGB：直接拼 0xAARRGGBB 打包值（与 UI.GetColorValue 同构）
+		return alpha * 16777216 + (rgbOverride.r * 65536 + rgbOverride.g * 256 + rgbOverride.b)
+	end
 	local ok, color = pcall(UI.GetColorValue, name)
 	if not ok or color == nil then
 		return nil
@@ -334,10 +346,28 @@ local function Neighbor1(plot)
 		return list
 	end
 	table.insert(list, plot)
-	for dx = -1, 1 do
-		for dy = -1, 1 do
-			if not (dx == 0 and dy == 0) then
-				local ok, p = pcall(function() return Map.GetPlotXY(x, y, dx, dy, 1) end)
+
+	-- ★ v0.42：改用原版 6 方向邻接。
+	--   旧写法用 Map.GetPlotXY(x, y, dx, dy, 1) 遍历 8 个方向偏移 ——
+	--   第 5 个参数是 ripple（地图回绕），不是"范围"。六边形地图上 4 个斜向偏移只有 2 个是相邻格，
+	--   另外 2 个落在**距离 2 格**的位置 → "未知(迷雾)判定"被放大了整圈，黄色格因此明显偏多。
+	--   一环的正确取法：目标格 + 6 邻 = 7 格（正好与「防空只影响周围一环」一致）。
+	local dirs = nil
+	if DirectionTypes ~= nil then
+		dirs = {
+			DirectionTypes.DIRECTION_NORTHEAST,
+			DirectionTypes.DIRECTION_EAST,
+			DirectionTypes.DIRECTION_SOUTHEAST,
+			DirectionTypes.DIRECTION_SOUTHWEST,
+			DirectionTypes.DIRECTION_WEST,
+			DirectionTypes.DIRECTION_NORTHWEST,
+		}
+	end
+
+	if dirs ~= nil then
+		for _, d in ipairs(dirs) do
+			if d ~= nil then
+				local ok, p = pcall(function() return Map.GetAdjacentPlot(x, y, d) end)
 				if ok and p ~= nil then
 					local dup = false
 					for _, q in ipairs(list) do
@@ -348,6 +378,27 @@ local function Neighbor1(plot)
 					end
 					if not dup then
 						table.insert(list, p)
+					end
+				end
+			end
+		end
+	else
+		-- 兜底：DirectionTypes 不可用时退回旧写法
+		for dx = -1, 1 do
+			for dy = -1, 1 do
+				if not (dx == 0 and dy == 0) then
+					local ok, p = pcall(function() return Map.GetPlotXY(x, y, dx, dy, 1) end)
+					if ok and p ~= nil then
+						local dup = false
+						for _, q in ipairs(list) do
+							if q:GetIndex() == p:GetIndex() then
+								dup = true
+								break
+							end
+						end
+						if not dup then
+							table.insert(list, p)
+						end
 					end
 				end
 			end
@@ -627,6 +678,22 @@ local function RebuildLens(mode)
 	Logf("分类结果：能打=%d 不确定(视野不全)=%d 会被拦截=%d（靶标 %d）",
 		#bags.green, #bags.yellow, #bags.red, nTargets)
 
+	-- ★ v0.42：打印「会被拦截」组的坐标（最多 20 个），便于在游戏里核对红格位置
+	if #bags.red > 0 then
+		local parts = {}
+		for i, pid in ipairs(bags.red) do
+			if i > 20 then
+				table.insert(parts, "…")
+				break
+			end
+			local p = Map.GetPlotByIndex(pid)
+			if p ~= nil then
+				table.insert(parts, string.format("(%d,%d)", p:GetX(), p:GetY()))
+			end
+		end
+		Logf("被拦截格坐标：%s", table.concat(parts, " "))
+	end
+
 	-- ================= ★★ v0.29 决定性实验分支 =================
 	if ENABLE_APPEAL_COLOR_TEST then
 		if m_entryMarked then
@@ -648,13 +715,13 @@ local function RebuildLens(mode)
 
 		-- ③ 用官方命名颜色上色
 		local groups = {
-			{ ids = bags.green, name = "能打", cname = COLOR_NAME_SAFE, alpha = ALPHA_SAFE },
-			{ ids = bags.yellow, name = "不确定", cname = COLOR_NAME_RISK, alpha = ALPHA_RISK },
-			{ ids = bags.red, name = "被拦截", cname = COLOR_NAME_BLOCKED, alpha = ALPHA_BLOCKED },
+			{ ids = bags.green, name = "能打", cname = COLOR_NAME_SAFE, alpha = ALPHA_SAFE, rgb = RGB_SAFE },
+			{ ids = bags.yellow, name = "不确定", cname = COLOR_NAME_RISK, alpha = ALPHA_RISK, rgb = RGB_RISK },
+			{ ids = bags.red, name = "被拦截", cname = COLOR_NAME_BLOCKED, alpha = ALPHA_BLOCKED, rgb = RGB_BLOCKED },
 		}
 		for _, g in ipairs(groups) do
 			if #g.ids > 0 then
-				local color = TintedColor(g.cname, g.alpha)
+				local color = TintedColor(g.cname, g.alpha, g.rgb)
 				Logf("③ %s：颜色名=%s alpha=0x%02X 值=%s", g.name, g.cname, g.alpha, tostring(color))
 				if color ~= nil then
 					local okP, errP = Try(function()
@@ -724,7 +791,7 @@ local function RebuildLens(mode)
 		m_colorGroups = {}
 		for _, g in ipairs(groups) do
 			if #g.ids > 0 then
-				table.insert(m_colorGroups, { ids = g.ids, cname = g.cname, name = g.name, alpha = g.alpha })
+				table.insert(m_colorGroups, { ids = g.ids, cname = g.cname, name = g.name, alpha = g.alpha, rgb = g.rgb })
 			end
 		end
 		m_colorPlayer = iPlayer
@@ -1034,7 +1101,7 @@ local function RepaintColors(why)
 	Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
 	local nWrote = 0
 	for _, g in ipairs(m_colorGroups) do
-		local color = TintedColor(g.cname, g.alpha)
+		local color = TintedColor(g.cname, g.alpha, g.rgb)
 		if color ~= nil then
 			local ok = Try(function()
 				UILens.SetLayerHexesColoredArea(m_layerAppeal, m_colorPlayer, g.ids, color)
@@ -1194,7 +1261,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.41 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.42 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
