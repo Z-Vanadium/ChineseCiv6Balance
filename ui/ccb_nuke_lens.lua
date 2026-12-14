@@ -10,7 +10,12 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.54
+-- 核打击视角（Nuke Strike Lens）—— v0.55
+--
+--   ★ v0.55：核潜艇的「对海军 +10」等加力改为**先验证晋升**、再按**防空主体的域**判定
+--     （用户 2026-12-15：0 级核潜艇不该拿到该加力；而一旦拥有该晋升，
+--       只要比力对象是海军单位，打船所在格与打船旁一格都同样 +10）
+--     PROMOTION_HOMING_TORPEDOES（R2 自导鱼雷）+10 vs DOMAIN_SEA，取自 DB 实查。
 --
 --   ★ v0.54：核潜艇（II 类空袭）不再按格子做引擎模拟
 --     根因：模拟是「对该格做一次远程攻击」，进攻力随目标类型变化（对海军单位的加力
@@ -761,6 +766,56 @@ local function DamageFromDifference(defense, attack)
 	return math.ceil(base * math.exp(x * DAMAGE_EXP_K))
 end
 
+-- ---------------------------------------------------------------- 晋升 / 条件加力（★ v0.55）
+-- 原版取法：unit:GetExperience():GetPromotions() → 晋升 Type 字符串数组
+-- （UnitPanel.lua:2285 就是这么读的）
+local function UnitPromotionSet(unit)
+	local set = {}
+	if unit == nil then
+		return set
+	end
+	local ok, list = pcall(function()
+		local exp = unit:GetExperience()
+		if exp == nil then
+			return nil
+		end
+		return exp:GetPromotions()
+	end)
+	if ok and type(list) == "table" then
+		for _, p in ipairs(list) do
+			if type(p) == "string" then
+				set[p] = true
+			end
+		end
+	end
+	return set
+end
+
+-- 有条件的加力词条：**必须该单位真的拥有这个晋升**才生效，条件看的是「防空主体的域」，
+-- 而不是「打击格是否与对方同格」。
+-- DB 实查（DebugGameplay.sqlite）：
+--   PROMOTION_HOMING_TORPEDOES（海军袭击者 2 级 R2「自导鱼雷」）
+--     → HOMING_TORPEDOES_BONUS_VS_NAVAL = MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH, Amount = 10
+--     → HOMING_TORPEDOES_REQUIREMENTS = REQUIREMENT_OPPONENT_UNIT_DOMAIN_MATCHES : DOMAIN_SEA
+-- 需要新词条就往这张表里加一行。
+local PROMO_DOMAIN_BONUS = {
+	PROMOTION_HOMING_TORPEDOES = { amount = 10, domain = "DOMAIN_SEA", label = "自导鱼雷 R2（对海军单位 +10）" },
+}
+
+local function PromotionBonusVs(promoSet, defenderDomain)
+	local bonus, label = 0, nil
+	if promoSet == nil or defenderDomain == nil then
+		return 0, nil
+	end
+	for promo, def in pairs(PROMO_DOMAIN_BONUS) do
+		if promoSet[promo] == true and def.domain == defenderDomain then
+			bonus = bonus + def.amount
+			label = def.label
+		end
+	end
+	return bonus, label
+end
+
 -- ---------------------------------------------------------------- 防守力（防空）
 -- 返回：已见防空最高力, 已见格数, 总格数
 -- ★ v0.49 三处修正（依据《空袭攻防》7.3 / 7.5 / 8.3）：
@@ -784,6 +839,8 @@ local function DefenseStrength(plot, allowSupport)
 						table.insert(candidates, {
 							owner = info.owner, aa = info.aa, support = 0,
 							inCenter = (p:GetIndex() == centerId),
+							-- ★ v0.55：防空主体的域（晋升类加力要看它，例如「对海军 +10」）
+							domain = info.domain, unit = u,
 						})
 					end
 				end
@@ -806,13 +863,15 @@ local function DefenseStrength(plot, allowSupport)
 		end
 	end
 	local bestVal = -1
+	local bestRec = nil
 	for _, c in ipairs(candidates) do
 		local v = c.aa + c.support
 		if v > bestVal then
 			bestVal = v
+			bestRec = c
 		end
 	end
-	return bestVal, known, total
+	return bestVal, known, total, bestRec
 end
 
 -- ---------------------------------------------------------------- 进攻力（发射井）
@@ -1167,6 +1226,8 @@ local function RebuildLens(mode)
 	-- ★ v0.49 统计与抽样日志（用来核对判定是否与实机一致）
 	local nAir, nAirSim, nAirFail = 0, 0, 0
 	local nSub, nSubSim, nSubFail = 0, 0, 0
+	local nSubPromo = 0
+	local subPromoLabel = nil
 	-- ★ v0.53：打击格本身就站着防空单位的那种格子（用户实测这类格子要比近战力）
 	local nAirCenter, nAirCenterFix = 0, 0
 	local airWorstHP, airWorstPlot = nil, nil
@@ -1178,7 +1239,7 @@ local function RebuildLens(mode)
 			nTargets = nTargets + 1
 			local plot = Map.GetPlotByIndex(e.plotId)
 			-- I 类（飞机）才有防空支援；II 类（发射井/核潜艇）无视支援
-			local def, known, total = DefenseStrength(plot, e.aircraft == true)
+			local def, known, total, defRec = DefenseStrength(plot, e.aircraft == true)
 			local atk = e.attack or 3
 			local verdict = nil
 			local redBy = nil
@@ -1257,6 +1318,16 @@ local function RebuildLens(mode)
 				--     核潜艇=基础战斗力），与打哪一格无关 → 直接用 e.attack，不做按格模拟。
 				if e.unit ~= nil then
 					nSub = nSub + 1
+					-- ★ v0.55：晋升类加力 —— 先确认该潜艇**确实拥有**这个晋升，
+					--   再按「防空主体的域」决定是否生效（与打击格是否同格无关）。
+					local promoSet = UnitPromotionSet(e.unit)
+					local defDomain = (defRec ~= nil) and defRec.domain or nil
+					local bonus, bonusLabel = PromotionBonusVs(promoSet, defDomain)
+					if bonus ~= 0 then
+						atk = atk + bonus
+						nSubPromo = nSubPromo + 1
+						subPromoLabel = bonusLabel
+					end
 				end
 				if (def - atk) > MARGIN then
 					verdict = "red"
@@ -1327,8 +1398,9 @@ local function RebuildLens(mode)
 			nAirCenter, nAirCenterFix)
 	end
 	if nSub > 0 then
-		Logf("核潜艇投放：靶标=%d，进攻力固定=%s（v0.54 起不按格子模拟；加力因素暂未计入，判定只看一环内最高防空力）",
-			nSub, tostring((entries[1] ~= nil and entries[1].attack) or 0))
+		Logf("核潜艇投放：靶标=%d，基础进攻力=%s；晋升加力命中=%d 格（%s）；防空力只取一环内最高的那一个单位",
+			nSub, tostring((entries[1] ~= nil and entries[1].attack) or 0), nSubPromo,
+			tostring(subPromoLabel or "无（该单位没有对应的晋升，或防空主体不属于它的条件域）"))
 	end
 	if tStart ~= nil and os ~= nil and os.clock ~= nil then
 		Logf("（判定用时 %.2f 秒）", os.clock() - tStart)
@@ -1972,7 +2044,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.54 已加载（II 类空袭不再按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.55 已加载（核潜艇按晋升 + 防空主体域计加力；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
