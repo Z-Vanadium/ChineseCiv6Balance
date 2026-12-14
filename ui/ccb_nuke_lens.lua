@@ -10,7 +10,19 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.49
+-- 核打击视角（Nuke Strike Lens）—— v0.51
+--
+--   ★ v0.51：修「喷气式轰炸机/核潜艇进视角仍是原版红」——根因是 WMD 类型参数读错
+--     实机日志：单位投放 vA=-1480090105（CityCommandTypes 那个键，实际没用） / vB=0（真值）
+--     UI.GetInterfaceModeParameter(不存在的键) 会把键原样返回而不是 nil，老代码先读错的键就短路了。
+--     现在按模式读对应的键 + 校验取值必须是 GameInfo.WMDs 里存在的行号。
+--
+--   ★ v0.50：单位投放排障加固（用户报：喷气式轰炸机进视角仍是原版红）
+--     · 载入时打印「常量检查」：UnitOperationTypes / WMD_STRIKE / PARAM_WMD_TYPE /
+--       UnitOperationResults.PLOTS / CombatManager.SimulateAttackInto … 是否都在
+--     · 所有 pcall(RebuildLens/CleanMarks) 改成 SafeCall：出错会把错误原文写进日志
+--       （原来 pcall 把错误吞了，表现就是「滤镜静默不生效」）
+--     · CollectUnitTargets 常量全部防御，缺哪个直接说明；取靶标整段再包 pcall
 --
 --   ★ v0.49：判定模型改为《文明VI选修一 空袭攻防机制的解析与实战运用》的实测口径
 --     · I 类空袭（轰炸机 / 喷气轰炸机投核）：结算后**飞机剩余血量 ≥ 50** → 能打，< 50 → 被拦截；
@@ -772,44 +784,82 @@ end
 --     改用原版自己的可执行性判断 UnitManager.CanStartOperation
 local function CollectUnitTargets(pPlayer, wmdIndex)
 	local out = {}
+	-- ★ v0.50：这些常量原来写得「直」，任何一个缺失都会抛错并被 pcall(RebuildLens) 吞掉，
+	--   表现就是「滤镜完全不生效、还是原版的红」→ 现在全部防御 + 明确写日志。
+	local OP_WMD = (UnitOperationTypes ~= nil and UnitOperationTypes.WMD_STRIKE) or nil
+	local KEY_WMD = (UnitOperationTypes ~= nil and UnitOperationTypes.PARAM_WMD_TYPE)
+		or (CityCommandTypes ~= nil and CityCommandTypes.PARAM_WMD_TYPE) or nil
+	local RES_PLOTS = (UnitOperationResults ~= nil and UnitOperationResults.PLOTS) or nil
+	if UnitManager == nil or OP_WMD == nil or RES_PLOTS == nil then
+		Logf("单位投放：缺少必要全局 → 取不到靶标（UnitManager=%s，UnitOperationTypes.WMD_STRIKE=%s，UnitOperationResults.PLOTS=%s）",
+			tostring(UnitManager ~= nil), tostring(OP_WMD), tostring(RES_PLOTS))
+		return out
+	end
 	local params = {}
-	params[UnitOperationTypes.PARAM_WMD_TYPE] = wmdIndex
+	if KEY_WMD ~= nil then
+		params[KEY_WMD] = wmdIndex
+	else
+		Log("单位投放：找不到 PARAM_WMD_TYPE 常量（UnitOperationTypes / CityCommandTypes 都没有）→ params 为空表")
+	end
+	Logf("单位投放：常量 OP_WMD=%s KEY_WMD=%s RES_PLOTS=%s wmdIndex=%s",
+		tostring(OP_WMD), tostring(KEY_WMD), tostring(RES_PLOTS), tostring(wmdIndex))
 
 	local function addFromUnit(u, source)
 		if u == nil then
 			return 0
 		end
-		local info = UnitInfo(u)
-		local atk = AttackStrengthOfUnit(info)
-		local uType = tostring((info.row ~= nil and info.row.UnitType) or "?")
-		local label = uType .. "#" .. tostring(u:GetID())
-		local ok, res = Try(function()
-			return UnitManager.GetOperationTargets(u, UnitOperationTypes.WMD_STRIKE, params)
+		-- 取数整段再包一层 pcall：出错时把错误原文写进日志（不再静默失败）
+		local okBody, nOrErr = pcall(function()
+			local info = UnitInfo(u)
+			local atk = AttackStrengthOfUnit(info)
+			local uType = tostring((info.row ~= nil and info.row.UnitType) or "?")
+			local label = uType .. "#" .. tostring(u:GetID())
+			local ok, res = Try(function()
+				return UnitManager.GetOperationTargets(u, OP_WMD, params)
+			end)
+			if not ok or type(res) ~= "table" then
+				Logf("单位投放：平台=%s（%s）取靶标失败：%s", label, tostring(source), tostring(res))
+				return 0
+			end
+			local plots = (RES_PLOTS ~= nil) and res[RES_PLOTS] or nil
+			if type(plots) ~= "table" then
+				-- 诊断：把返回表的键结构与 PLOTS 常量都写出来，方便定位（v0.50 起）
+				local keys = {}
+				if type(res) == "table" then
+					for k, v in pairs(res) do
+						table.insert(keys, tostring(k) .. "=" .. type(v))
+						if #keys >= 12 then
+							break
+						end
+					end
+				end
+				Logf("单位投放：平台=%s（%s）返回中没有 PLOTS（UnitOperationResults=%s，PLOTS 常量=%s，返回表键：%s）",
+					label, tostring(source), tostring(UnitOperationResults ~= nil), tostring(RES_PLOTS),
+					table.concat(keys, " "))
+				return 0
+			end
+			local isAir = (info.domain == "DOMAIN_AIR")
+			Logf("单位投放：平台=%s（%s）进攻力=%d（轰炸=%d 远程=%d 近战=%d）规则=%s 靶标=%d 格",
+				label, tostring(source), atk, info.bombard or 0, info.ranged or 0, info.combat or 0,
+				isAir and "I 类空袭（看剩余血量是否≥50）" or "II 类空袭（力差>13 即被拦）", #plots)
+			for _, pid in ipairs(plots) do
+				table.insert(out, {
+					plotId = pid, attack = atk, label = label,
+					unit = u, aircraft = isAir,
+				})
+			end
+			return #plots
 		end)
-		if not ok or type(res) ~= "table" then
-			Logf("单位投放：平台=%s（%s）取靶标失败：%s", label, tostring(source), tostring(res))
+		if not okBody then
+			Logf("单位投放：取靶标时出错（%s）：%s", tostring(source), tostring(nOrErr))
 			return 0
 		end
-		local plots = res[UnitOperationResults.PLOTS]
-		if type(plots) ~= "table" then
-			Logf("单位投放：平台=%s（%s）返回中没有 PLOTS", label, tostring(source))
-			return 0
-		end
-		local isAir = (info.domain == "DOMAIN_AIR")
-		Logf("单位投放：平台=%s（%s）进攻力=%d（轰炸=%d 远程=%d 近战=%d）规则=%s 靶标=%d 格",
-			label, tostring(source), atk, info.bombard or 0, info.ranged or 0, info.combat or 0,
-			isAir and "I 类空袭（看剩余血量是否≥50）" or "II 类空袭（力差>13 即被拦）", #plots)
-		for _, pid in ipairs(plots) do
-			table.insert(out, {
-				plotId = pid, attack = atk, label = label,
-				unit = u, aircraft = isAir,
-			})
-		end
-		return #plots
+		return (type(nOrErr) == "number") and nOrErr or 0
 	end
 
 	-- ① 首选：当前选中的单位（原版进入本模式时它就是要发射的那一个）
 	local okSel, sel = pcall(function() return UI.GetHeadSelectedUnit() end)
+	Logf("单位投放：UI.GetHeadSelectedUnit() ok=%s 单位=%s", tostring(okSel), tostring(sel ~= nil))
 	if okSel and sel ~= nil then
 		if addFromUnit(sel, "选中单位") > 0 then
 			return out
@@ -825,7 +875,7 @@ local function CollectUnitTargets(pPlayer, wmdIndex)
 		for _, u in units:Members() do
 			if u ~= nil then
 				local okCan, canDo = Try(function()
-					return UnitManager.CanStartOperation(u, UnitOperationTypes.WMD_STRIKE, nil, params)
+					return UnitManager.CanStartOperation(u, OP_WMD, nil, params)
 				end)
 				if okCan and canDo == true then
 					addFromUnit(u, "扫描")
@@ -939,18 +989,73 @@ local function RebuildLens(mode)
 	end
 
 	Log("④ 解析 WMD 类型")
-	local wmdIndex = nil
-	local okA, vA = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_WMD_TYPE) end)
-	local okB, vB = pcall(function() return UI.GetInterfaceModeParameter(UnitOperationTypes.PARAM_WMD_TYPE) end)
-	wmdIndex = (okA and vA) or (okB and vB)
-	Logf("⑤ 模式参数 okA=%s vA=%s okB=%s vB=%s", tostring(okA), tostring(vA), tostring(okB), tostring(vB))
+	-- ★ v0.51：**根本原因就在这一段**（2026-12-15 实机日志）
+	--   · CityCommandTypes.PARAM_WMD_TYPE 与 UnitOperationTypes.PARAM_WMD_TYPE 是**两个不同的键**
+	--     （哈希 −1480090105 / −603361542）
+	--   · UI.GetInterfaceModeParameter(不存在的键) **不返回 nil，而是把那个键原样返回**
+	--   实机日志：单位投放 vA=-1480090105（垃圾） vB=0（真值）；发射井 vA=0 vB=-603361542（垃圾）
+	--   老代码 `(okA and vA) or (okB and vB)` 在单位投放时先读到垃圾就短路了，永远读不到真值
+	--   → 把垃圾当核弹类型交给 GetOperationTargets → 返回里没有 PLOTS → 靶标 0 条 → 不涂色
+	--   现在：按模式读对应的键 + **校验取值必须是 GameInfo.WMDs 里真的存在的行号**。
+	local function ValidWmdIndex(v)
+		if type(v) ~= "number" then
+			return false
+		end
+		if v < 0 or v > 99 then
+			return false
+		end
+		local rows = GameInfo.WMDs()
+		if rows == nil then
+			return true   -- 拿不到 WMDs 表时不做进一步校验
+		end
+		for row in rows do
+			if row.Index == v then
+				return true
+			end
+		end
+		return false
+	end
+	local KEY_WMD_ICBM = (CityCommandTypes ~= nil and CityCommandTypes.PARAM_WMD_TYPE) or nil
+	local KEY_WMD_UNIT = (UnitOperationTypes ~= nil and UnitOperationTypes.PARAM_WMD_TYPE) or nil
+	local function ReadParam(key)
+		if key == nil then
+			return nil
+		end
+		local ok, v = pcall(function() return UI.GetInterfaceModeParameter(key) end)
+		if ok and v ~= nil then
+			return v
+		end
+		return nil
+	end
+	local vICBM = ReadParam(KEY_WMD_ICBM)
+	local vUNIT = ReadParam(KEY_WMD_UNIT)
+	Logf("⑤ 模式参数 keyICBM=%s vICBM=%s（有效=%s） keyUNIT=%s vUNIT=%s（有效=%s）",
+		tostring(KEY_WMD_ICBM), tostring(vICBM), tostring(ValidWmdIndex(vICBM)),
+		tostring(KEY_WMD_UNIT), tostring(vUNIT), tostring(ValidWmdIndex(vUNIT)))
+	local wmdIndex, wmdSrc = nil, nil
+	if mode == MODE_ICBM then
+		-- 发射井：参数键是 CityCommandTypes 那个；读不到再试另一个键
+		if ValidWmdIndex(vICBM) then
+			wmdIndex, wmdSrc = vICBM, "CityCommandTypes.PARAM_WMD_TYPE"
+		elseif ValidWmdIndex(vUNIT) then
+			wmdIndex, wmdSrc = vUNIT, "UnitOperationTypes.PARAM_WMD_TYPE（备用）"
+		end
+	else
+		-- 单位投放：参数键是 UnitOperationTypes 那个（原版 UnitPanel.lua:2571 就是用它设的）
+		if ValidWmdIndex(vUNIT) then
+			wmdIndex, wmdSrc = vUNIT, "UnitOperationTypes.PARAM_WMD_TYPE"
+		elseif ValidWmdIndex(vICBM) then
+			wmdIndex, wmdSrc = vICBM, "CityCommandTypes.PARAM_WMD_TYPE（备用）"
+		end
+	end
 	if wmdIndex == nil then
+		-- 兜底：本方手里真有的那一种核弹
 		local okW, wmds = pcall(function() return pPlayer:GetWMDs() end)
 		if okW and wmds ~= nil then
 			for row in GameInfo.WMDs() do
 				local okCnt, cnt = pcall(function() return wmds:GetWeaponCount(row.Index) end)
 				if okCnt and cnt and cnt > 0 then
-					wmdIndex = row.Index
+					wmdIndex, wmdSrc = row.Index, "兜底：本方持有的核弹（" .. tostring(row.WeaponType) .. "）"
 					break
 				end
 			end
@@ -960,6 +1065,7 @@ local function RebuildLens(mode)
 		Log("RebuildLens：找不到可用核弹类型，跳过")
 		return
 	end
+	Logf("⑤ 采用 WMD 类型=%s（来源：%s）", tostring(wmdIndex), tostring(wmdSrc))
 
 	Log("[1/4] 准备取靶标")
 	local entries
@@ -1476,6 +1582,15 @@ local function IsNukeMode(m)
 	return false
 end
 
+-- ★ v0.50：pcall 包一层并记录错误 —— 静默失败是这次「喷气式轰炸机不生效」排查的最大障碍
+local function SafeCall(fn, a, tag)
+	local ok, err = pcall(fn, a)
+	if not ok then
+		Logf("出错（%s）：%s", tostring(tag), tostring(err))
+	end
+	return ok
+end
+
 local PENDING_NONE, PENDING_PAINT, PENDING_CLEAN = 0, 1, 2
 local CLEAN_DELAY_SECONDS = 0.25
 local CLEAN_DELAY_MAX_FRAMES = 20
@@ -1551,7 +1666,7 @@ local function OnInterfaceModeChanged(eOldMode, eNewMode)
 		m_entryPainted = false
 		m_entryMarked = false
 		Logf("（%s）立即重算", why)
-		pcall(RebuildLens, eNewMode)
+		SafeCall(RebuildLens, eNewMode, "进入核打击视野")
 		-- 兜底：若每帧回调在别的环境里可用，它会在到点后再补算一次（已算过会自动跳过）
 		QueuePaint(eNewMode, why)
 	else
@@ -1560,7 +1675,7 @@ local function OnInterfaceModeChanged(eOldMode, eNewMode)
 		m_textLogged = false
 		-- ★ 立即清理（同样不能依赖每帧回调）
 		Logf("（离开核打击视野）立即清理")
-		pcall(CleanMarks)
+		SafeCall(CleanMarks, nil, "清理")
 		QueueClean(string.format("离开核打击视野 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
 	end
 end
@@ -1635,9 +1750,9 @@ local function OnUpdateLens(dt)
 	Logf("延迟到点（%d 帧 / %.2f 秒）→ 执行%s", spentFrames, spentSeconds,
 		(kind == PENDING_PAINT) and "重算涂色" or "清理")
 	if kind == PENDING_PAINT then
-		pcall(RebuildLens, mode)
+		SafeCall(RebuildLens, mode, "延迟重算")
 	else
-		pcall(CleanMarks)
+		SafeCall(CleanMarks, nil, "清理")
 	end
 end
 
@@ -1653,7 +1768,7 @@ end
 
 local function OnCitySelectionChanged()
 	if ENABLE_CITY_HOOK and IsNukeMode(CurrentMode()) then
-		pcall(RebuildLens, MODE_ICBM)
+		SafeCall(RebuildLens, MODE_ICBM, "城市切换重算")
 	end
 end
 
@@ -1669,9 +1784,9 @@ if CCB_NUKE_LENS_ENABLED then
 			local m = m_curMode
 			if IsNukeMode(m) then
 				Log("本地玩家切换 → 清除视野缓存并重算")
-				pcall(RebuildLens, m)
+				SafeCall(RebuildLens, m, "换人重算")
 			else
-				pcall(CleanMarks)
+				SafeCall(CleanMarks, nil, "清理")
 			end
 		end)
 	end)
@@ -1689,7 +1804,19 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.49 已加载（飞机看剩余血量≥50；发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	-- ★ v0.50：一次性把本上下文能不能拿到关键全局打印出来（排障用）
+	Logf("常量检查：UnitOperationTypes=%s｜WMD_STRIKE=%s｜PARAM_WMD_TYPE=%s｜UnitOperationResults=%s｜PLOTS=%s｜CityCommandTypes.PARAM_WMD_TYPE=%s｜CombatManager=%s｜SimulateAttackInto=%s｜CombatResultParameters=%s｜CombatTypes=%s",
+		tostring(UnitOperationTypes ~= nil),
+		tostring(UnitOperationTypes ~= nil and UnitOperationTypes.WMD_STRIKE ~= nil),
+		tostring(UnitOperationTypes ~= nil and UnitOperationTypes.PARAM_WMD_TYPE ~= nil),
+		tostring(UnitOperationResults ~= nil),
+		tostring(UnitOperationResults ~= nil and UnitOperationResults.PLOTS ~= nil),
+		tostring(CityCommandTypes ~= nil and CityCommandTypes.PARAM_WMD_TYPE ~= nil),
+		tostring(CombatManager ~= nil),
+		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
+		tostring(CombatResultParameters ~= nil),
+		tostring(CombatTypes ~= nil))
+	Logf("核打击视角 v0.51 已加载（飞机看剩余血量≥50；发射井/核潜艇看力差>13；单位投放已修 WMD 类型取参；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
