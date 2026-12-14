@@ -231,31 +231,27 @@ UPDATE Building_GreatWorks
    AND GreatWorkSlotType = 'GREATWORKSLOT_ART';
 
 --==============================================================================================
--- 【v3 · 方案 C · 2026-12-15】把"艺术槽"换成 CCB 自建的专用槽位类型，绕开引擎的同作者抑制
+-- 【v4 · 2026-12-15】把艺术槽的 `ThemingUniquePerson` 置 1（= 与艺术博物馆一致）
 --
--- 【动机 · 探针实测（`ui/ccb_gw_probe.lua` 读 `CityBuildings:GetBuildingYieldFromGreatWorks`）】
---   · 只放 2 件**同作者**艺术画（伦勃朗×2）→ 引擎给 **文化 4**（第二件 0）
---   · 换成 2 件**不同作者**（伦勃朗 + 多纳泰罗）→ 引擎给 **文化 8** ✓
---   · 六格填满（且三对全是同作者重复）→ **文化 76**、已主题化 true ✓（主题化时重复件按全额计）
---   同局对照：露天剧场同作者 2 著作 = 6（都算）；宫殿槽建筑同作者 2 件也都算
---   ⇒ 抑制只发生在**原版艺术槽（GREATWORKSLOT_ART）且未主题化**的情形。
+-- 【已排除的路线（均为实测，非推断）】
+--   · v1/v2：`NonUniquePersonYield/Tourism` 3/2 → 4/4 **无效**（同作者第二件仍 0）。
+--   · v3（方案 C）：新建槽位类型 `CCB_GREATWORKSLOT_ART`（只开放风景/肖像/宗教/雕塑）替换艺术槽
+--     → **实测无效**（同作者一对仍只有 4 文化，不同作者仍是 8）。
+--     ⇒ 引擎的"同作者抑制"认的是**艺术类巨作对象**，与槽位类型无关；上述两列在本次路径上是死字段。
+--   · 同局对照：露天剧场同作者 2 著作 = 6（都算）、宫殿槽同作者 2 件都算
+--     ⇒ 该抑制**只针对艺术类巨作**，且**只在建筑未主题化时**生效
+--     （六格填满、已主题化时，同作者重复件按本体全额计入：3+3+4+4+12+12 = 38 → ×2 = 76，已实测 ✓）。
 --
--- 【做法】新建槽位类型 `CCB_GREATWORKSLOT_ART`，在 `GreatWork_ValidSubTypes` 里只开放原版艺术槽
---   那 4 种对象（风景/肖像/宗教/雕塑）——对玩家表现仍然"只能放艺术画"，但槽位类型不再是原版艺术槽。
---   ⚠ 若实测发现（a）同作者第二件仍为 0，或（b）UI 里这两个槽位不能拖放/图标异常/主题化失效 →
---     回退本段即可（把 DELETE 掉新类型 + 把槽位类型改回 GREATWORKSLOT_ART）。
+-- 【本次假设】`ThemingUniquePerson = 1` 是引擎进入"按作者去重 → 重复件取 NonUniquePersonYield"
+--   这条分支的开关（原版艺术博物馆是 1，配 NonUniquePerson 1/1，其提示文本写明
+--   "由已展示过作品的艺术家创作时提供 1 文化 1 旅游"）。
+--   ⚠ 待实测两种可能：
+--     (a) 同作者第二件变成 4/4，且六格填满（含同作者重复）仍 76 → 完美，保留本段；
+--     (b) 同作者第二件变成 4/4，但六格填满时因"要求作者不重复"而不再主题化（= 38 而非 76）
+--         → 与 v2（76）二选一，需用户定夺。
 --==============================================================================================
-INSERT OR IGNORE INTO GreatWorkSlotTypes (GreatWorkSlotType)
-    VALUES ('CCB_GREATWORKSLOT_ART');
-
-INSERT OR IGNORE INTO GreatWork_ValidSubTypes (GreatWorkSlotType, GreatWorkObjectType) VALUES
-    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_LANDSCAPE'),
-    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_PORTRAIT'),
-    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_RELIGIOUS'),
-    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_SCULPTURE');
-
 UPDATE Building_GreatWorks
-   SET GreatWorkSlotType = 'CCB_GREATWORKSLOT_ART'
+   SET ThemingUniquePerson = 1
  WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE'
    AND GreatWorkSlotType = 'GREATWORKSLOT_ART';
     
