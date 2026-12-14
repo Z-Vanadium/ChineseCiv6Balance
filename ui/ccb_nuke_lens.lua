@@ -10,7 +10,13 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.53
+-- 核打击视角（Nuke Strike Lens）—— v0.54
+--
+--   ★ v0.54：核潜艇（II 类空袭）不再按格子做引擎模拟
+--     根因：模拟是「对该格做一次远程攻击」，进攻力随目标类型变化（对海军单位的加力
+--     只在打到舰船时生效）→ 防空单位「自己那格」与「周围一环」算出两个进攻力
+--     → 周围一环判被拦截、它自己那格却判能打（用户 2026-12-15 实测）。
+--     II 类进攻力是平台定值（发射井=城市远程力、核潜艇=基础战斗力），直接用 e.attack。
 --
 --   ★ v0.53：防空单位**自己那一格**的航空核打击判定改按「飞机近战力 vs 防空战斗力」
 --     （引擎模拟在目标本身就是防空单位时用的是轰炸力 115，会把这一格判成「能打」；
@@ -1242,21 +1248,15 @@ local function RebuildLens(mode)
 				-- ================= II 类空袭（发射井 / 核潜艇）=================
 				--   规则（《空袭攻防》8.3）：防空方**高于进攻方 13 力以上**（不含 13）才能拦截；
 				--   无视防空支援，只比一环内最高的那个防空单位。
-				--   ★ 核潜艇是军事单位：进攻力 = 基础战斗力 + 加力因素（8.3）。
-				--     加力因素用引擎模拟取（对该格模拟一次远程攻击 → ATTACKER 的力 + 修正）；
-				--     发射井不是军事单位，几乎吃不到加力，进攻力就是城市远程力，故不做模拟。
+				--   ★ v0.54：**不能**按格子做引擎模拟。
+				--     模拟＝「对该格做一次远程攻击」，进攻力会随**目标类型**变化
+				--     （对海军单位的加力只在打到舰船时才生效）→ 同一个防空单位的
+				--     「自己那格」与「周围一环」会算出两个进攻力 → 判定不一致。
+				--     用户 2026-12-15 实测：导弹巡洋舰周围一环判拦截、它自己那格却判能打。
+				--   　 II 类空袭的进攻力是**平台自身的一个定值**（发射井=城市远程力，
+				--     核潜艇=基础战斗力），与打哪一格无关 → 直接用 e.attack，不做按格模拟。
 				if e.unit ~= nil then
 					nSub = nSub + 1
-					local simU = SimulateStrike(e.unit, plot, (CombatTypes ~= nil) and CombatTypes.RANGED or nil)
-					if simU ~= nil and simU.attackerStrength ~= nil then
-						local v = simU.attackerStrength + (simU.attackerMod or 0)
-						if v >= 3 then
-							atk = v
-							nSubSim = nSubSim + 1
-						end
-					else
-						nSubFail = nSubFail + 1
-					end
 				end
 				if (def - atk) > MARGIN then
 					verdict = "red"
@@ -1327,8 +1327,8 @@ local function RebuildLens(mode)
 			nAirCenter, nAirCenterFix)
 	end
 	if nSub > 0 then
-		Logf("核潜艇投放：靶标=%d，进攻力取到引擎加力=%d 次，退回基础力=%d 次（基础力=%d）",
-			nSub, nSubSim, nSubFail, (entries[1] ~= nil and entries[1].attack) or 0)
+		Logf("核潜艇投放：靶标=%d，进攻力固定=%s（v0.54 起不按格子模拟；加力因素暂未计入，判定只看一环内最高防空力）",
+			nSub, tostring((entries[1] ~= nil and entries[1].attack) or 0))
 	end
 	if tStart ~= nil and os ~= nil and os.clock ~= nil then
 		Logf("（判定用时 %.2f 秒）", os.clock() - tStart)
@@ -1972,7 +1972,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.53 已加载（中心防空格改按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.54 已加载（II 类空袭不再按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
