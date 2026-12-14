@@ -1024,17 +1024,26 @@ end
 
 local function OnInterfaceModeChanged(eOldMode, eNewMode)
 	m_curMode = eNewMode
+	local why = string.format("模式切换 %s -> %s", tostring(eOldMode), tostring(eNewMode))
 	if IsNukeMode(eNewMode) then
-		-- ⚠ 只排队，**绝不**在这里做任何重算/涂色/原生 UI 调用。
-		-- v0.13/v0.15 实测：不管在事件里还是下一帧里，只要我们在原版还在往
-		-- Hex_Coloring_Attack 涂射程红圈的那几帧内碰 UILens，引擎随后就崩
-		-- （访问违例，读地址 0x1）。
+		-- ★ v0.40：**立即重算**。
+		--   v0.39 实测：本上下文是空 <Context />，ContextPtr:SetUpdate 注册成功但**不会被调用**
+		--   （日志里只有「已排队涂色」，永远等不到「延迟到点」）→ 只能在这里直接做。
+		--   原先延迟 1 秒是为了躲 2026-12-14 的崩溃，但那根因是运行时调用
+		--   UILens.CreateLensLayerHash（v0.17 起已改到载入时建立），延迟不再必要。
 		m_entryPainted = false
-		QueuePaint(eNewMode, string.format("模式切换 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
+		m_entryMarked = false
+		Logf("（%s）立即重算", why)
+		pcall(RebuildLens, eNewMode)
+		-- 兜底：若每帧回调在别的环境里可用，它会在到点后再补算一次（已算过会自动跳过）
+		QueuePaint(eNewMode, why)
 	else
 		m_textPlots = {}
 		m_textTimer = 0.0
 		m_textLogged = false
+		-- ★ 立即清理（同样不能依赖每帧回调）
+		Logf("（离开核打击视野）立即清理")
+		pcall(CleanMarks)
 		QueueClean(string.format("离开核打击视野 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
 	end
 end
@@ -1155,7 +1164,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.39 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.40 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
