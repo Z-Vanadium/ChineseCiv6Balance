@@ -122,6 +122,13 @@ local COLOR_NAME_BLOCKED = "COLOR_RED"
 --   实测 Colors.xml 的真实数值：COLOR_RED = rgb(202,20,21) 偏暗、
 --   COLOR_GREEN = rgb(97,191,34)（在草原/平原上几乎认不出）、COLOR_YELLOW = rgb(247,216,1)。
 --   打包格式与 UI.GetColorValue 的返回值同构（0xAARRGGBB），此前只改 alpha 已被证明可行。
+-- ★★ v0.44 判别实验：true = 三组改用「纯命名颜色」（不改 alpha / RGB），
+--   挑魅力值调色板里绝不会出现的品红/青/白，用来判断我们的写入有没有进画面。
+--   验证完把 DEBUG_NAMED_ONLY 置回 false 即可恢复自定 RGB。
+local DEBUG_NAMED_ONLY = true
+local DEBUG_NAME_SAFE = "COLOR_MAGENTA"
+local DEBUG_NAME_RISK = "COLOR_CYAN"
+local DEBUG_NAME_BLOCKED = "COLOR_WHITE"
 local RGB_SAFE    = { r = 0,   g = 255, b = 140 }   -- 亮青绿：与草地明显区分
 local RGB_RISK    = { r = 255, g = 225, b = 0   }   -- 亮黄
 local RGB_BLOCKED = { r = 255, g = 45,  b = 45  }   -- 亮红（沙漠背景上也能看清）
@@ -184,6 +191,14 @@ end
 
 -- 取官方命名颜色的 RGB，替换成指定 alpha（原版命名色都是不透明的）
 local function TintedColor(name, alpha, rgbOverride)
+	if DEBUG_NAMED_ONLY then
+		-- 判别实验：原样返回命名颜色值（不修改 alpha / RGB）
+		local okN, rawColor = pcall(UI.GetColorValue, name)
+		if okN and rawColor ~= nil then
+			return rawColor
+		end
+		return nil
+	end
 	if rgbOverride ~= nil then
 		-- 自定 RGB：打包成引擎格式 —— ⚠ 是 0xAABBGGRR（ABGR），不是 ARGB！
 		-- 证据：COLOR_YELLOW(=rgb 247,216,1) 由 UI.GetColorValue 返回 0x6601D8F7
@@ -718,9 +733,12 @@ local function RebuildLens(mode)
 
 		-- ③ 用官方命名颜色上色
 		local groups = {
-			{ ids = bags.green, name = "能打", cname = COLOR_NAME_SAFE, alpha = ALPHA_SAFE, rgb = RGB_SAFE },
-			{ ids = bags.yellow, name = "不确定", cname = COLOR_NAME_RISK, alpha = ALPHA_RISK, rgb = RGB_RISK },
-			{ ids = bags.red, name = "被拦截", cname = COLOR_NAME_BLOCKED, alpha = ALPHA_BLOCKED, rgb = RGB_BLOCKED },
+			{ ids = bags.green, name = "能打",
+			  cname = DEBUG_NAMED_ONLY and DEBUG_NAME_SAFE or COLOR_NAME_SAFE, alpha = ALPHA_SAFE, rgb = RGB_SAFE },
+			{ ids = bags.yellow, name = "不确定",
+			  cname = DEBUG_NAMED_ONLY and DEBUG_NAME_RISK or COLOR_NAME_RISK, alpha = ALPHA_RISK, rgb = RGB_RISK },
+			{ ids = bags.red, name = "被拦截",
+			  cname = DEBUG_NAMED_ONLY and DEBUG_NAME_BLOCKED or COLOR_NAME_BLOCKED, alpha = ALPHA_BLOCKED, rgb = RGB_BLOCKED },
 		}
 		for _, g in ipairs(groups) do
 			if #g.ids > 0 then
@@ -1266,7 +1284,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.43 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.44 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
