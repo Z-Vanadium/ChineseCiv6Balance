@@ -114,9 +114,13 @@ local ENABLE_APPEAL_COLOR_TEST = true
 -- 重涂间隔：原版魅力值镜头会反复重画这一层，需要持续补写以保持我们的颜色
 local COLOR_REFRESH_SECONDS = 0.4
 local APPEAL_LAYER_NAME = "Hex_Coloring_Appeal_Level"
-local COLOR_NAME_SAFE = "COLOR_GREEN"
-local COLOR_NAME_RISK = "COLOR_YELLOW"
-local COLOR_NAME_BLOCKED = "COLOR_RED"
+-- ★ v0.45 定稿配色（用户 2026-12-15 指定）：能打=青 / 不确定=白 / 被拦截=品红
+--   ⚠ 必须用调色板里现成的命名颜色（UI.GetColorValue 原样传入）。
+--      v0.44 判别实验证明：自定 RGB 或改过 RGB 的数值会被引擎忽略
+--      （三组会退化成同一种默认色 → 看起来「只有一种颜色」）。
+local COLOR_NAME_SAFE = "COLOR_CYAN"       -- 能打：青（v0.45 定稿）
+local COLOR_NAME_RISK = "COLOR_WHITE"      -- 不确定（一环有迷雾）：白
+local COLOR_NAME_BLOCKED = "COLOR_MAGENTA" -- 被拦截：品红
 
 -- ★ v0.42：改用**自定 RGB**（不再直接用命名色）。
 --   实测 Colors.xml 的真实数值：COLOR_RED = rgb(202,20,21) 偏暗、
@@ -126,9 +130,9 @@ local COLOR_NAME_BLOCKED = "COLOR_RED"
 --   挑魅力值调色板里绝不会出现的品红/青/白，用来判断我们的写入有没有进画面。
 --   验证完把 DEBUG_NAMED_ONLY 置回 false 即可恢复自定 RGB。
 local DEBUG_NAMED_ONLY = true
-local DEBUG_NAME_SAFE = "COLOR_MAGENTA"
-local DEBUG_NAME_RISK = "COLOR_CYAN"
-local DEBUG_NAME_BLOCKED = "COLOR_WHITE"
+local DEBUG_NAME_SAFE = COLOR_NAME_SAFE
+local DEBUG_NAME_RISK = COLOR_NAME_RISK
+local DEBUG_NAME_BLOCKED = COLOR_NAME_BLOCKED
 local RGB_SAFE    = { r = 0,   g = 255, b = 140 }   -- 亮青绿：与草地明显区分
 local RGB_RISK    = { r = 255, g = 225, b = 0   }   -- 亮黄
 local RGB_BLOCKED = { r = 255, g = 45,  b = 45  }   -- 亮红（沙漠背景上也能看清）
@@ -302,6 +306,7 @@ local m_colorGroups = {}          -- 彩色图层重涂表 {ids=..., cname=...}
 local m_colorTimer = 0.0          -- 重涂计时
 local m_colorPlayer = -1          -- 重涂时用的玩家 ID
 local m_colorLogged = false       -- 只打印一次重涂日志
+local m_lensWasOn = false         -- 进入核打击视野前，魅力值图层本来是否已打开（用于退出时还原）
 local m_textTimer = 0.0           -- 距离下次重写文字的计时
 local m_textLogged = false        -- 只打印一次重写日志
 
@@ -345,8 +350,14 @@ local function CleanMarks()
 		m_colorGroups = {}
 		m_colorTimer = 0.0
 		m_colorLogged = false
-		Logf("清理彩色图层：清空 ok=%s（%s） 关层 ok=%s 之前是开着=%s",
-			tostring(okC), tostring(errC), tostring(okOff), tostring(isOn))
+		-- ★ v0.45：若玩家本来自己开着魅力值滤镜，退出时把它还原
+		--   （关掉再打开一次 → 引擎触发 LensLayerOn → 原版 SetAppealHexes() 重画魅力值配色）
+		if m_lensWasOn then
+			Try(function() UILens.ToggleLayerOn(m_layerAppeal) end)
+			Log("已还原玩家原本开着的魅力值滤镜")
+		end
+		Logf("清理彩色图层：清空 ok=%s（%s） 关层 ok=%s 之前是开着=%s（进入前=%s）",
+			tostring(okC), tostring(errC), tostring(okOff), tostring(isOn), tostring(m_lensWasOn))
 	end
 	m_markedPlots = {}
 	m_entryMarked = false
@@ -724,6 +735,10 @@ local function RebuildLens(mode)
 		end
 
 		-- ① 先打开图层：让原版 SetAppealHexes() 把它的配色画完
+		--    ⚠ 记下它本来是不是已经开着（玩家自己开魅力值滤镜的情况），退出时要还原
+		local okWas, wasOn = pcall(function() return UILens.IsLayerOn(m_layerAppeal) end)
+		m_lensWasOn = (okWas and wasOn == true)
+		Logf("① 彩色图层原状态：开着=%s", tostring(m_lensWasOn))
 		local okOn, errOn = Try(function() UILens.ToggleLayerOn(m_layerAppeal) end)
 		Logf("① 打开彩色图层：ok=%s（%s）", tostring(okOn), tostring(errOn))
 
@@ -1284,7 +1299,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.44 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.45 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
