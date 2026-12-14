@@ -10,7 +10,20 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.51
+-- 核打击视角（Nuke Strike Lens）—— v0.52
+--
+--   ★ v0.52：修「魅力值滤镜无法使用」（用户 2026-12-15 报障：还是无法使用）
+--     根因：三色画在原版**魅力值滤镜的公共图层** Hex_Coloring_Appeal_Level 上
+--     （MinimapPanel.lua:55/287/453/627），而老版本在**每次**「离开核打击视野」时
+--     无条件 ClearLayerHexes + ToggleLayerOff 这一层。玩家一按魅力值滤镜按钮，
+--     界面模式就变成 VIEW_MODAL_LENS → 触发 InterfaceModeChanged 的非核打击分支 →
+--     CleanMarks 把我们（玩家）刚画出的魅力配色清空并关层，滤镜按钮却仍是选中态 →
+--     「点了没反应 / 一片空白」。日志证据（本轮 Lua.log 反复出现）：
+--       「清理彩色图层：清空 ok=true 关层 ok=true 之前是开着=true（进入前=false）」
+--     修法：给这一层加**占用权**（m_colorOwned）——只有本模组自己占用时才有权清理；
+--     一旦发现是玩家/别的模组打开的（LensLayerOn 不是我们触发的，或 IsLensActive("Appeal")
+--     为真、模式是 VIEW_MODAL_LENS），立刻撒手，并用引擎官方 API（SetActive("Default")
+--     → SetActive("Appeal")）让原版 SetAppealHexes() 把 5 档魅力配色重画回来。
 --
 --   ★ v0.51：修「喷气式轰炸机/核潜艇进视角仍是原版红」——根因是 WMD 类型参数读错
 --     实机日志：单位投放 vA=-1480090105（CityCommandTypes 那个键，实际没用） / vB=0（真值）
@@ -387,6 +400,11 @@ local m_colorLogged = false       -- 只打印一次重涂日志
 local m_lensWasOn = false         -- 进入核打击视野前，魅力值图层本来是否已打开（用于退出时还原）
 local m_textTimer = 0.0           -- 距离下次重写文字的计时
 local m_textLogged = false        -- 只打印一次重写日志
+-- ★ v0.52：这一层是**原版魅力值滤镜的公共图层**（MinimapPanel.lua:55/287/453/627），
+--   本模组只有在「自己占用着」时才有权清理/关层。见 docs/核打击视角_开发纪实与结论.md
+local m_colorOwned = false        -- 彩色图层当前是否由本模组占用
+local m_selfLensOn = 0            -- 本模组自己触发的 LensLayerOn 还有几次没被事件回调消费
+local m_colorSawLensActive = nil  -- 诊断：进入视野时 UILens.IsLensActive("Appeal") 的值（只打印一次）
 
 local function ClearLens()
 	m_markedPlots = {}
@@ -394,6 +412,52 @@ local function ClearLens()
 	m_textPlots = {}
 	m_textTimer = 0.0
 	m_textLogged = false
+end
+
+-- ---------------------------------------------------------------- 交还魅力值图层（★ v0.52）
+-- 原版「魅力值滤镜」用的就是这一层，证据（游戏自带脚本）：
+--   MinimapPanel.lua:55   m_HexColoringAppeal = UILens.CreateLensLayerHash("Hex_Coloring_Appeal_Level")
+--   MinimapPanel.lua:287  ToggleAppealLens() → UILens.SetActive("Appeal")
+--   MinimapPanel.lua:453  OnLensLayerOn(此层) → SetAppealHexes()（627-659 行画 5 档魅力配色）
+--   拧滤镜按钮 → 界面模式变 VIEW_MODAL_LENS（MinimapPanel.RefreshInterfaceMode:442）
+-- 所以：玩家开着魅力值滤镜时，我们**绝不能** ClearLayerHexes / ToggleLayerOff 这一层。
+-- 老版本在每次「离开核打击视野」都无条件清空+关层 → 玩家一按魅力值滤镜按钮，
+-- 界面模式一变就被我们清掉，滤镜变成「点了没反应 / 一片空白」（2026-12-15 报障的根因）。
+local function AppealLensIsActive()
+	local ok, v = pcall(function() return UILens.IsLensActive("Appeal") end)
+	return (ok and v == true)
+end
+
+local function SurrenderAppealLayer(why)
+	-- 判断玩家的魅力值滤镜是否正激活：IsLensActive 是我们唯一能问引擎的权威口径
+	local lensOn = AppealLensIsActive()
+	local wasOn = m_lensWasOn
+	if m_colorOwned and m_layerAppeal ~= nil then
+		Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)   -- 清掉我们的三色
+	end
+	m_colorOwned = false
+	m_colorGroups = {}
+	m_colorTimer = 0.0
+	m_colorLogged = false
+	m_selfLensOn = 0
+	m_lensWasOn = false
+	if lensOn or wasOn then
+		-- 玩家的滤镜开着（或进入前就开着）→ 用引擎官方 API 关一次再开一次 →
+		-- LensLayerOn 重放 → 原版 MinimapPanel.SetAppealHexes() 把 5 档魅力配色画回来。
+		-- ⚠ 不能用 ToggleLayerOn 直接补开：那会绕过滤镜系统，留下「层开着但一格没画」的空白层。
+		local okD = Try(function() UILens.SetActive("Default") end)
+		local okA = Try(function() UILens.SetActive("Appeal") end)
+		Logf("交还魅力值图层（%s）：关滤镜=%s 开滤镜=%s（原版会重画 5 档魅力配色）",
+			tostring(why), tostring(okD), tostring(okA))
+	else
+		-- 没有滤镜在用这一层 → 直接把我们打开的层关掉
+		local okOn, isOn = pcall(function() return UILens.IsLayerOn(m_layerAppeal) end)
+		local okOff = true
+		if okOn and isOn == true then
+			okOff = Try(function() UILens.ToggleLayerOff(m_layerAppeal) end)
+		end
+		Logf("释放魅力值图层（%s）：关层=%s 之前是开着=%s", tostring(why), tostring(okOff), tostring(isOn))
+	end
 end
 
 -- ---------------------------------------------------------------- 清理
@@ -417,25 +481,33 @@ local function CleanMarks()
 		local ok, err = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
 		Logf("清理射程图层：ok=%s（%s）", tostring(ok), tostring(err))
 	end
-	-- 彩色图层：先清内容再关图层（顺序反了会留残留）
-	if ENABLE_APPEAL_COLOR_TEST and m_layerAppeal ~= nil then
+	-- 彩色图层：★ v0.52 只在**本模组自己占用着**这一层时才清理。
+	--   这一层是原版魅力值滤镜的公共图层（MinimapPanel 的 Hex_Coloring_Appeal_Level），
+	--   老版本无条件「清空 + 关层」→ 玩家一按魅力值滤镜按钮（界面模式变为 VIEW_MODAL_LENS，
+	--   会走到本函数的「离开核打击视野」分支）就被我们清掉，滤镜变成一片空白。
+	if ENABLE_APPEAL_COLOR_TEST and m_layerAppeal ~= nil and m_colorOwned then
+		local playerLensOn = AppealLensIsActive()
+			or (m_curMode ~= nil and InterfaceModeTypes ~= nil
+				and m_curMode == InterfaceModeTypes.VIEW_MODAL_LENS)
 		local okC, errC = Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
-		local okOn, isOn = pcall(function() return UILens.IsLayerOn(m_layerAppeal) end)
-		local okOff = true
-		if okOn and isOn == true then
-			okOff = Try(function() UILens.ToggleLayerOff(m_layerAppeal) end)
-		end
+		local wasLensOn = m_lensWasOn
+		m_colorOwned = false
 		m_colorGroups = {}
 		m_colorTimer = 0.0
 		m_colorLogged = false
-		-- ★ v0.45：若玩家本来自己开着魅力值滤镜，退出时把它还原
-		--   （关掉再打开一次 → 引擎触发 LensLayerOn → 原版 SetAppealHexes() 重画魅力值配色）
-		if m_lensWasOn then
-			Try(function() UILens.ToggleLayerOn(m_layerAppeal) end)
-			Log("已还原玩家原本开着的魅力值滤镜")
+		m_lensWasOn = false
+		if playerLensOn or wasLensOn then
+			-- 玩家自己开着（或本来开着）魅力值滤镜 → 交还原版重画，不能留下空白层
+			SurrenderAppealLayer("退出核打击视野")
+		else
+			local okOn, isOn = pcall(function() return UILens.IsLayerOn(m_layerAppeal) end)
+			local okOff = true
+			if okOn and isOn == true then
+				okOff = Try(function() UILens.ToggleLayerOff(m_layerAppeal) end)
+			end
+			Logf("清理彩色图层：清空 ok=%s（%s） 关层 ok=%s 之前是开着=%s",
+				tostring(okC), tostring(errC), tostring(okOff), tostring(isOn))
 		end
-		Logf("清理彩色图层：清空 ok=%s（%s） 关层 ok=%s 之前是开着=%s（进入前=%s）",
-			tostring(okC), tostring(errC), tostring(okOff), tostring(isOn), tostring(m_lensWasOn))
 	end
 	m_markedPlots = {}
 	m_entryMarked = false
@@ -1259,9 +1331,25 @@ local function RebuildLens(mode)
 		--    ⚠ 记下它本来是不是已经开着（玩家自己开魅力值滤镜的情况），退出时要还原
 		local okWas, wasOn = pcall(function() return UILens.IsLayerOn(m_layerAppeal) end)
 		m_lensWasOn = (okWas and wasOn == true)
-		Logf("① 彩色图层原状态：开着=%s", tostring(m_lensWasOn))
+		-- ★ v0.52：诊断——IsLensActive("Appeal") 是否会被 ToggleLayerOn 带起来（决定交还逻辑的判据）
+		if m_colorSawLensActive == nil then
+			m_colorSawLensActive = AppealLensIsActive()
+		end
+		Logf("① 彩色图层原状态：开着=%s（IsLensActive(Appeal)=%s）",
+			tostring(m_lensWasOn), tostring(m_colorSawLensActive))
+		if not m_lensWasOn then
+			-- 层是我们开的 → 接下来那一次 LensLayerOn 事件属于我们（外部来的就是玩家的滤镜）
+			m_selfLensOn = m_selfLensOn + 1
+		end
 		local okOn, errOn = Try(function() UILens.ToggleLayerOn(m_layerAppeal) end)
-		Logf("① 打开彩色图层：ok=%s（%s）", tostring(okOn), tostring(errOn))
+		Logf("① 打开彩色图层：ok=%s（%s）｜开完 IsLensActive(Appeal)=%s（ToggleLayerOn 会不会把滤镜拽起来，看这一项）",
+			tostring(okOn), tostring(errOn), tostring(AppealLensIsActive()))
+		if not okOn then
+			m_selfLensOn = m_selfLensOn - 1
+			return
+		end
+		-- ★ v0.52：从这一刻起这一层由本模组占用 —— 只有占用者才有权清理/关层
+		m_colorOwned = true
 
 		-- ② 清掉原版刚画的内容（这一层我们独占）
 		local okC, errC = Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
@@ -1620,7 +1708,16 @@ end
 -- 而该事件是**延迟派发**的 → 它的重画发生在我们上色之后。我们也订阅同一事件，
 -- 由于本上下文比 MinimapPanel 晚加载，处理器排在它之后 → 补写落在原版重画之后。
 local function RepaintColors(why)
+	-- ★ v0.52：不是我们占用的层，一律不写（玩家的魅力值滤镜绝不能被我们覆盖）
+	if not m_colorOwned then
+		return
+	end
 	if #m_colorGroups == 0 or m_layerAppeal == nil then
+		return
+	end
+	-- ★ v0.52：已经不在核打击视野里 → 立刻撒手，别去盖原版的魅力配色
+	if not IsNukeMode(m_curMode) then
+		SurrenderAppealLayer("已离开核打击视野，停止补写")
 		return
 	end
 	-- 先清空：SetLayerHexesColoredArea 是追加语义，不清就会越叠越实
@@ -1641,9 +1738,32 @@ local function RepaintColors(why)
 end
 
 local function OnLensLayerOnLocal(layerNum)
-	if m_layerAppeal ~= nil and layerNum == m_layerAppeal and #m_colorGroups > 0 then
-		RepaintColors("LensLayerOn")
+	if m_layerAppeal == nil or layerNum ~= m_layerAppeal then
+		return
 	end
+	if not m_colorOwned then
+		return
+	end
+	if m_selfLensOn > 0 then
+		-- 这次「图层打开」是本模组自己触发的（核打击视野里上三色）
+		m_selfLensOn = m_selfLensOn - 1
+		if #m_colorGroups > 0 then
+			RepaintColors("LensLayerOn")
+		end
+		return
+	end
+	-- ★ v0.52：不是我们触发的。还在核打击视野里、魅力值滤镜也没激活 → 当成引擎重放，补写即可
+	--   （谨慎起见：绝不因为一次多余事件就把玩家拽进魅力值滤镜）
+	if IsNukeMode(m_curMode) and not AppealLensIsActive() then
+		if #m_colorGroups > 0 then
+			RepaintColors("LensLayerOn（引擎重放）")
+		end
+		return
+	end
+	-- 玩家按了魅力值滤镜按钮（或别的模组打开了这一层）→ 立刻撒手，
+	-- 让原版 SetAppealHexes() 的 5 档魅力配色回到画面上
+	Log("外部打开了魅力值图层（LensLayerOn）→ 交还给玩家")
+	SurrenderAppealLayer("外部打开魅力值图层")
 end
 
 local function OnLensLayerOffLocal(layerNum)
@@ -1651,6 +1771,8 @@ local function OnLensLayerOffLocal(layerNum)
 		m_colorGroups = {}
 		m_colorTimer = 0.0
 		m_colorLogged = false
+		m_colorOwned = false
+		m_selfLensOn = 0
 	end
 end
 
@@ -1816,7 +1938,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.51 已加载（飞机看剩余血量≥50；发射井/核潜艇看力差>13；单位投放已修 WMD 类型取参；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.52 已加载（魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
