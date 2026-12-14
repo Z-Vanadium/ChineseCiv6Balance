@@ -496,7 +496,7 @@
 		<!-- == ENGLAND == -->
 		<!-- = civilization ability = -->
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_INDUSTRIAL_REVOLUTION_DESCRIPTION" Language="zh_Hans_CN"> <!-- charges icon -->
-			<Text>每回合从矿山收集的 [ICON_RESOURCE_IRON] 铁与 [ICON_RESOURCE_COAL] 煤额外增加2点。港口建筑使战略资源储备+10（标准速度下）。生产军事工程师时+100% [ICON_PRODUCTION] 生产力。军事工程师+2 [ICON_Charges] 建造次数。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1海岸、T5铁、T5煤。</Text>
+			<Text>每回合从矿山收集的 [ICON_RESOURCE_IRON] 铁与 [ICON_RESOURCE_COAL] 煤额外增加2点。港口建筑使战略资源储备+10（标准速度下）。生产军事工程师时+100% [ICON_PRODUCTION] 生产力。完成军事学科技后，军事工程师额外获得2点劳动力次数。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1海岸、T5铁、T5煤。</Text>
 		</Replace>
 		<!-- = leader ability = -->
 		<!-- = leader ability (Victoria Age of Empire) = -->
@@ -1817,7 +1817,7 @@
 		</Replace>
 		<!-- = 无人机（2026-10-14 用户需求：移速 3→4；无视地形词条同时写入描述正文，照直升机写法内联能力文本） = -->
 		<Replace Tag="LOC_UNIT_DRONE_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>原子时代支援单位。为1单元格内的攻城类单位+1 [ICON_Range] 射程、+5 [ICON_Bombard] 炮击攻击力。[NEWLINE]{LOC_ABILITY_CCB_DRONE_IGNORE_TERRAIN_COST_DESC}</Text>
+			<Text>原子时代支援单位。为1单元格内的攻城单位+1 [ICON_Range] 射程。[NEWLINE]其中 [ICON_Bombard] 炮击攻击力+5 仅提供给「大炮」与「火箭炮」；射石炮、投石机、石弩等更早期的攻城单位不享受该项加成。[NEWLINE]{LOC_ABILITY_CCB_DRONE_IGNORE_TERRAIN_COST_DESC}</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_CCB_RANGED_DEFENSE_NAME" Language="zh_Hans_CN">
 			<Text>装甲防护</Text>
@@ -2674,7 +2674,7 @@
 			<Text>每回合从每个宗主的城邦获得额外+3 [ICON_Favor] 外交支持。+25% [ICON_InfluencePerTurn] 影响力点数。获得2个 [ICON_Envoy] 使者。[NEWLINE][NEWLINE]必须修建在河边。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_KOTOKU_IN_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>此城+20% [ICON_Faith] 信仰值。赠送4名武僧。允许在此城购买武僧。[NEWLINE][NEWLINE]必须建在拥有寺庙的圣地区域旁。获得武僧的前提条件是玩家创立了宗教，或此玩家/城市拥有主流宗教。</Text>
+			<Text>此城+25% [ICON_Faith] 信仰值。赠送4名武僧。允许在此城购买武僧。[NEWLINE][NEWLINE]必须建在拥有寺庙的圣地区域旁。获得武僧的前提条件是玩家创立了宗教，或此玩家/城市拥有主流宗教。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_CHICHEN_ITZA_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>帝国中所有雨林单元格 +1 [ICON_Production] 生产力, +1 [ICON_Culture] 文化值。[NEWLINE][NEWLINE]必须建在雨林。</Text>
@@ -9096,11 +9096,69 @@
 		<Text>相邻的己方与同盟船只每回合额外回复生命值；在中立水域或敌方水域时，其恢复量等同于停泊在己方领土内。</Text>
 	</Replace>
 	<!-- 2026-10-16 CCB 防空导弹车：完成「激光」后防空战斗力 +20（105 → 125） -->
-	<Replace Tag="LOC_ABILITY_CCB_MOBILE_SAM_LASER_AA_NAME" Language="zh_Hans_CN">
-		<Text>激光制导升级</Text>
+	<!-- 2026-12-14 CCB 夏特莱加强：尤里卡收益 40%→45%（永久），尤里卡数量 3→5 -->
+	<Replace Tag="LOC_CCB_GREATPERSON_CHATELET_BOOST_PLUS5" Language="zh_Hans_CN">
+		<Text>尤里卡收益永久提升5%。</Text>
 	</Replace>
-	<Replace Tag="LOC_ABILITY_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="zh_Hans_CN">
-		<Text>完成「激光」科技后，防空导弹车的防空战斗力 +20。</Text>
+	<!-- 2026-12-14 CCB 牛顿加强：大学 +2→+3 科技，新增每座大学 +1 大科学家点数 -->
+	<Replace Tag="LOC_GREATPERSON_ISAAC_NEWTON_ACTIVE" Language="zh_Hans_CN">
+		<Text>立即在该区域建造大学和图书馆。大学+3 [ICON_Science] 科技值，且每座大学额外+1 [ICON_GreatScientist] 大科学家点数。</Text>
 	</Replace>
+	<!-- 2026-12-14 CCB 伽利略加强：邻山每格 250→350 科技 -->
+	<Replace Tag="LOC_GREATPERSON_GALILEO_GALILEI_ACTIVE" Language="zh_Hans_CN">
+		<Text>在标准速度下，所在单元格每相邻一个山脉单元格获得350 [ICON_Science] 科技值。</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB 爱因斯坦加强：研究实验室 +4→+5 科技，新增「核裂变」尤里卡 -->
+	<Replace Tag="LOC_CCB_GREATPERSON_EINSTEIN_NUCLEARFISSIONBOOST" Language="zh_Hans_CN">
+		<Text>为核裂变科技启动 [ICON_TechBoosted] 尤里卡时刻。</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB 大将军赠兵：获得大将军时在首都赠送侦察类单位（按时代分档） -->
+	<Replace Tag="LOC_CCB_GGIFT_MEDIEVAL_SKIRMISHER" Language="zh_Hans_CN">
+		<Text>获得该大将军时，在首都获得 1 个散兵。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_RENAISSANCE_SKIRMISHERS" Language="zh_Hans_CN">
+		<Text>获得该大将军时，在首都获得 2 个散兵。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_INDUSTRIAL_RANGERS" Language="zh_Hans_CN">
+		<Text>获得该大将军时，在首都获得 2 个游骑兵。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_MODERN_SPECOPS" Language="zh_Hans_CN">
+		<Text>获得该大将军时，在首都获得 2 个特种部队。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_ATOMIC_SPECOPS_CORPS" Language="zh_Hans_CN">
+		<Text>获得该大将军时，在首都获得 2 个特种部队（军团）。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_INFORMATION_SPECOPS_ARMY" Language="zh_Hans_CN">
+		<Text>获得该大将军时，在首都获得 2 个特种部队（军队）。</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB 侦察兵火力引导：单位动作「侦查」+ 光环说明 -->
+	<Replace Tag="LOC_CCB_UNITCOMMAND_RECONSPOT_NAME" Language="zh_Hans_CN">
+		<Text>侦查</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_UNITCOMMAND_RECONSPOT_DESC" Language="zh_Hans_CN">
+		<Text>原地展开观察，为周围的己方攻城与航空单位提供火力引导。执行后本单位本回合结束；一旦移动，引导立即失效，需在新位置重新执行。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_UNITCOMMAND_RECONSPOT_DISABLED" Language="zh_Hans_CN">
+		<Text>本回合已无可行动力。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_MOD_SPOTTER_2_DESC" Language="zh_Hans_CN">
+		<Text>[ICON_Strength] 侦察引导：游骑兵正在前处观察（+2 战斗力）</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_MOD_SPOTTER_3_DESC" Language="zh_Hans_CN">
+		<Text>[ICON_Strength] 侦察引导：特种部队正在前处观察（+3 战斗力）</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB 无人机：+5 炮击攻击力只给大炮/火箭炮（原版描述误写成"攻城类单位"） -->
+	<Replace Tag="LOC_ABILITY_DRONE_GRANT_SIEGE_BONUS_DESCRIPTION" Language="zh_Hans_CN">
+		<Text>为1单元格内的「大炮」与「火箭炮」提供+5 [ICON_Bombard] 炮击攻击力；射石炮等更早期的攻城单位不享受该项。</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING" Language="zh_Hans_CN">
+		<Text>主题化：2 著作 + 2 艺术 + 2 音乐 六个巨作槽位全部填满时，[ICON_Culture] 文化与 [ICON_Tourism] 旅游业绩翻倍。</Text>
+	</Replace>
+		<Replace Tag="LOC_PROMOTION_CCB_MOBILE_SAM_LASER_AA_NAME" Language="zh_Hans_CN">
+			<Text>激光制导升级</Text>
+		</Replace>
+		<Replace Tag="LOC_PROMOTION_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>完成「激光」科技后自动获得：防空战斗力 +20（105 → 125）。</Text>
+		</Replace>
 </LocalizedText>
 </GameData>

@@ -476,7 +476,7 @@
 		<!-- == ENGLAND == -->
 		<!-- = civilization ability = -->
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_INDUSTRIAL_REVOLUTION_DESCRIPTION" Language="en_US">
-			<Text>[ICON_RESOURCE_IRON] Iron and [ICON_RESOURCE_COAL] Coal Mines accumulate 2 more resources per turn. Harbor buildings increase Strategic Resource Stockpiles by +10 (on Standard speed). +100% [ICON_PRODUCTION] Production towards Military Engineers. Military Engineers receive +2 [ICON_CHARGES] charges.[NEWLINE][ICON_BULLET]Bias: T1 Coast, T5 Iron and Coal.</Text>
+			<Text>[ICON_RESOURCE_IRON] Iron and [ICON_RESOURCE_COAL] Coal Mines accumulate 2 more resources per turn. Harbor buildings increase Strategic Resource Stockpiles by +10 (on Standard speed). +100% [ICON_PRODUCTION] Production towards Military Engineers. After researching Military Science, Military Engineers receive +2 [ICON_CHARGES] charges.[NEWLINE][ICON_BULLET]Bias: T1 Coast, T5 Iron and Coal.</Text>
 		</Replace>
 		<!-- = leader ability (Victoria - Age of Empire) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_PAX_BRITANNICA_DESCRIPTION" Language="en_US">
@@ -1503,7 +1503,7 @@
 		</Replace>
 		<!-- = Drone (2026-10-14: Moves 3->4; ignores-terrain entry also written into the description) = -->
 		<Replace Tag="LOC_UNIT_DRONE_DESCRIPTION" Language="en_US">
-			<Text>Atomic era support unit. Adds +1 [ICON_Range] Range and +5 [ICON_Bombard] Bombard Strength to Siege class units within 1 hex.[NEWLINE]{LOC_ABILITY_CCB_DRONE_IGNORE_TERRAIN_COST_DESC}</Text>
+			<Text>Atomic era support unit. Adds +1 [ICON_Range] Range to Siege class units within 1 hex.[NEWLINE]The +5 [ICON_Bombard] Bombard Strength applies ONLY to Artillery and Rocket Artillery — earlier siege units such as Bombard, Trebuchet and Catapult do NOT receive it.[NEWLINE]{LOC_ABILITY_CCB_DRONE_IGNORE_TERRAIN_COST_DESC}</Text>
 		</Replace>
 		<!-- = Modern Armor = -->
 		<Replace Tag="LOC_UNIT_MODERN_ARMOR_DESCRIPTION" Language="en_US">
@@ -2361,7 +2361,7 @@
 			<Text>Awards 6 [ICON_RESOURCE_IRON] Iron per turn. Improved strategic resources within 4 tiles of this wonder provides +1 [ICON_AMENITIES] Amenity.[NEWLINE][NEWLINE]Must be built on Desert Hills.</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_KOTOKU_IN_DESCRIPTION" Language="en_US">
-			<Text>+20% [ICON_FAITH] Faith in this city. Grants 4 Warrior Monks. Allows purchasing of Warrior Monks in this city regardless of city's Religion.[NEWLINE][NEWLINE]Must be built adjacent to a Holy Site district with a Temple.</Text>
+			<Text>+25% [ICON_FAITH] Faith in this city. Grants 4 Warrior Monks. Allows purchasing of Warrior Monks in this city regardless of city's Religion.[NEWLINE][NEWLINE]Must be built adjacent to a Holy Site district with a Temple.</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_MEENAKSHI_TEMPLE_DESCRIPTION" Language="en_US">
 			<Text>Grants 2 Apostles. +2 [ICON_FAITH] Faith to all Forest and Rainforest tiles in your empire.[NEWLINE][NEWLINE]Must be built adjacent to a Holy Site and you must have founded a Religion.</Text>
@@ -4615,11 +4615,69 @@
 		<Text>Adjacent friendly and allied ships heal extra HP each turn, enough to match healing inside friendly territory even in neutral or enemy waters.</Text>
 	</Replace>
 	<!-- 2026-10-16 CCB Mobile SAM: +20 anti-air strength once Lasers is researched (105 -> 125) -->
-	<Replace Tag="LOC_ABILITY_CCB_MOBILE_SAM_LASER_AA_NAME" Language="en_US">
-		<Text>Laser Guidance Upgrade</Text>
+	<!-- 2026-12-14 CCB Chatelet buff: Eureka/Inspiration value 40% -> 45% (permanent), eureka count 3 -> 5 -->
+	<Replace Tag="LOC_CCB_GREATPERSON_CHATELET_BOOST_PLUS5" Language="en_US">
+		<Text>[ICON_TechBoosted] Eureka rewards are permanently 5% higher.</Text>
 	</Replace>
-	<Replace Tag="LOC_ABILITY_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="en_US">
-		<Text>+20 Anti-Air Strength after researching Lasers.</Text>
+	<!-- 2026-12-14 CCB Newton buff: Universities +2 -> +3 Science, plus +1 Great Scientist point per University -->
+	<Replace Tag="LOC_GREATPERSON_ISAAC_NEWTON_ACTIVE" Language="en_US">
+		<Text>Instantly builds a University and Library in this district. Universities provide +3 [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point.</Text>
 	</Replace>
+	<!-- 2026-12-14 CCB Galileo buff: 250 -> 350 Science per adjacent Mountain tile -->
+	<Replace Tag="LOC_GREATPERSON_GALILEO_GALILEI_ACTIVE" Language="en_US">
+		<Text>Gain 350 [ICON_Science] Science (on Standard speed) for each adjacent Mountain tile.</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB Einstein buff: Research Labs +4 -> +5 Science, plus a Eureka for Nuclear Fission -->
+	<Replace Tag="LOC_CCB_GREATPERSON_EINSTEIN_NUCLEARFISSIONBOOST" Language="en_US">
+		<Text>Triggers the [ICON_TechBoosted] Eureka moment for the Nuclear Fission technology.</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB Great General recon gift: gain a recon unit in the capital when a Great General is earned -->
+	<Replace Tag="LOC_CCB_GGIFT_MEDIEVAL_SKIRMISHER" Language="en_US">
+		<Text>When earned, gain 1 Skirmisher in your capital.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_RENAISSANCE_SKIRMISHERS" Language="en_US">
+		<Text>When earned, gain 2 Skirmishers in your capital.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_INDUSTRIAL_RANGERS" Language="en_US">
+		<Text>When earned, gain 2 Rangers in your capital.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_MODERN_SPECOPS" Language="en_US">
+		<Text>When earned, gain 2 Spec Ops in your capital.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_ATOMIC_SPECOPS_CORPS" Language="en_US">
+		<Text>When earned, gain 2 Corps of Spec Ops in your capital.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_GGIFT_INFORMATION_SPECOPS_ARMY" Language="en_US">
+		<Text>When earned, gain 2 Armies of Spec Ops in your capital.</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB Recon spotting: unit action "Recon" + aura description -->
+	<Replace Tag="LOC_CCB_UNITCOMMAND_RECONSPOT_NAME" Language="en_US">
+		<Text>Recon</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_UNITCOMMAND_RECONSPOT_DESC" Language="en_US">
+		<Text>Set up observation in place, providing fire guidance for nearby friendly siege and air units. The unit's turn ends; the guidance is lost immediately if the unit moves and must be re-established from the new position.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_UNITCOMMAND_RECONSPOT_DISABLED" Language="en_US">
+		<Text>No movement left this turn.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_MOD_SPOTTER_2_DESC" Language="en_US">
+		<Text>[ICON_Strength] Recon guidance: a Ranger is observing from forward (+2 Combat Strength)</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_MOD_SPOTTER_3_DESC" Language="en_US">
+		<Text>[ICON_Strength] Recon guidance: Spec Ops are observing from forward (+3 Combat Strength)</Text>
+	</Replace>
+	<!-- 2026-12-14 CCB Drone: +5 Bombard Strength applies only to Artillery / Rocket Artillery (vanilla text wrongly says "Siege class units") -->
+	<Replace Tag="LOC_ABILITY_DRONE_GRANT_SIEGE_BONUS_DESCRIPTION" Language="en_US">
+		<Text>Grants +5 [ICON_Bombard] Bombard Strength to Artillery and Rocket Artillery within 1 hex; earlier siege units such as Bombard do NOT receive it.</Text>
+	</Replace>
+	<Replace Tag="LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING" Language="en_US">
+		<Text>Theming: when all six Great Work slots (2 Writing, 2 Art, 2 Music) are filled, [ICON_Culture] Culture and [ICON_Tourism] Tourism are doubled.</Text>
+	</Replace>
+		<Replace Tag="LOC_PROMOTION_CCB_MOBILE_SAM_LASER_AA_NAME" Language="en_US">
+			<Text>Laser Guidance Upgrade</Text>
+		</Replace>
+		<Replace Tag="LOC_PROMOTION_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="en_US">
+			<Text>Granted upon completing Lasers: +20 Anti-Air Strength (105 → 125).</Text>
+		</Replace>
 </LocalizedText>
 </GameData>

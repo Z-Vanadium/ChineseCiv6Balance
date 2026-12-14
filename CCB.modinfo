@@ -378,6 +378,16 @@
 			<File>scripts/ccb_legacycards.lua</File>
 		</AddGameplayScripts>
 
+		<!-- 2026-12-15 防空导弹车「激光晋升」守卫：科技类修正器只在完成科技那一刻挂上，
+		     老存档（载入时已掌握 TECH_LASERS）需要 Lua 用 AttachModifierByID 补挂。
+		     修正器定义见 sql/Base/CCB_MobileSam.sql。 -->
+		<AddGameplayScripts id="CCB_MobileSAM_Guard">
+			<Properties>
+				<LoadOrder>16021</LoadOrder>
+			</Properties>
+			<File>scripts/ccb_mobilesam_guard.lua</File>
+		</AddGameplayScripts>
+
 		<!-- 2026-09-19 撤销：泰姬陵「额外选择一个时代着力点」的 ReplaceUIScript（DedicationPopup 覆盖）已移除。
 		     原因：UI 多选可行、但引擎按时代硬算容量（黄金/黑暗=1、英雄=2），第 2 条 COMMEMORATE 被静默拒绝 → 实际只有 1 个生效（docs/Civ6开发排坑实录.md §十.5）。
 		     替代方案（完成奇观弹窗三选一 + PLAYER_HAS_GOLDEN_AGE 需求驱动开关）已在探针中全项验证，源码归档 tools/archive/HGProbe_v0.1/，待用户设计三选项数值后再并入。
@@ -1865,5 +1875,6 @@
 		<File>CCB_PlantedForestArt.dep</File>
 		<File>ui/ccb_nuke_lens.xml</File>
 		<File>ui/ccb_nuke_lens.lua</File>
+		<File>scripts/ccb_mobilesam_guard.lua</File>
 	</Files>
 </Mod>
