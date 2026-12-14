@@ -10,7 +10,14 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.39
+-- 核打击视角（Nuke Strike Lens）—— v0.47
+--
+--   ★ v0.47：投放方式覆盖全了
+--     · 发射井（城市 ICBM_STRIKE，参数里有 PARAM_X0/Y0，进攻力取城市远程力）
+--     · 单位投放（WMD_STRIKE：喷气式轰炸机 / 轰炸机 / 核潜艇）
+--       参数里只有 PARAM_WMD_TYPE → 发射平台 = UI.GetHeadSelectedUnit()，
+--       进攻力 = 平台自身攻击力（轰炸机 105 / 喷气轰炸机 115 / 核潜艇 90）
+--       弹道箭头源格同样取选中单位坐标（原先会退化成第一个靶标格）
 -- ===========================================================================
 -- 覆盖两种核打击入口：
 --   · InterfaceModeTypes.WMD_STRIKE  —— 单位投放（轰炸机 / 核潜艇 / 导弹巡洋舰）
@@ -498,7 +505,7 @@ local function UnitsInPlot(plot)
 end
 
 local function UnitInfo(unit)
-	local info = { aa = 0, combat = 0, ranged = 0, owner = -1, domain = nil, class = nil, row = nil, ok = false }
+	local info = { aa = 0, combat = 0, ranged = 0, bombard = 0, owner = -1, domain = nil, class = nil, row = nil, ok = false }
 	local okType, uType = pcall(function() return unit:GetUnitType() end)
 	if okType then
 		local okRow, r = pcall(function() return GameInfo.Units[uType] end)
@@ -507,15 +514,42 @@ local function UnitInfo(unit)
 	local okAA, aa = pcall(function() return unit:GetAntiAirCombat() end)
 	local okC, c = pcall(function() return unit:GetCombat() end)
 	local okR, r2 = pcall(function() return unit:GetRangedCombat() end)
+	-- v0.47：轰炸力（轰炸机 105 / 喷气轰炸机 115），核投放的进攻力就取它
+	local okB, bz = pcall(function() return unit:GetBombardCombat() end)
 	local okO, o = pcall(function() return unit:GetOwner() end)
 	info.aa = (okAA and aa) or 0
 	info.combat = (okC and c) or 0
 	info.ranged = (okR and r2) or 0
+	info.bombard = (okB and bz) or 0
 	info.owner = (okO and o) or -1
 	info.domain = info.row and info.row.Domain or nil
 	info.class = info.row and info.row.PromotionClass or nil
 	info.ok = true
 	return info
+end
+
+-- ---------------------------------------------------------------- 进攻力（单位投放）
+-- v0.47：单位投放时「进攻力」＝投放平台自己的攻击力，取法与界面一致
+--   （原版 UnitPanel.lua:3345 / Civ6Common.lua:148 都是先看 BombardCombat 再看 RangedCombat）：
+--     轰炸机    Bombard=105
+--     喷气轰炸机 Bombard=115
+--     核潜艇    Bombard=0 → Ranged=90
+local function AttackStrengthOfUnit(info)
+	if info == nil then
+		return 3
+	end
+	local v = 0
+	if (info.bombard or 0) > 0 then
+		v = info.bombard
+	elseif (info.ranged or 0) > 0 then
+		v = info.ranged
+	else
+		v = info.combat or 0
+	end
+	if v < 3 then
+		v = 3
+	end
+	return v
 end
 
 -- ---------------------------------------------------------------- 防守力
@@ -582,30 +616,68 @@ local function CityRangedStrength(pPlayer)
 	return best
 end
 
--- ---------------------------------------------------------------- 收集靶标
+-- ---------------------------------------------------------------- 收集靶标（单位投放）
+-- v0.47：把滤镜推广到「喷气式轰炸机 / 轰炸机 / 核潜艇」
+--   · 原版进入 WMD_STRIKE 时**只带一个参数 PARAM_WMD_TYPE**，发射平台 = 当前选中的单位
+--     （WorldInput.lua:2173 OnInterfaceModeChange_WMD_Strike 用的就是 UI.GetHeadSelectedUnit()）
+--   · 靶标 = UnitManager.GetOperationTargets(unit, UNITOPERATION_WMD_STRIKE, { WMD_TYPE })
+--   · 进攻力 = 投放平台自身攻击力（见 AttackStrengthOfUnit）
+--   · 不能用 GameInfo.Units[...].WMDCapable 做唯一门槛（UI 侧不一定有该列），
+--     改用原版自己的可执行性判断 UnitManager.CanStartOperation
 local function CollectUnitTargets(pPlayer, wmdIndex)
 	local out = {}
+	local params = {}
+	params[UnitOperationTypes.PARAM_WMD_TYPE] = wmdIndex
+
+	local function addFromUnit(u, source)
+		if u == nil then
+			return 0
+		end
+		local info = UnitInfo(u)
+		local atk = AttackStrengthOfUnit(info)
+		local uType = tostring((info.row ~= nil and info.row.UnitType) or "?")
+		local label = uType .. "#" .. tostring(u:GetID())
+		local ok, res = Try(function()
+			return UnitManager.GetOperationTargets(u, UnitOperationTypes.WMD_STRIKE, params)
+		end)
+		if not ok or type(res) ~= "table" then
+			Logf("单位投放：平台=%s（%s）取靶标失败：%s", label, tostring(source), tostring(res))
+			return 0
+		end
+		local plots = res[UnitOperationResults.PLOTS]
+		if type(plots) ~= "table" then
+			Logf("单位投放：平台=%s（%s）返回中没有 PLOTS", label, tostring(source))
+			return 0
+		end
+		Logf("单位投放：平台=%s（%s）进攻力=%d（轰炸=%d 远程=%d 近战=%d）靶标=%d 格",
+			label, tostring(source), atk, info.bombard or 0, info.ranged or 0, info.combat or 0, #plots)
+		for _, pid in ipairs(plots) do
+			table.insert(out, { plotId = pid, attack = atk, label = label })
+		end
+		return #plots
+	end
+
+	-- ① 首选：当前选中的单位（原版进入本模式时它就是要发射的那一个）
+	local okSel, sel = pcall(function() return UI.GetHeadSelectedUnit() end)
+	if okSel and sel ~= nil then
+		if addFromUnit(sel, "选中单位") > 0 then
+			return out
+		end
+	end
+
+	-- ② 兜底：扫描本方所有「能投这枚核弹」的单位
 	local okUnits, units = pcall(function() return pPlayer:GetUnits() end)
 	if not okUnits or units == nil then
 		return out
 	end
 	pcall(function()
 		for _, u in units:Members() do
-			local info = UnitInfo(u)
-			if info.ok and info.row ~= nil and info.row.WMDCapable then
-				local params = {}
-				params[UnitOperationTypes.PARAM_WMD_TYPE] = wmdIndex
-				local ok, res = Try(function()
-					return UnitManager.GetOperationTargets(u, UnitOperationTypes.WMD_STRIKE, params)
+			if u ~= nil then
+				local okCan, canDo = Try(function()
+					return UnitManager.CanStartOperation(u, UnitOperationTypes.WMD_STRIKE, nil, params)
 				end)
-				if ok and type(res) == "table" then
-					local plots = res[UnitOperationResults.PLOTS]
-					if type(plots) == "table" then
-						local label = tostring(info.row.UnitType) .. "#" .. tostring(u:GetID())
-						for _, pid in ipairs(plots) do
-							table.insert(out, { plotId = pid, attack = info.combat, label = label })
-						end
-					end
+				if okCan and canDo == true then
+					addFromUnit(u, "扫描")
 				end
 			end
 		end
@@ -650,12 +722,53 @@ local function CollectIcbmTargets(pPlayer, wmdIndex)
 		return out
 	end
 	local attack = CityRangedStrength(pPlayer)
-	Logf("ICBM 模式：进攻力(城市远程力)=%d 靶标=%d 格", attack, #plots)
+	Logf("ICBM 模式：进攻力(本方最强远程单位)=%d 靶标=%d 格", attack, #plots)
 	local label = "CITY:" .. tostring(city:GetName())
 	for _, pid in ipairs(plots) do
 		table.insert(out, { plotId = pid, attack = attack, label = label })
 	end
 	return out
+end
+
+-- ---------------------------------------------------------------- 源格 / 模式标签
+-- 弹道箭头的源格：
+--   · ICBM(发射井)：接口模式参数 PARAM_X0/Y0 就是发射井所在城市坐标
+--   · 单位投放：原版只带 PARAM_WMD_TYPE（WorldInput.lua:2173-2186），
+--     源格只能取**当前选中单位**的坐标 —— 不修这里箭头会从第一个靶标格射出来
+local function SourcePlotIndex(mode, entries)
+	local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
+	local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
+	local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
+	if okX and okY and sane(x0) and sane(y0) then
+		local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
+		if okP and sp ~= nil then
+			return sp:GetIndex()
+		end
+	end
+	if mode ~= MODE_ICBM then
+		local okSel, u = pcall(function() return UI.GetHeadSelectedUnit() end)
+		if okSel and u ~= nil then
+			local okP, p = pcall(function() return Map.GetPlot(u:GetX(), u:GetY()) end)
+			if okP and p ~= nil then
+				return p:GetIndex()
+			end
+		end
+	end
+	if entries ~= nil and #entries > 0 then
+		return entries[1].plotId
+	end
+	return -1
+end
+
+-- 日志里的模式名（单位投放时带上平台名，便于核对是哪一个在发射）
+local function ModeLabel(mode, entries)
+	if mode == MODE_ICBM then
+		return "ICBM(发射井)"
+	end
+	if entries ~= nil and entries[1] ~= nil and entries[1].label ~= nil then
+		return "单位投放(" .. tostring(entries[1].label) .. ")"
+	end
+	return "WMD(单位投放)"
 end
 
 -- ---------------------------------------------------------------- 主流程
@@ -821,21 +934,7 @@ local function RebuildLens(mode)
 		-- ④ 去掉原版的红色底色，但保留弹道箭头/边框：
 		--    原版 SelectedUnit.lua:144 的写法就是「空格子表 + 只给变体」——
 		--    填充按格子表绘制，变体只负责附加美术，所以传 {} 就只剩箭头。
-		local srcPlotIndex = -1
-		do
-			local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
-			local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
-			local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
-			if okX and okY and sane(x0) and sane(y0) then
-				local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
-				if okP and sp ~= nil then
-					srcPlotIndex = sp:GetIndex()
-				end
-			end
-		end
-		if srcPlotIndex < 0 and #entries > 0 then
-			srcPlotIndex = entries[1].plotId
-		end
+		local srcPlotIndex = SourcePlotIndex(mode, entries)
 
 		local kVars = {}
 		for _, e in ipairs(entries) do
@@ -904,21 +1003,7 @@ local function RebuildLens(mode)
 			return
 		end
 
-		local srcPlotIndex = -1
-		do
-			local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
-			local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
-			local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
-			if okX and okY and sane(x0) and sane(y0) then
-				local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
-				if okP and sp ~= nil then
-					srcPlotIndex = sp:GetIndex()
-				end
-			end
-		end
-		if srcPlotIndex < 0 and #entries > 0 then
-			srcPlotIndex = entries[1].plotId
-		end
+		local srcPlotIndex = SourcePlotIndex(mode, entries)
 
 		local bases = {
 			{ ids = bags.green, art = ART_SAFE, name = "能打(绿)" },
@@ -945,7 +1030,7 @@ local function RebuildLens(mode)
 		Logf("三色绘制完成：%d 格 ok=%s（%s）", #plotList, tostring(okP2), tostring(errP2))
 
 		Logf("核打击视角 v0.28：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d（自带美术变体）",
-			(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+			ModeLabel(mode, entries),
 			nTargets, nSeenTiles, nGreen, nYellow, nRed)
 		return
 	end
@@ -968,21 +1053,7 @@ local function RebuildLens(mode)
 		end
 
 		-- 源格（原版用它做弹道方向参数）
-		local srcPlotIndex = -1
-		do
-			local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
-			local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
-			local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
-			if okX and okY and sane(x0) and sane(y0) then
-				local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
-				if okP and sp ~= nil then
-					srcPlotIndex = sp:GetIndex()
-				end
-			end
-		end
-		if srcPlotIndex < 0 and #entries > 0 then
-			srcPlotIndex = entries[1].plotId
-		end
+		local srcPlotIndex = SourcePlotIndex(mode, entries)
 
 		local allPlots = { bags.green, bags.yellow, bags.red }
 		local tints = { TINT_GREEN, TINT_YELLOW, TINT_RED }
@@ -1010,7 +1081,7 @@ local function RebuildLens(mode)
 		Logf("重画射程图层（带 TintColor 参数）：%d 格 ok=%s（%s）", #plotList, tostring(okP2), tostring(errP2))
 
 		Logf("核打击视角 v0.24 实验：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d",
-			(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+			ModeLabel(mode, entries),
 			nTargets, nSeenTiles, nGreen, nYellow, nRed)
 		return
 	end
@@ -1080,7 +1151,7 @@ local function RebuildLens(mode)
 	-- ---------------- 标注方式①：瞄准框（v0.25 已证伪，默认关闭） ----------------
 	if not ENABLE_MARK then
 		Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d",
-			(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+			ModeLabel(mode, entries),
 			nTargets, nSeenTiles, nGreen, nYellow, nRed)
 		return
 	end
@@ -1119,7 +1190,7 @@ local function RebuildLens(mode)
 	Logf("标注完成：成功 %d / %d 格", nOk, #markList)
 
 	Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d（%s）",
-		(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+		ModeLabel(mode, entries),
 		nTargets, nSeenTiles, nGreen, nYellow, nRed,
 		DEBUG_MARK_ALL and "调试：全标" or "只标必被拦截项")
 end
@@ -1364,7 +1435,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.46 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.47 已加载（Δ>13；发射井+轰炸机/喷气轰炸机/核潜艇；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
