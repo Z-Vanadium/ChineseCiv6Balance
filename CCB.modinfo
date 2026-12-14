@@ -273,7 +273,6 @@
 			</ConfigurationValueMatches>
 		</Criteria>
 
-
 		<!-- Settlers -->
 		<Criteria id="Settlers_Sent_Back">
 			<ConfigurationValueMatches>
@@ -290,7 +289,6 @@
 				<Value>0</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
-
 
 		<!-- BBG Expanded -->
 		<!-- I don't know how to do an OR -->
@@ -409,13 +407,15 @@
 			<File>ui/ccb_tajmahal_popup.xml</File>
 			<File>ui/ccb_tajmahal_popup.lua</File>
 		</AddUserInterfaces>
-		<AddUserInterfaces id="CCB_NukeLensProbe">
+		<!-- 2026-12-15 临时诊断：巨作产出探针（只读，UI 侧 API，测完删除本块与文件）
+		     ⚠ AddUserInterfaces 必须列 XML 上下文（`<Context />`），同名 lua 才会加载 -->
+		<AddUserInterfaces id="CCB_GWProbe_UI">
 			<Properties>
 				<Context>InGame</Context>
-				<LoadOrder>16100</LoadOrder>
+				<LoadOrder>16019</LoadOrder>
 			</Properties>
-			<Criteria>XP1_OR_XP2</Criteria>
-			<File>ui/ccb_nuke_lens_probe.lua</File>
+			<File>ui/ccb_gw_probe.xml</File>
+			<File>ui/ccb_gw_probe.lua</File>
 		</AddUserInterfaces>
 
 		<AddUserInterfaces id="bbg_uitogameplay_dummy_xml">
@@ -457,7 +457,6 @@
 			<File>lang/italian.xml</File>
 			<File>lang/spanish.xml</File>
 		</UpdateText>
-
 
 		<!-- colors -->
 		<UpdateColors id="Colors">
@@ -559,6 +558,7 @@
 			<File>sql/Base/Districts.sql</File>
 			<File>sql/Base/Government.sql</File>
 			<File>sql/Base/GreatPeoples.sql</File>
+			<File>sql/Base/ReconSpotter.sql</File>
 			<File>sql/Base/GreatWorks.sql</File>
 			<File>sql/Base/Policies.sql</File>
 			<File>sql/Base/Spy.sql</File>
@@ -1160,7 +1160,9 @@
 				<LoadOrder>11615</LoadOrder>
 			</Properties>
 			<File>scripts/ccb_planted_forest.lua</File>
+		<File>ui/ccb_nuke_lens_probe.xml</File>
 		<File>ui/ccb_nuke_lens_probe.lua</File>
+		<File>ui/ccb_nuke_lens.lua</File>
 		</AddGameplayScripts>
 		<!-- CCB 人工林美术（2026-09-19 第二步）：ModBuddy + AssetEditor 派生并 Cook 出的美术依赖包
 		     ArtDefs/Clutter.artdef  = 新 ClutterSet CLUTTER_CCB_PLANTED_FOREST（同一批松树资产，改排列与大小）
@@ -1175,6 +1177,21 @@
 			</Properties>
 			<File>CCB_PlantedForestArt.dep</File>
 		</UpdateArt>
+		<!-- 核打击视角的自定义覆盖层美术（2026-12-14）：
+		     原版 Hex_Coloring_Attack 的颜色是 artdef 烘焙值
+		     （AttackRange_Target · TintColor = rgb(202,37,39)），无法从 Lua 覆盖（v0.24 实测无效）。
+		     因此照 DLC 的做法再带一份 Overlay.artdef（引擎按模板名合并），
+		     用同一张原版贴图（Overlay.xlp · Target_RangedAttack）克隆出两个不同染色的变体：
+		       CCB_NukeSafe = 绿 rgb(60,220,90)    能打进去
+		       CCB_NukeRisk = 黄 rgb(245,200,40)   视野不全，无法确定
+		     红色（确定被拦截）沿用原版 AttackRange_Target，不新增资产。
+		     ⚠ 只合并 artdef 且引用原版现成贴图，**无需 AssetEditor 重新 Cook**。 -->
+		<UpdateArt id="CCB_NukeLensArt">
+			<Properties>
+				<LoadOrder>11616</LoadOrder>
+			</Properties>
+			<File>CCB_NukeLensArt.dep</File>
+		</UpdateArt>
 		<!-- CCB 人工林规则别名层（2026-09-19 用户反馈：人工林吃不到森林加成）
 		     ① 把"地块是森林"的需求整体改成特征类别 tag 判定（森林与人工林共用 CCB_CLASS_TREES）
 		     ② 对把 FEATURE_FOREST 当参数的修正器做孪生（圣杖教堂 / 生物圈 / 越南 / 神圣之路 / 泰迪）
@@ -1186,7 +1203,6 @@
 			</Properties>
 			<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		</UpdateDatabase>
-
 
 		<UpdateDatabase id="BBG_XP2_SecretSocieties">
 			<Properties>
@@ -1349,6 +1365,16 @@
 		<UpdateIcons id="bbg_Icons">
 			<File>data/new_bbg_icons.xml</File>
 		</UpdateIcons>
+	<!-- 2026-12-14 「侦查」动作的自绘图标：.dds 必须走 ImportFiles 才会被导入纹理系统
+	     （只放 <Files> 里是不够的 —— 参照工坊可用实现 BetterReportScreen 的 RMI_Imports 写法） -->
+	<ImportFiles id="CCB_ReconSpotIcons">
+		<File>data/icons/CCB_UnitCommand_ReconSpot@38.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@40.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@50.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@52.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@80.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
+	</ImportFiles>
 		<!-- -->
 		<ReplaceUIScript id="bbg_worldranking">
 			<Properties>
@@ -1360,7 +1386,7 @@
 		<ReplaceUIScript id="BBG_UnitPanel_XP2">
 			<Criteria>XP2</Criteria>
 			<Properties>
-				<LoadOrder>19999</LoadOrder>
+				<LoadOrder>200001</LoadOrder>
 				<LuaContext>UnitPanel</LuaContext>
 				<LuaReplace>ui/replacements/unitpanel_bbg.lua</LuaReplace>
 			</Properties>
@@ -1476,7 +1502,6 @@
 		</ReplaceUIScript>
 
 
-
 		<AddGameplayScripts id="Lua">
 			<Criteria>BBGExpanded</Criteria>
 			<Criteria>XP1_AND_XP2</Criteria>
@@ -1529,6 +1554,10 @@
 			<File>MABC/UI/RUIVO_MODULAR_UI.xml</File>
 		</AddUserInterfaces>
 
+		<ImportFiles id="CCB_NukeLensProbe_Import">
+			<File>ui/ccb_nuke_lens_probe.lua</File>
+			<File>ui/ccb_nuke_lens.lua</File>
+		</ImportFiles>
 	</InGameActions>
 
 	<!-- defines file dependencies -->
@@ -1574,6 +1603,7 @@
 		<File>sql/Base/Germany.sql</File>
 		<File>sql/Base/Government.sql</File>
 		<File>sql/Base/GreatPeoples.sql</File>
+		<File>sql/Base/ReconSpotter.sql</File>
 		<File>sql/Base/GreatWorks.sql</File>
 		<File>sql/Base/Greece.sql</File>
 		<File>sql/Base/India.sql</File>
@@ -1724,8 +1754,6 @@
 
 
 
-
-
 		<!-- BBG Expanded -->
 		<File>sql/BBG_Expanded/Vercingetorix.sql</File>
 		<File>sql/BBG_Expanded/Olympia.sql</File>
@@ -1762,6 +1790,9 @@
 		<File>scripts/ccb_tajmahal.lua</File>
 		<File>ui/ccb_tajmahal_popup.xml</File>
 		<File>ui/ccb_tajmahal_popup.lua</File>
+		<!-- 2026-12-15 临时诊断：巨作产出探针（只读，测完删除） -->
+		<File>ui/ccb_gw_probe.xml</File>
+		<File>ui/ccb_gw_probe.lua</File>
 <!-- -->
 		<File>ui/replacements/worldrankings_bbg.lua</File>
 		<File>ui/replacements/endgamemenu_bbg.lua</File>
@@ -1784,6 +1815,12 @@
 		-->
 
 		<File>data/new_bbg_icons.xml</File>
+	<File>data/icons/CCB_UnitCommand_ReconSpot@38.dds</File>
+	<File>data/icons/CCB_UnitCommand_ReconSpot@40.dds</File>
+	<File>data/icons/CCB_UnitCommand_ReconSpot@50.dds</File>
+	<File>data/icons/CCB_UnitCommand_ReconSpot@52.dds</File>
+	<File>data/icons/CCB_UnitCommand_ReconSpot@80.dds</File>
+	<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 		<File>config/config.xml</File>
 		<File>config/config.sql</File>
 		
@@ -1835,5 +1872,7 @@
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>CCB_PlantedForestArt.dep</File>
+		<File>ArtDefs/Overlay.artdef</File>
+		<File>CCB_NukeLensArt.dep</File>
 	</Files>
 </Mod>

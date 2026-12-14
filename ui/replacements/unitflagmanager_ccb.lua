@@ -226,7 +226,6 @@ function UpdateIconStack( plotX:number, plotY:number )
 	end
 end
 
-
 --==============================================================================================
 -- ③ 建造次数徽标（= MPT/BCT「建造者次数」的功能，自带一份，不依赖 MPT）
 --    实现要点：
@@ -338,12 +337,73 @@ local SUPPORT_BONUS = 5
 -- 标注用图层：原版"目标瞄准框"所在层（WorldInput.lua:95）
 --   g_AttackRange = UILens.CreateLensLayerHash("Attack_Range")
 --   UILens.FocusHex(g_AttackRange, plotID)   ← 原版鼠标悬停可打击目标时打的那个瞄准框
--- 它和射程红圈（Hex_Coloring_Attack）是两层，所以我们**完全不碰红圈和弹道箭头**，
--- 只在这层上逐格加/减瞄准标记。
 local FOCUS_LAYER_NAME = "Attack_Range"
 
--- 标注总开关
-local ENABLE_MARK = true
+-- 射程圈图层（原版 WorldInput.lua:96）
+local PAINT_LAYER_NAME = "Hex_Coloring_Attack"
+
+-- 标注方式①：逐格瞄准框（UILens.FocusHex）
+-- ⚠ v0.25 实测：FocusHex 在这一层**不渲染**（画面无任何变化），
+--   推测它是"鼠标悬停光标"专用的单点标记层，不支持多点绘制。默认关闭。
+local ENABLE_MARK = false
+
+-- 标注方式②：战略地图文本（v0.26）
+--   原版在战略地图上写字的官方用法：
+--     UnitFlagManager.lua:1575 / CityBannerManager.lua:2180 / GreatPeoplePopup.lua:969
+--     UI.AddWorldViewText(EventSubTypes.PLOT, message, x, y, 0)
+local ENABLE_TEXT_MARK = false
+
+-- 调试样本：>0 时只在最前 N 个靶标格上写文本（三种写法各一个，探测哪种能显示），
+-- 用于在没有防空的存档里验证机制。置 0 = 正式行为（只标「一定会被拦截」的格子）。
+local DEBUG_TEXT_SAMPLE = 3
+local DEBUG_TEXTS = { "X", "拦截", "!!" }
+
+-- 正式行为时写在地块上的文本（DEBUG_TEXT_SAMPLE=0 时使用）
+local TEXT_MARK = "X"
+
+-- 飘字重写间隔：UI.AddWorldViewText 的文字会飘走/淡出，按这个间隔反复补写让它"常驻"
+local TEXT_REFRESH_SECONDS = 0.9
+
+-- ☆ 调试开关（v0.25，已证伪）：全部靶标格打瞄准框
+local DEBUG_MARK_ALL = false
+
+-- ☆ 实验开关（v0.24，结论：无效）：给变体表补 TintColor 参数。
+--   实测结果 B —— 那圈红既没变色也没消失，说明攻击图层的 TintColor 是 artdef 烘焙值，
+--   无法从 Lua 侧覆盖（参数表共 17 个：SplineTexture, Color, Color_Alpha,
+--   MidFOWSaturation, MidFOWBrightness, SplineWidth, SplineSegmentLength,
+--   SplineScrollSpeed, FOWStateAlpha_Hidden/Revealed/Visible, StaticTexture,
+--   RotateToAlign, RectDims, GeomType, NumTiles, TintColor）。
+--   保留代码与常量以便日后复用/再试别的编码方式，默认关闭。
+-- ★ 三色绘制（v0.28）：使用本模组自带的 ArtDefs/Overlay.artdef 变体
+--   绿 CCB_NukeSafe / 黄 CCB_NukeRisk 为本模组新增；红沿用原版 AttackRange_Target。
+--   资产定义见 ArtDefs/Overlay.artdef，通过 CCB_NukeLensArt.dep + <UpdateArt> 合并进引擎。
+local ENABLE_ART_PAINT = false
+local ART_SAFE = "CCB_NukeSafe"
+local ART_RISK = "CCB_NukeRisk"
+local ART_BLOCKED = "AttackRange_Target"
+
+-- ★★ v0.29 决定性实验：彩色图层 + 官方命名颜色
+--   两个从未同时验证过的变量：
+--   ① 图层：Hex_Coloring_Appeal_Level（原版用 SetLayerHexesColoredArea 给它上任意颜色）
+--   ② 颜色来源：UI.GetColorValue("COLOR_GREEN") 这类**官方命名颜色**（Colors.xml 里有定义）；
+--      之前一直用 UI.GetColorValueFromHexLiteral，可能根本不是引擎认可的颜色值。
+--   写在我们手上唯一的已知「支持任意颜色」图层上；射程红圈那一层完全不碰。
+local ENABLE_APPEAL_COLOR_TEST = true
+-- 重涂间隔：原版魅力值镜头会反复重画这一层，需要持续补写以保持我们的颜色
+local COLOR_REFRESH_SECONDS = 0.4
+local APPEAL_LAYER_NAME = "Hex_Coloring_Appeal_Level"
+local COLOR_NAME_SAFE = "COLOR_GREEN"
+local COLOR_NAME_RISK = "COLOR_YELLOW"
+local COLOR_NAME_BLOCKED = "COLOR_RED"
+-- 不透明度：直接用命名颜色会把格线糊住（尤其战略视图），这里把 alpha 调低
+local ALPHA_SAFE = 0x55      -- 能打：约 33%
+local ALPHA_RISK = 0x66      -- 不确定：约 40%
+local ALPHA_BLOCKED = 0x88   -- 被拦截：约 53%
+
+local ENABLE_TINT_TEST = false
+local TINT_GREEN  = 0xFF00D45A
+local TINT_YELLOW = 0xFFFFC400
+local TINT_RED    = 0xFFFF1B1B
 
 -- 视角总开关：false = 完全不注册任何事件、不调用任何 UILens API。
 local CCB_NUKE_LENS_ENABLED = true
@@ -387,6 +447,20 @@ local function Try(fn, ...)
 	return false, tostring(a)
 end
 
+-- 取官方命名颜色的 RGB，替换成指定 alpha（原版命名色都是不透明的）
+local function TintedColor(name, alpha)
+	local ok, color = pcall(UI.GetColorValue, name)
+	if not ok or color == nil then
+		return nil
+	end
+	local v = color
+	if v < 0 then
+		v = v + 4294967296
+	end
+	local rgb = v % 16777216
+	return alpha * 16777216 + rgb
+end
+
 local function LocalPlayer()
 	local id = Game.GetLocalPlayer()
 	if id == nil or id < 0 then
@@ -404,6 +478,8 @@ end
 --     · Base/Assets/UI/UnitPanel.lua:93-96  同样在文件顶层建好若干图层哈希
 --   本段就照抄这个做法。
 local m_layerFocus = nil
+local m_layerPaint = nil
+local m_layerAppeal = nil
 do
 	local ok, layer = pcall(UILens.CreateLensLayerHash, FOCUS_LAYER_NAME)
 	if ok and layer ~= nil then
@@ -411,6 +487,22 @@ do
 		Logf("标注图层哈希已在载入时建立：%s -> %s", FOCUS_LAYER_NAME, tostring(layer))
 	else
 		Logf("警告：载入时建立标注图层哈希失败（%s）", tostring(layer))
+	end
+
+	local ok2, layer2 = pcall(UILens.CreateLensLayerHash, PAINT_LAYER_NAME)
+	if ok2 and layer2 ~= nil then
+		m_layerPaint = layer2
+		Logf("射程图层哈希已在载入时建立：%s -> %s", PAINT_LAYER_NAME, tostring(layer2))
+	else
+		Logf("警告：载入时建立射程图层哈希失败（%s）", tostring(layer2))
+	end
+
+	local ok3, layer3 = pcall(UILens.CreateLensLayerHash, APPEAL_LAYER_NAME)
+	if ok3 and layer3 ~= nil then
+		m_layerAppeal = layer3
+		Logf("彩色图层哈希已在载入时建立：%s -> %s", APPEAL_LAYER_NAME, tostring(layer3))
+	else
+		Logf("警告：载入时建立彩色图层哈希失败（%s）", tostring(layer3))
 	end
 end
 
@@ -448,30 +540,57 @@ end
 -- ---------------------------------------------------------------- 标注状态
 local m_markedPlots = {}          -- 我们打过瞄准框的格子（退出时逐个撤掉）
 local m_entryMarked = false       -- 本次进入视野是否已经算过
+local m_textPlots = {}            -- 需要显示文字的格子 {plotId=..., text=...}
+local m_colorGroups = {}          -- 彩色图层重涂表 {ids=..., cname=...}
+local m_colorTimer = 0.0          -- 重涂计时
+local m_colorPlayer = -1          -- 重涂时用的玩家 ID
+local m_colorLogged = false       -- 只打印一次重涂日志
+local m_textTimer = 0.0           -- 距离下次重写文字的计时
+local m_textLogged = false        -- 只打印一次重写日志
 
 local function ClearLens()
 	m_markedPlots = {}
 	m_entryMarked = false
+	m_textPlots = {}
+	m_textTimer = 0.0
+	m_textLogged = false
 end
 
 -- ---------------------------------------------------------------- 清理
--- 退出核打击视野时，把我们打过的瞄准框逐格撤掉（UILens.UnFocusHex）。
--- 原版自己的红圈/弹道箭头由原版自己清理，我们不碰。
+-- 退出核打击视野时：
+--   ① 把我们打过的瞄准框逐格撤掉（UILens.UnFocusHex）
+--   ② v0.24 实验分支会在射程图层重画，这里也清一次（原版本应自己清，双保险）
 local function CleanMarks()
-	if #m_markedPlots == 0 then
-		m_entryMarked = false
-		return
-	end
-	local n, nOk = #m_markedPlots, 0
-	if m_layerFocus ~= nil then
-		for _, plotId in ipairs(m_markedPlots) do
-			local ok = Try(function() UILens.UnFocusHex(m_layerFocus, plotId) end)
-			if ok then
-				nOk = nOk + 1
+	if #m_markedPlots > 0 then
+		local n, nOk = #m_markedPlots, 0
+		if m_layerFocus ~= nil then
+			for _, plotId in ipairs(m_markedPlots) do
+				local ok = Try(function() UILens.UnFocusHex(m_layerFocus, plotId) end)
+				if ok then
+					nOk = nOk + 1
+				end
 			end
 		end
+		Logf("清理完成：撤掉瞄准框 %d / %d 格", nOk, n)
 	end
-	Logf("清理完成：撤掉瞄准框 %d / %d 格", nOk, n)
+	if ENABLE_TINT_TEST and m_layerPaint ~= nil then
+		local ok, err = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
+		Logf("清理射程图层：ok=%s（%s）", tostring(ok), tostring(err))
+	end
+	-- 彩色图层：先清内容再关图层（顺序反了会留残留）
+	if ENABLE_APPEAL_COLOR_TEST and m_layerAppeal ~= nil then
+		local okC, errC = Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
+		local okOn, isOn = pcall(function() return UILens.IsLayerOn(m_layerAppeal) end)
+		local okOff = true
+		if okOn and isOn == true then
+			okOff = Try(function() UILens.ToggleLayerOff(m_layerAppeal) end)
+		end
+		m_colorGroups = {}
+		m_colorTimer = 0.0
+		m_colorLogged = false
+		Logf("清理彩色图层：清空 ok=%s（%s） 关层 ok=%s 之前是开着=%s",
+			tostring(okC), tostring(errC), tostring(okOff), tostring(isOn))
+	end
 	m_markedPlots = {}
 	m_entryMarked = false
 end
@@ -781,41 +900,326 @@ local function RebuildLens(mode)
 	Logf("分类结果：能打=%d 不确定(视野不全)=%d 会被拦截=%d（靶标 %d）",
 		#bags.green, #bags.yellow, #bags.red, nTargets)
 
-	if not ENABLE_MARK then
-		Log("标注已禁用（ENABLE_MARK=false）")
+	-- ================= ★★ v0.29 决定性实验分支 =================
+	if ENABLE_APPEAL_COLOR_TEST then
+		if m_entryMarked then
+			return
+		end
+		m_entryMarked = true
+		if m_layerAppeal == nil then
+			Log("警告：彩色图层哈希不可用，跳过实验")
+			return
+		end
+
+		-- ① 先打开图层：让原版 SetAppealHexes() 把它的配色画完
+		local okOn, errOn = Try(function() UILens.ToggleLayerOn(m_layerAppeal) end)
+		Logf("① 打开彩色图层：ok=%s（%s）", tostring(okOn), tostring(errOn))
+
+		-- ② 清掉原版刚画的内容（这一层我们独占）
+		local okC, errC = Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
+		Logf("② 清空彩色图层：ok=%s（%s）", tostring(okC), tostring(errC))
+
+		-- ③ 用官方命名颜色上色
+		local groups = {
+			{ ids = bags.green, name = "能打", cname = COLOR_NAME_SAFE, alpha = ALPHA_SAFE },
+			{ ids = bags.yellow, name = "不确定", cname = COLOR_NAME_RISK, alpha = ALPHA_RISK },
+			{ ids = bags.red, name = "被拦截", cname = COLOR_NAME_BLOCKED, alpha = ALPHA_BLOCKED },
+		}
+		for _, g in ipairs(groups) do
+			if #g.ids > 0 then
+				local color = TintedColor(g.cname, g.alpha)
+				Logf("③ %s：颜色名=%s alpha=0x%02X 值=%s", g.name, g.cname, g.alpha, tostring(color))
+				if color ~= nil then
+					local okP, errP = Try(function()
+						UILens.SetLayerHexesColoredArea(m_layerAppeal, iPlayer, g.ids, color)
+					end)
+					Logf("③ %s：写入 %d 格 ok=%s（%s）", g.name, #g.ids, tostring(okP), tostring(errP))
+				end
+			end
+		end
+
+		-- ④ 去掉原版的红色底色，但保留弹道箭头/边框：
+		--    原版 SelectedUnit.lua:144 的写法就是「空格子表 + 只给变体」——
+		--    填充按格子表绘制，变体只负责附加美术，所以传 {} 就只剩箭头。
+		local srcPlotIndex = -1
+		do
+			local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
+			local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
+			local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
+			if okX and okY and sane(x0) and sane(y0) then
+				local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
+				if okP and sp ~= nil then
+					srcPlotIndex = sp:GetIndex()
+				end
+			end
+		end
+		if srcPlotIndex < 0 and #entries > 0 then
+			srcPlotIndex = entries[1].plotId
+		end
+
+		local kVars = {}
+		for _, e in ipairs(entries) do
+			table.insert(kVars, { "AttackRange_Target", srcPlotIndex, e.plotId })
+		end
+		local okC2, errC2 = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
+		Logf("④ 清掉原版红底：ok=%s（%s）", tostring(okC2), tostring(errC2))
+		local okV, errV = Try(function()
+			UILens.SetLayerHexesArea(m_layerPaint, iPlayer, {}, kVars)
+		end)
+		Logf("④ 只保留箭头（空格子表 + %d 个变体）：ok=%s（%s）", #kVars, tostring(okV), tostring(errV))
+
+		Logf("v0.30：能打(绿)=%d 不确定(黄)=%d 被拦截(红)=%d（彩色图层 %s；原版红底已撤，箭头保留）",
+			#bags.green, #bags.yellow, #bags.red, APPEAL_LAYER_NAME)
+
+		-- 登记重涂表：这一层会被原版反复重画，必须定时补写
+		m_colorGroups = {}
+		for _, g in ipairs(groups) do
+			if #g.ids > 0 then
+				table.insert(m_colorGroups, { ids = g.ids, cname = g.cname, name = g.name, alpha = g.alpha })
+			end
+		end
+		m_colorPlayer = iPlayer
+		m_colorTimer = COLOR_REFRESH_SECONDS   -- 立刻补一次
+		Logf("登记重涂：%d 组，每 %.2f 秒补写一次", #m_colorGroups, COLOR_REFRESH_SECONDS)
 		return
 	end
+	-- ================= v0.29 实验分支结束 =================
+
+-- ================= ★ v0.28：用自带美术变体实现三色 =================
+	-- 原版这层的颜色是 artdef 烘焙值，Lua 改不了（v0.24 证伪）。
+	-- 所以本模组自带一份 ArtDefs/Overlay.artdef，克隆原版 AttackRange_Target 得到两个新变体：
+	--     CCB_NukeSafe = 绿 rgb(60,220,90)    能打进去
+	--     CCB_NukeRisk = 黄 rgb(245,200,40)   视野不全，无法确定
+	-- 红色（确定被拦截）沿用原版 AttackRange_Target。
+	-- 写入方式与原版完全一致：SetLayerHexesArea(层, 玩家, 格表, {变体名, 源格, 格})。
+	if ENABLE_ART_PAINT then
+		if m_entryMarked then
+			return
+		end
+		m_entryMarked = true
+		if m_layerPaint == nil then
+			Log("警告：射程图层哈希不可用，跳过三色绘制")
+			return
+		end
+
+		local srcPlotIndex = -1
+		do
+			local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
+			local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
+			local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
+			if okX and okY and sane(x0) and sane(y0) then
+				local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
+				if okP and sp ~= nil then
+					srcPlotIndex = sp:GetIndex()
+				end
+			end
+		end
+		if srcPlotIndex < 0 and #entries > 0 then
+			srcPlotIndex = entries[1].plotId
+		end
+
+		local bases = {
+			{ ids = bags.green, art = ART_SAFE, name = "能打(绿)" },
+			{ ids = bags.yellow, art = ART_RISK, name = "不确定(黄)" },
+			{ ids = bags.red, art = ART_BLOCKED, name = "被拦截(红)" },
+		}
+		local plotList, variations = {}, {}
+		for _, b in ipairs(bases) do
+			if #b.ids > 0 then
+				Logf("三色·%s：%d 格，变体=%s", b.name, #b.ids, b.art)
+				for _, pid in ipairs(b.ids) do
+					table.insert(plotList, pid)
+					table.insert(variations, { b.art, srcPlotIndex, pid })
+				end
+			end
+		end
+
+		local okC, errC = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
+		Logf("清空射程图层：ok=%s（%s）", tostring(okC), tostring(errC))
+
+		local okP2, errP2 = Try(function()
+			UILens.SetLayerHexesArea(m_layerPaint, iPlayer, plotList, variations)
+		end)
+		Logf("三色绘制完成：%d 格 ok=%s（%s）", #plotList, tostring(okP2), tostring(errP2))
+
+		Logf("核打击视角 v0.28：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d（自带美术变体）",
+			(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+			nTargets, nSeenTiles, nGreen, nYellow, nRed)
+		return
+	end
+	-- ================= 三色绘制分支结束 =================
+
+	-- ================= ★ v0.24 实验分支：变体表补 TintColor =================
+	-- 用原版自己的写入方式重画整个靶标列表，但给每个格子的变体表末位追加一个颜色数字：
+	--     { "AttackRange_Target", 源格, 格, 颜色 }
+	-- 若引擎按 artdef 参数表解析，这个颜色应能覆盖 TintColor(202,37,39) → 得到三色。
+	-- 若无效 → 仍然是原版红（说明该参数无法从 Lua 侧覆盖）。
+	-- 若崩溃 → 说明末位放数字是非法类型（本身也是有效结论）。
+	if ENABLE_TINT_TEST then
+		if m_entryMarked then
+			return
+		end
+		m_entryMarked = true
+		if m_layerPaint == nil then
+			Log("警告：射程图层哈希不可用，跳过实验绘制")
+			return
+		end
+
+		-- 源格（原版用它做弹道方向参数）
+		local srcPlotIndex = -1
+		do
+			local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
+			local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
+			local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
+			if okX and okY and sane(x0) and sane(y0) then
+				local okP, sp = pcall(function() return Map.GetPlot(x0, y0) end)
+				if okP and sp ~= nil then
+					srcPlotIndex = sp:GetIndex()
+				end
+			end
+		end
+		if srcPlotIndex < 0 and #entries > 0 then
+			srcPlotIndex = entries[1].plotId
+		end
+
+		local allPlots = { bags.green, bags.yellow, bags.red }
+		local tints = { TINT_GREEN, TINT_YELLOW, TINT_RED }
+		local names = { "能打(绿)", "不确定(黄)", "被拦截(红)" }
+		local plotList, variations = {}, {}
+		for gi = 1, 3 do
+			local ids = allPlots[gi]
+			if #ids > 0 then
+				Logf("变体颜色·%s：%d 格，末位颜色=0x%08X，变体样例={%q, %s, <格>, 0x%08X}",
+					names[gi], #ids, tints[gi], "AttackRange_Target", tostring(srcPlotIndex), tints[gi])
+				for _, pid in ipairs(ids) do
+					table.insert(plotList, pid)
+					table.insert(variations, { "AttackRange_Target", srcPlotIndex, pid, tints[gi] })
+				end
+			end
+		end
+
+		-- 先清空原版写入的那圈红，避免两层叠加
+		local okC, errC = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
+		Logf("清空射程图层：ok=%s（%s）", tostring(okC), tostring(errC))
+
+		local okP2, errP2 = Try(function()
+			UILens.SetLayerHexesArea(m_layerPaint, iPlayer, plotList, variations)
+		end)
+		Logf("重画射程图层（带 TintColor 参数）：%d 格 ok=%s（%s）", #plotList, tostring(okP2), tostring(errP2))
+
+		Logf("核打击视角 v0.24 实验：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d",
+			(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+			nTargets, nSeenTiles, nGreen, nYellow, nRed)
+		return
+	end
+	-- ================= 实验分支结束 =================
+
 	if m_entryMarked then
 		return
 	end
 	m_entryMarked = true
-
-	-- 先把上一次遗留的标记撤掉（防御性）
 	pcall(ClearMarks)
 
-	if #bags.red == 0 then
+	-- ---------------- 标注方式②：战略地图文本 ----------------
+	if ENABLE_TEXT_MARK then
+		local list, texts = nil, nil
+		if DEBUG_TEXT_SAMPLE > 0 then
+			-- 调试：优先挑**离发射井最近**的靶标格，方便一眼找到
+			local ox, oy = nil, nil
+			do
+				local okX, x0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_X0) end)
+				local okY, y0 = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_Y0) end)
+				local function sane(v) return type(v) == "number" and v >= 0 and v <= 255 end
+				if okX and okY and sane(x0) and sane(y0) then
+					ox, oy = x0, y0
+				end
+			end
+			local cand = {}
+			for _, e in ipairs(entries) do
+				local plot = Map.GetPlotByIndex(e.plotId)
+				if plot ~= nil then
+					local px, py = plot:GetX(), plot:GetY()
+					local dist = 0
+					if ox ~= nil then
+						local dx, dy = px - ox, py - oy
+						dist = dx * dx + dy * dy
+					end
+					table.insert(cand, { plotId = e.plotId, dist = dist })
+				end
+			end
+			table.sort(cand, function(a, b) return a.dist < b.dist end)
+			list, texts = {}, {}
+			for i = 1, math.min(#cand, DEBUG_TEXT_SAMPLE) do
+				list[i] = cand[i].plotId
+				texts[i] = DEBUG_TEXTS[((i - 1) % #DEBUG_TEXTS) + 1]
+			end
+			Logf("【调试】文本标注样本 %d 格（选离发射井最近的格子；不做「一定会被拦截」过滤，只为验证能否显示）", #list)
+		else
+			list = bags.red
+		end
+
+		if #list == 0 then
+			Log("没有「一定会被拦截」的格子（无防空情报或无防空单位）→ 不写任何标注，原版滤镜保持原样")
+			m_textPlots = {}
+		else
+			-- 记下来交给每帧回调「反复补字」，让文字看起来常驻（AddWorldViewText 本身是飘字）
+			m_textPlots = {}
+			for i, plotId in ipairs(list) do
+				table.insert(m_textPlots, {
+					plotId = plotId,
+					text = (texts and texts[i]) or TEXT_MARK,
+				})
+			end
+			m_textTimer = TEXT_REFRESH_SECONDS   -- 立即补一次
+			Logf("文本标注：登记 %d 格，每 %.1f 秒重写一次以保持常驻", #m_textPlots, TEXT_REFRESH_SECONDS)
+		end
+	end
+
+	-- ---------------- 标注方式①：瞄准框（v0.25 已证伪，默认关闭） ----------------
+	if not ENABLE_MARK then
+		Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d",
+			(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
+			nTargets, nSeenTiles, nGreen, nYellow, nRed)
+		return
+	end
+
+	if m_layerFocus == nil then
+		Log("警告：标注图层哈希不可用，跳过瞄准框标注")
+		return
+	end
+
+	-- 决定要标注哪些格子
+	local markList = bags.red
+	if DEBUG_MARK_ALL then
+		markList = {}
+		for _, group in ipairs({ bags.green, bags.yellow, bags.red }) do
+			for _, pid in ipairs(group) do
+				table.insert(markList, pid)
+			end
+		end
+		Logf("【调试】DEBUG_MARK_ALL=true → 标注全部 %d 个靶标格（仅用于验证瞄准框能否渲染）", #markList)
+	end
+
+	if #markList == 0 then
 		Log("没有「一定会被拦截」的格子（无防空情报或无防空单位）→ 不做任何标注，原版滤镜保持原样")
 		return
 	end
-	if m_layerFocus == nil then
-		Log("警告：标注图层哈希不可用，跳过标注")
-		return
-	end
 
-	Logf("[4/4] 开始标注：%d 个「一定会被拦截」的格子", #bags.red)
+	Logf("[4/4] 开始标注：%d 个格子", #markList)
 	local nOk = 0
-	for _, plotId in ipairs(bags.red) do
+	for _, plotId in ipairs(markList) do
 		local ok = Try(function() UILens.FocusHex(m_layerFocus, plotId) end)
 		if ok then
 			table.insert(m_markedPlots, plotId)
 			nOk = nOk + 1
 		end
 	end
-	Logf("标注完成：成功 %d / %d 格", nOk, #bags.red)
+	Logf("标注完成：成功 %d / %d 格", nOk, #markList)
 
-	Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d（只标必被拦截项，射程圈与弹道箭头由原版绘制）",
+	Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d（%s）",
 		(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
-		nTargets, nSeenTiles, nGreen, nYellow, nRed)
+		nTargets, nSeenTiles, nGreen, nYellow, nRed,
+		DEBUG_MARK_ALL and "调试：全标" or "只标必被拦截项")
 end
 
 -- ---------------------------------------------------------------- 触发
@@ -879,18 +1283,76 @@ local function OnInterfaceModeChanged(eOldMode, eNewMode)
 		m_entryPainted = false
 		QueuePaint(eNewMode, string.format("模式切换 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
 	else
+		m_textPlots = {}
+		m_textTimer = 0.0
+		m_textLogged = false
 		QueueClean(string.format("离开核打击视野 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
 	end
 end
 
--- 每帧回调：把排队好的动推迟到原版绘图完成之后执行
+-- 每帧回调：① 把排队的动推迟到原版绘图完成之后执行；② 定时重写地块文字（保持常驻）
 local function OnUpdateLens(dt)
+	local delta = (type(dt) == "number" and dt > 0) and dt or 0
+
+	-- ② 文字重写：UI.AddWorldViewText 是飘字，会飘走/淡出，按固定间隔补写
+	if #m_textPlots > 0 then
+		m_textTimer = m_textTimer + delta
+		if m_textTimer >= TEXT_REFRESH_SECONDS then
+			m_textTimer = 0.0
+			local ePlot = (EventSubTypes ~= nil) and EventSubTypes.PLOT or nil
+			if ePlot ~= nil then
+				local nOk = 0
+				for _, item in ipairs(m_textPlots) do
+					local plot = Map.GetPlotByIndex(item.plotId)
+					if plot ~= nil then
+						local x, y = plot:GetX(), plot:GetY()
+						local ok = Try(function() UI.AddWorldViewText(ePlot, item.text, x, y, 0) end)
+						if ok then
+							nOk = nOk + 1
+						end
+					end
+				end
+				if not m_textLogged then
+					m_textLogged = true
+					Logf("文字常驻重写：%d / %d 格（每 %.1f 秒一次）", nOk, #m_textPlots, TEXT_REFRESH_SECONDS)
+				end
+			end
+		end
+	end
+
+	-- 彩色图层重涂（原版会反复重画这一层，不补写就会被覆盖）
+	if #m_colorGroups > 0 then
+		m_colorTimer = m_colorTimer + delta
+		if m_colorTimer >= COLOR_REFRESH_SECONDS then
+			m_colorTimer = 0.0
+			local nWrote = 0
+			-- ⚠ SetLayerHexesColoredArea 是**追加**不是替换：不清空就每 0.4 秒叠一层，
+			--   几十秒后颜色越来越实，格线被糊掉（战略视图尤其明显）。
+			Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
+			for _, g in ipairs(m_colorGroups) do
+				local color = TintedColor(g.cname, g.alpha)
+				if color ~= nil then
+					local ok = Try(function()
+						UILens.SetLayerHexesColoredArea(m_layerAppeal, m_colorPlayer, g.ids, color)
+					end)
+					if ok then
+						nWrote = nWrote + 1
+					end
+				end
+			end
+			if not m_colorLogged then
+				m_colorLogged = true
+				Logf("重涂完成：%d / %d 组（每 %.2f 秒一次）", nWrote, #m_colorGroups, COLOR_REFRESH_SECONDS)
+			end
+		end
+	end
+
 	if m_pendingKind == PENDING_NONE then
 		return
 	end
 	m_pendingFrames = m_pendingFrames + 1
-	if type(dt) == "number" and dt > 0 then
-		m_pendingElapsed = m_pendingElapsed + dt
+	if delta > 0 then
+		m_pendingElapsed = m_pendingElapsed + delta
 	end
 
 	local needSeconds = (m_pendingKind == PENDING_PAINT) and REBUILD_DELAY_SECONDS or CLEAN_DELAY_SECONDS
@@ -944,9 +1406,9 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.23 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，标注=%s）",
+	Logf("核打击视角 v0.33 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
-		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_MARK))
+		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
 	Log("核打击视角已停用（CCB_NUKE_LENS_ENABLED=false，未注册任何事件）")
 end

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AssetObjects..GameDependencyData>
+	<ID>
+		<name text="CCB_NukeLensArt"/>
+		<id text="b7c31d42-5e18-4a63-9f0c-2d84a6c1e573"/>
+	</ID>
+	<RequiredGameArtIDs>
+		<Element>
+			<name text="Expansion2"/>
+			<id text="b1b63999-6b16-4dd2-a5b6-eb19794aa8ca"/>
+		</Element>
+	</RequiredGameArtIDs>
+	<SystemDependencies>
+		<Element>
+			<ConsumerName text="Overlay"/>
+			<ArtDefDependencyPaths/>
+			<LibraryDependencies>
+				<Element text="OverlayTexture"/>
+				<Element text="UILensAsset"/>
+			</LibraryDependencies>
+			<LoadsLibraries>true</LoadsLibraries>
+		</Element>
+		<Element>
+			<ConsumerName text="UILensAsset"/>
+			<ArtDefDependencyPaths/>
+			<LibraryDependencies>
+				<Element text="OverlayTexture"/>
+				<Element text="UILensAsset"/>
+			</LibraryDependencies>
+			<LoadsLibraries>true</LoadsLibraries>
+		</Element>
+	</SystemDependencies>
+	<ArtDefDependencies>
+		<Element>
+			<ArtDefPath text="Overlay.artdef"/>
+			<ArtDefDependencyPaths/>
+		</Element>
+	</ArtDefDependencies>
+	<LibraryDependencies/>
+</AssetObjects..GameDependencyData>
