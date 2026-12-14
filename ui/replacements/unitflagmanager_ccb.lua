@@ -399,6 +399,11 @@ local COLOR_NAME_BLOCKED = "COLOR_RED"
 local ALPHA_SAFE = 0x55      -- 能打：约 33%
 local ALPHA_RISK = 0x66      -- 不确定：约 40%
 local ALPHA_BLOCKED = 0x88   -- 被拦截：约 53%
+-- 白色射程边框：用原版的 AttackBorder 覆盖层（BorderOverlay / RangedAttackBorder）
+-- 注意：与「只留箭头」的写入是互斥的（SetLayerHexesArea 为替换语义），
+--      true 时优先画边框，false 时回到「只留箭头」。
+local ENABLE_BORDER_TEST = false
+local BORDER_VARIANT = "CCB_NukeBorder"   -- 本模组自带变体：贴图 AOEBorder，只画边框不填充
 
 local ENABLE_TINT_TEST = false
 local TINT_GREEN  = 0xFF00D45A
@@ -962,11 +967,33 @@ local function RebuildLens(mode)
 			table.insert(kVars, { "AttackRange_Target", srcPlotIndex, e.plotId })
 		end
 		local okC2, errC2 = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
-		Logf("④ 清掉原版红底：ok=%s（%s）", tostring(okC2), tostring(errC2))
-		local okV, errV = Try(function()
-			UILens.SetLayerHexesArea(m_layerPaint, iPlayer, {}, kVars)
-		end)
-		Logf("④ 只保留箭头（空格子表 + %d 个变体）：ok=%s（%s）", #kVars, tostring(okV), tostring(errV))
+		if ENABLE_BORDER_TEST then
+			-- 画白色射程边框：格子表 + AttackBorder 变体
+			local borderPlots, kBorderVars = {}, {}
+			for _, e in ipairs(entries) do
+				table.insert(borderPlots, e.plotId)
+				table.insert(kBorderVars, { BORDER_VARIANT, srcPlotIndex, e.plotId })
+			end
+			local okC2, errC2 = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
+			Logf("④ 清掉原版红底：ok=%s（%s）", tostring(okC2), tostring(errC2))
+			local okB, errB = Try(function()
+				UILens.SetLayerHexesArea(m_layerPaint, iPlayer, borderPlots, kBorderVars)
+			end)
+			Logf("④ 画白色边框：%d 格 变体=%s ok=%s（%s）",
+				#borderPlots, BORDER_VARIANT, tostring(okB), tostring(errB))
+		else
+			-- 回到「只留箭头」的写法（原版 SelectedUnit.lua:144：空格子表 + 只给变体）
+			local kArrowVars = {}
+			for _, e in ipairs(entries) do
+				table.insert(kArrowVars, { "AttackRange_Target", srcPlotIndex, e.plotId })
+			end
+			local okC3, errC3 = Try(function() UILens.ClearLayerHexes(m_layerPaint) end)
+			Logf("④ 清掉原版红底：ok=%s（%s）", tostring(okC3), tostring(errC3))
+			local okV, errV = Try(function()
+				UILens.SetLayerHexesArea(m_layerPaint, iPlayer, {}, kArrowVars)
+			end)
+			Logf("④ 只保留箭头（空格子表 + %d 个变体）：ok=%s（%s）", #kArrowVars, tostring(okV), tostring(errV))
+		end
 
 		Logf("v0.30：能打(绿)=%d 不确定(黄)=%d 被拦截(红)=%d（彩色图层 %s；原版红底已撤，箭头保留）",
 			#bags.green, #bags.yellow, #bags.red, APPEAL_LAYER_NAME)
@@ -1406,7 +1433,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.33 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.36 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
