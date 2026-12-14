@@ -229,4 +229,33 @@ UPDATE Building_GreatWorks
        ThemingBonusDescription = 'LOC_CCB_QUEENS_BIBLIOTHEQUE_THEMING'
  WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE'
    AND GreatWorkSlotType = 'GREATWORKSLOT_ART';
+
+--==============================================================================================
+-- 【v3 · 方案 C · 2026-12-15】把"艺术槽"换成 CCB 自建的专用槽位类型，绕开引擎的同作者抑制
+--
+-- 【动机 · 探针实测（`ui/ccb_gw_probe.lua` 读 `CityBuildings:GetBuildingYieldFromGreatWorks`）】
+--   · 只放 2 件**同作者**艺术画（伦勃朗×2）→ 引擎给 **文化 4**（第二件 0）
+--   · 换成 2 件**不同作者**（伦勃朗 + 多纳泰罗）→ 引擎给 **文化 8** ✓
+--   · 六格填满（且三对全是同作者重复）→ **文化 76**、已主题化 true ✓（主题化时重复件按全额计）
+--   同局对照：露天剧场同作者 2 著作 = 6（都算）；宫殿槽建筑同作者 2 件也都算
+--   ⇒ 抑制只发生在**原版艺术槽（GREATWORKSLOT_ART）且未主题化**的情形。
+--
+-- 【做法】新建槽位类型 `CCB_GREATWORKSLOT_ART`，在 `GreatWork_ValidSubTypes` 里只开放原版艺术槽
+--   那 4 种对象（风景/肖像/宗教/雕塑）——对玩家表现仍然"只能放艺术画"，但槽位类型不再是原版艺术槽。
+--   ⚠ 若实测发现（a）同作者第二件仍为 0，或（b）UI 里这两个槽位不能拖放/图标异常/主题化失效 →
+--     回退本段即可（把 DELETE 掉新类型 + 把槽位类型改回 GREATWORKSLOT_ART）。
+--==============================================================================================
+INSERT OR IGNORE INTO GreatWorkSlotTypes (GreatWorkSlotType)
+    VALUES ('CCB_GREATWORKSLOT_ART');
+
+INSERT OR IGNORE INTO GreatWork_ValidSubTypes (GreatWorkSlotType, GreatWorkObjectType) VALUES
+    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_LANDSCAPE'),
+    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_PORTRAIT'),
+    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_RELIGIOUS'),
+    ('CCB_GREATWORKSLOT_ART', 'GREATWORKOBJECT_SCULPTURE');
+
+UPDATE Building_GreatWorks
+   SET GreatWorkSlotType = 'CCB_GREATWORKSLOT_ART'
+ WHERE BuildingType = 'BUILDING_QUEENS_BIBLIOTHEQUE'
+   AND GreatWorkSlotType = 'GREATWORKSLOT_ART';
     
