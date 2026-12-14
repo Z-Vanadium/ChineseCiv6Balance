@@ -10,14 +10,17 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.47
+-- 核打击视角（Nuke Strike Lens）—— v0.48
 --
 --   ★ v0.47：投放方式覆盖全了
---     · 发射井（城市 ICBM_STRIKE，参数里有 PARAM_X0/Y0，进攻力取城市远程力）
+--     · 发射井（城市 ICBM_STRIKE，参数里有 PARAM_X0/Y0，进攻力取本方最强远程单位）
 --     · 单位投放（WMD_STRIKE：喷气式轰炸机 / 轰炸机 / 核潜艇）
 --       参数里只有 PARAM_WMD_TYPE → 发射平台 = UI.GetHeadSelectedUnit()，
---       进攻力 = 平台自身攻击力（轰炸机 105 / 喷气轰炸机 115 / 核潜艇 90）
 --       弹道箭头源格同样取选中单位坐标（原先会退化成第一个靶标格）
+--   ★ v0.48：单位投放的「进攻力」取法按用户口径纠正 —— 比的是投放平台自己的那个属性：
+--     · 飞机（轰炸机 / 喷气轰炸机）用**近战（防守）力**：80 / 85
+--     · 核潜艇用**远程攻击力**：90
+--     （v0.47 曾按界面取攻击力的习惯取 BombardCombat 105 / 115，作废）
 -- ===========================================================================
 -- 覆盖两种核打击入口：
 --   · InterfaceModeTypes.WMD_STRIKE  —— 单位投放（轰炸机 / 核潜艇 / 导弹巡洋舰）
@@ -514,7 +517,7 @@ local function UnitInfo(unit)
 	local okAA, aa = pcall(function() return unit:GetAntiAirCombat() end)
 	local okC, c = pcall(function() return unit:GetCombat() end)
 	local okR, r2 = pcall(function() return unit:GetRangedCombat() end)
-	-- v0.47：轰炸力（轰炸机 105 / 喷气轰炸机 115），核投放的进攻力就取它
+	-- v0.47：轰炸力（轰炸机 105 / 喷气轰炸机 115）—— ⚠ 自 v0.48 起不参与比力，只写进日志对照
 	local okB, bz = pcall(function() return unit:GetBombardCombat() end)
 	local okO, o = pcall(function() return unit:GetOwner() end)
 	info.aa = (okAA and aa) or 0
@@ -529,22 +532,27 @@ local function UnitInfo(unit)
 end
 
 -- ---------------------------------------------------------------- 进攻力（单位投放）
--- v0.47：单位投放时「进攻力」＝投放平台自己的攻击力，取法与界面一致
---   （原版 UnitPanel.lua:3345 / Civ6Common.lua:148 都是先看 BombardCombat 再看 RangedCombat）：
---     轰炸机    Bombard=105
---     喷气轰炸机 Bombard=115
---     核潜艇    Bombard=0 → Ranged=90
+-- ★ v0.48（用户口径纠正 v0.47 的取法）：
+--   单位投放时拿去和敌方防空战斗力比拼的，是**投放平台自己的那个属性**，按平台类型分两种：
+--     · 飞机（轰炸机 / 喷气轰炸机，DOMAIN_AIR）→ 用**近战（防守）力** GetCombat()
+--         轰炸机 80、喷气轰炸机 85
+--     · 核潜艇（DOMAIN_SEA）→ 用**远程攻击力** GetRangedCombat() → 90
+--   v0.47 误按界面取攻击力的习惯取了 BombardCombat（105 / 115），已作废。
+--   注意：BombardCombat 仍然记在 info.bombard 里，只用于日志对照，不参与比力。
 local function AttackStrengthOfUnit(info)
 	if info == nil then
 		return 3
 	end
 	local v = 0
-	if (info.bombard or 0) > 0 then
-		v = info.bombard
-	elseif (info.ranged or 0) > 0 then
-		v = info.ranged
-	else
+	if info.domain == "DOMAIN_AIR" then
+		-- 飞机：近战/防守力
 		v = info.combat or 0
+	else
+		-- 核潜艇等水面/水下平台：远程攻击力（没有远程力时才退回近战）
+		v = info.ranged or 0
+		if v <= 0 then
+			v = info.combat or 0
+		end
 	end
 	if v < 3 then
 		v = 3
@@ -621,7 +629,7 @@ end
 --   · 原版进入 WMD_STRIKE 时**只带一个参数 PARAM_WMD_TYPE**，发射平台 = 当前选中的单位
 --     （WorldInput.lua:2173 OnInterfaceModeChange_WMD_Strike 用的就是 UI.GetHeadSelectedUnit()）
 --   · 靶标 = UnitManager.GetOperationTargets(unit, UNITOPERATION_WMD_STRIKE, { WMD_TYPE })
---   · 进攻力 = 投放平台自身攻击力（见 AttackStrengthOfUnit）
+--   · 进攻力 = 投放平台自己那个用来对抗防空的属性（见 AttackStrengthOfUnit：飞机取近战、核潜艇取远程）
 --   · 不能用 GameInfo.Units[...].WMDCapable 做唯一门槛（UI 侧不一定有该列），
 --     改用原版自己的可执行性判断 UnitManager.CanStartOperation
 local function CollectUnitTargets(pPlayer, wmdIndex)
@@ -1435,7 +1443,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.47 已加载（Δ>13；发射井+轰炸机/喷气轰炸机/核潜艇；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.48 已加载（Δ>13；发射井+轰炸机/喷气轰炸机/核潜艇；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
