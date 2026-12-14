@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CCB 1.9 巨作产出探针（只读诊断，2026-12-15）的 UI 上下文根。
+     内容必须为空：Civ6 的 AddUserInterfaces 动作要求提供 XML 上下文，
+     引擎才会把**同名 .lua** 作为上下文脚本执行（同仓库 scripts/bbg_uitogameplay.xml
+     与 ui/ccb_nuke_lens_probe.xml 的写法一致）。缺少本文件时 lua 会被静默忽略。 -->
+<Context />
