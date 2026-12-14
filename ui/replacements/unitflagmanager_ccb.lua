@@ -294,29 +294,33 @@ end
 --# 只有本上下文（ReplaceUIScript）自身的文件与引擎自带文件才真正执行。
 --# 发布 1.9 正式版前，本段整体删除即可。
 --##############################################################################################
--- 核打击视角（Nuke Strike Lens）—— v0.12
+-- 核打击视角（Nuke Strike Lens）—— v0.23
 -- ===========================================================================
 -- 覆盖两种核打击入口：
 --   · InterfaceModeTypes.WMD_STRIKE  —— 单位投放（轰炸机 / 核潜艇 / 导弹巡洋舰）
 --   · InterfaceModeTypes.ICBM_STRIKE —— 发射井/城市投放（原版走 CityCommandTypes.WMD_STRIKE）
 --
--- 颜色语义：
---   🔴 红 = **确定**会被拦截（已见防空力 − 进攻力 > 13）
---   🟡 黄 = 不确定（算出来"能打进去"，但目标一环内有看不到的格子，可能藏防空）
---   🟢 绿 = **确定**能命中（算出来能进，且一环全部可见）
---   不涂色 = 引擎未把该格算作合法靶标
+-- 需求（2026-12-14 用户确认）：**只标"一定会被拦截"的格子**。
+--   · 没有防空情报 / 没有防空单位  → 什么都不画，原版滤镜完全保持原样
+--   · 有确定拦截格               → 用原版自己的"目标瞄准框"逐格标出
 --
--- 关键实现事实（都是实测出来的）：
+-- 判定规则（引擎权威参数）：
+--   COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER = 17，MARGIN = 13，
+--   即 防守力 − 进攻力 > 13 → 一定被拦截。
+--   同阵营多个防空单位各 +5（COMBAT_ANTI_AIR_SUPPORT_BONUS_MODIFIER）。
+--
+-- 关键实现事实（全部实测）：
 --   ① 视野判定必须用 PlayersVisibility[localPlayer]:IsVisible(x,y)；
 --      plot:IsVisible() 几乎恒为 false。
---   ② 涂色图层用 Hex_Coloring_Attack —— 原版核打击射程/弹道箭头就画在这层，
---      在当前模式下必定可见。因此**永不清空该层**（否则原版箭头消失）。
---   ③ 本上下文没有 UI.GetInterfaceMode（调用会抛 "function expected instead of nil"），
---      所以当前模式只能由 Events.InterfaceModeChanged 的参数自己记。
---   ④ 本机 UI 上下文里 _G 为 nil，只能用普通全局变量做幂等标记。
---
--- v0.12 变更：S0 探针段已整体删除；不再注册 Events.CitySelectionChanged
---            （崩溃转储显示 7 次崩溃都停在选中城市那一刻，先摘掉这个钩子）。
+--   ② 标注用 UILens.FocusHex("Attack_Range", plotId)（原版悬停目标的瞄准框），
+--      与射程红圈（Hex_Coloring_Attack）、弹道箭头互不干扰；
+--      退出时 UILens.UnFocusHex 逐格撤除。我们**不写入任何着色图层**。
+--   ③ UILens.CreateLensLayerHash 只能在**文件载入时**调用；运行时时调会让引擎
+--      随后崩溃（EXCEPTION_ACCESS_VIOLATION，读地址 0x1）。见 v0.13/v0.15/v0.16。
+--   ④ 本上下文没有 UI.GetInterfaceMode（调用抛 "function expected instead of nil"），
+--      当前模式只能由 Events.InterfaceModeChanged 的参数自己记。
+--   ⑤ 本机 UI 上下文里 _G 为 nil，只能用普通全局变量做幂等标记。
+--   ⑥ 任何 UILens 动作都要等原版把射程圈画完（约 1 秒）再做，否则崩。
 -- ===========================================================================
 
 local TAG = "[CCB-NukeLens]"
@@ -331,25 +335,20 @@ CCB_NUKE_LENS_LOADED = true
 local MARGIN = 13
 local SUPPORT_BONUS = 5
 
--- 使用原版核打击射程图层 Hex_Coloring_Attack（实测该层支持彩色涂格，且必定可见）。
--- 注意：原版弹道箭头也画在这一层 → **永不清空**，只做一次性追加涂色。
-local LAYER_SPECS = {
-	{ name = "Hex_Coloring_Attack" },
-}
+-- 标注用图层：原版"目标瞄准框"所在层（WorldInput.lua:95）
+--   g_AttackRange = UILens.CreateLensLayerHash("Attack_Range")
+--   UILens.FocusHex(g_AttackRange, plotID)   ← 原版鼠标悬停可打击目标时打的那个瞄准框
+-- 它和射程红圈（Hex_Coloring_Attack）是两层，所以我们**完全不碰红圈和弹道箭头**，
+-- 只在这层上逐格加/减瞄准标记。
+local FOCUS_LAYER_NAME = "Attack_Range"
 
-local COLOR_GREEN  = 0x7700C853
-local COLOR_RED    = 0x77E53935
-local COLOR_YELLOW = 0x77FFC400
-
--- 涂色总开关：置 false 则只计算不涂色（用于二分定位崩溃）
-local ENABLE_PAINT = true
+-- 标注总开关
+local ENABLE_MARK = true
 
 -- 视角总开关：false = 完全不注册任何事件、不调用任何 UILens API。
--- 2026-12-14 二分结果：置 false（v0.11）后不再崩溃 → 责任在本段或探针段。
 local CCB_NUKE_LENS_ENABLED = true
 
--- 选中城市时是否重算：崩溃转储显示 7 次崩溃都停在"选中城市"那一刻，
--- 本版先不挂这个钩子，等主链路确认稳定再加回来。
+-- 选中城市时是否重算（暂不开，见下方说明）
 local ENABLE_CITY_HOOK = false
 
 local MODE_UNIT = (InterfaceModeTypes and InterfaceModeTypes.WMD_STRIKE) or nil
@@ -357,6 +356,18 @@ local MODE_ICBM = (InterfaceModeTypes and InterfaceModeTypes.ICBM_STRIKE) or nil
 
 -- 当前接口模式：本上下文没有 UI.GetInterfaceMode，只能自己记
 local m_curMode = nil
+
+-- 待执行的重算（由每帧回调消费，见 OnUpdateLens）
+local m_pendingRebuild = nil
+local m_pendingKind = 0        -- 0=无 1=涂色 2=清理（见 PENDING_* 常量）
+local m_pendingFrames = 0
+local m_pendingElapsed = 0.0
+
+-- 延迟时长：进入核打击视野时，原版会在同一图层（Hex_Coloring_Attack）画射程红圈
+-- 和弹道箭头。实测只要我们在那一两帧内碰这个图层，引擎随后就崩（读地址 0x1）。
+-- 因此等原版画完、稳定下来之后再追加颜色。
+local REBUILD_DELAY_SECONDS = 1.0
+local REBUILD_DELAY_MAX_FRAMES = 90
 
 -- ---------------------------------------------------------------- 小工具
 local function Log(msg)
@@ -382,6 +393,25 @@ local function LocalPlayer()
 		return nil, -1
 	end
 	return Players[id], id
+end
+
+-- ---------------------------------------------------------------- 图层哈希（载入时建立）
+-- ⚠ 关键：`UILens.CreateLensLayerHash` **绝不能**在运行时（事件回调 / 每帧回调）里调用。
+--   实测（v0.13 / v0.15 / v0.16）：那时调用返回值正常，但引擎随后访问违例崩溃
+--   （EXCEPTION_ACCESS_VIOLATION，读地址 0x1），日志停在返回值那一行之后。
+--   原版的做法是**在文件载入那一刻**就建好哈希，运行时只用这个数字：
+--     · Base/Assets/UI/WorldInput.lua:96   g_HexColoringAttack = UILens.CreateLensLayerHash("Hex_Coloring_Attack")
+--     · Base/Assets/UI/UnitPanel.lua:93-96  同样在文件顶层建好若干图层哈希
+--   本段就照抄这个做法。
+local m_layerFocus = nil
+do
+	local ok, layer = pcall(UILens.CreateLensLayerHash, FOCUS_LAYER_NAME)
+	if ok and layer ~= nil then
+		m_layerFocus = layer
+		Logf("标注图层哈希已在载入时建立：%s -> %s", FOCUS_LAYER_NAME, tostring(layer))
+	else
+		Logf("警告：载入时建立标注图层哈希失败（%s）", tostring(layer))
+	end
 end
 
 -- ---------------------------------------------------------------- 视野
@@ -415,44 +445,35 @@ local function IsPlotVisible(plot)
 	return (ok and v) or false
 end
 
--- ---------------------------------------------------------------- 镜头图层
-local m_layers = nil
-local m_painted = false
-local m_lastSig = nil
-local m_entryPainted = false
+-- ---------------------------------------------------------------- 标注状态
+local m_markedPlots = {}          -- 我们打过瞄准框的格子（退出时逐个撤掉）
+local m_entryMarked = false       -- 本次进入视野是否已经算过
 
-local function GetLayers()
-	if m_layers ~= nil then
-		return m_layers
-	end
-	m_layers = {}
-	for _, spec in ipairs(LAYER_SPECS) do
-		local ok, layer = pcall(UILens.CreateLensLayerHash, spec.name)
-		if ok and layer ~= nil then
-			table.insert(m_layers, { name = spec.name, layer = layer, argb = spec.argb })
-			Logf("图层就绪：%s -> %s（诊断色 0x%X）", spec.name, tostring(layer), spec.argb)
-		else
-			Logf("图层不可用：%s（%s）", spec.name, tostring(layer))
-		end
-	end
-	return m_layers
+local function ClearLens()
+	m_markedPlots = {}
+	m_entryMarked = false
 end
 
-local function ForEachLayer(fn)
-	local layers = GetLayers()
-	if layers == nil then
+-- ---------------------------------------------------------------- 清理
+-- 退出核打击视野时，把我们打过的瞄准框逐格撤掉（UILens.UnFocusHex）。
+-- 原版自己的红圈/弹道箭头由原版自己清理，我们不碰。
+local function CleanMarks()
+	if #m_markedPlots == 0 then
+		m_entryMarked = false
 		return
 	end
-	for _, spec in ipairs(layers) do
-		fn(spec.layer, spec)
+	local n, nOk = #m_markedPlots, 0
+	if m_layerFocus ~= nil then
+		for _, plotId in ipairs(m_markedPlots) do
+			local ok = Try(function() UILens.UnFocusHex(m_layerFocus, plotId) end)
+			if ok then
+				nOk = nOk + 1
+			end
+		end
 	end
-end
-
--- 不清理、不关闭图层：原版弹道箭头就在同一层上，退出时由原版整体清理。
-local function ClearLens()
-	m_painted = false
-	m_lastSig = nil
-	m_entryPainted = false
+	Logf("清理完成：撤掉瞄准框 %d / %d 格", nOk, n)
+	m_markedPlots = {}
+	m_entryMarked = false
 end
 
 -- ---------------------------------------------------------------- 邻居
@@ -667,20 +688,24 @@ end
 local rankOf = { green = 3, yellow = 2, red = 1 }
 
 local function RebuildLens(mode)
+	Logf("RebuildLens 进入（mode=%s）", tostring(mode))
 	local pPlayer, iPlayer = LocalPlayer()
+	Logf("① LocalPlayer=%s id=%s", tostring(pPlayer ~= nil), tostring(iPlayer))
 	if pPlayer == nil then
 		return
 	end
-	local layers = GetLayers()
-	if layers == nil or #layers == 0 then
-		Log("没有可用图层，跳过涂色")
+	Logf("② 标注图层=%s", tostring(m_layerFocus))
+	if m_layerFocus == nil then
+		Log("没有可用标注图层，跳过")
 		return
 	end
 
+	Log("④ 解析 WMD 类型")
 	local wmdIndex = nil
 	local okA, vA = pcall(function() return UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_WMD_TYPE) end)
 	local okB, vB = pcall(function() return UI.GetInterfaceModeParameter(UnitOperationTypes.PARAM_WMD_TYPE) end)
 	wmdIndex = (okA and vA) or (okB and vB)
+	Logf("⑤ 模式参数 okA=%s vA=%s okB=%s vB=%s", tostring(okA), tostring(vA), tostring(okB), tostring(vB))
 	if wmdIndex == nil then
 		local okW, wmds = pcall(function() return pPlayer:GetWMDs() end)
 		if okW and wmds ~= nil then
@@ -740,54 +765,57 @@ local function RebuildLens(mode)
 		end
 	end
 
-	-- 自有图层可以安全清空（不会影响原版弹道箭头）
-	if not ENABLE_PAINT then
-		Logf("涂色已禁用（ENABLE_PAINT=false）：靶标=%d 绿=%d 红=%d 黄=%d",
-			nTargets, nGreen, nRed, nYellow)
-		return
-	end
-	-- 去重：结论没变化就不重复涂色（减少原生调用次数与日志噪音，降低异常风险）
-	-- 每次进入核打击视野只涂一次（不重复追加，避免图层数据无限增长）
-	if m_entryPainted then
-		return
-	end
-	m_entryPainted = true
-
+	-- ================= 设计（2026-12-14 最终定型）=================
+	-- 需求：**只标"一定会被拦截"的格子**；没有防空情报/没有防空单位时什么都不画。
+	-- 手段：原版自己的"目标瞄准框"
+	--     UILens.FocusHex(m_layerFocus, plotId)   -- m_layerFocus = CreateLensLayerHash("Attack_Range")
+	--   原版鼠标悬停到可打击目标上时打的就是这个框（WorldInput.lua:1625），
+	--   它画在 Attack_Range 层，和射程红圈（Hex_Coloring_Attack）、弹道箭头互不干扰，
+	--   退出时用 UILens.UnFocusHex 逐格撤掉即可。
+	--   我们完全不写入任何彩色/攻击图层，因此不会破坏原版滤镜。
+	-- ============================================================
 	local bags = { green = {}, red = {}, yellow = {} }
 	for plotId, info in pairs(best) do
 		table.insert(bags[info.rank], plotId)
 	end
-	Log("[4/4] 开始涂色")
-	ForEachLayer(function(layer) Try(function() UILens.ToggleLayerOn(layer) end) end)
+	Logf("分类结果：能打=%d 不确定(视野不全)=%d 会被拦截=%d（靶标 %d）",
+		#bags.green, #bags.yellow, #bags.red, nTargets)
 
-	ForEachLayer(function(layer, spec)
-		local function paint(plotIds, argb, label)
-			if #plotIds == 0 then
-				return
-			end
-			local okColor, color = pcall(UI.GetColorValueFromHexLiteral, argb)
-			if not okColor or color == nil then
-				Logf("警告：颜色对象构造失败（%s/%s）", spec.name, label)
-				return
-			end
-			local ok, err = Try(function()
-				UILens.SetLayerHexesColoredArea(layer, iPlayer, plotIds, color)
-			end)
-			if ok then
-				m_painted = true
-			else
-				Logf("涂色失败：%s/%s -> %s", spec.name, label, tostring(err))
-			end
+	if not ENABLE_MARK then
+		Log("标注已禁用（ENABLE_MARK=false）")
+		return
+	end
+	if m_entryMarked then
+		return
+	end
+	m_entryMarked = true
+
+	-- 先把上一次遗留的标记撤掉（防御性）
+	pcall(ClearMarks)
+
+	if #bags.red == 0 then
+		Log("没有「一定会被拦截」的格子（无防空情报或无防空单位）→ 不做任何标注，原版滤镜保持原样")
+		return
+	end
+	if m_layerFocus == nil then
+		Log("警告：标注图层哈希不可用，跳过标注")
+		return
+	end
+
+	Logf("[4/4] 开始标注：%d 个「一定会被拦截」的格子", #bags.red)
+	local nOk = 0
+	for _, plotId in ipairs(bags.red) do
+		local ok = Try(function() UILens.FocusHex(m_layerFocus, plotId) end)
+		if ok then
+			table.insert(m_markedPlots, plotId)
+			nOk = nOk + 1
 		end
-		paint(bags.green, COLOR_GREEN, "green")
-		paint(bags.yellow, COLOR_YELLOW, "yellow")
-		paint(bags.red, COLOR_RED, "red")
-	end)
+	end
+	Logf("标注完成：成功 %d / %d 格", nOk, #bags.red)
 
-	Logf("[3/4] 分类完成：绿=%d 红=%d 黄=%d", nGreen, nRed, nYellow)
-	Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 绿=%d 红=%d 黄=%d（图层=%s，保留原版弹道箭头）",
+	Logf("核打击视角已更新：模式=%s 靶标=%d 可见格=%d → 能打=%d 不确定=%d 被拦截=%d（只标必被拦截项，射程圈与弹道箭头由原版绘制）",
 		(mode == MODE_ICBM) and "ICBM(发射井)" or "WMD(单位投放)",
-		nTargets, nSeenTiles, nGreen, nRed, nYellow, LAYER_SPECS[1].name)
+		nTargets, nSeenTiles, nGreen, nYellow, nRed)
 end
 
 -- ---------------------------------------------------------------- 触发
@@ -817,25 +845,85 @@ local function IsNukeMode(m)
 	return false
 end
 
+local PENDING_NONE, PENDING_PAINT, PENDING_CLEAN = 0, 1, 2
+local CLEAN_DELAY_SECONDS = 0.25
+local CLEAN_DELAY_MAX_FRAMES = 20
+
+local function QueuePaint(mode, why)
+	m_pendingKind = PENDING_PAINT
+	m_pendingRebuild = mode
+	m_pendingFrames = 0
+	m_pendingElapsed = 0.0
+	Logf("（%s）已排队涂色：等原版把图层画完（%.1f 秒 / %d 帧上限）",
+		why, REBUILD_DELAY_SECONDS, REBUILD_DELAY_MAX_FRAMES)
+end
+
+local function QueueClean(why)
+	if m_pendingKind == PENDING_CLEAN then
+		return
+	end
+	m_pendingKind = PENDING_CLEAN
+	m_pendingRebuild = nil
+	m_pendingFrames = 0
+	m_pendingElapsed = 0.0
+	Logf("（%s）已排队清理", why)
+end
+
 local function OnInterfaceModeChanged(eOldMode, eNewMode)
 	m_curMode = eNewMode
-	Logf("模式切换：%s -> %s（%s）", tostring(eOldMode), tostring(eNewMode),
-		IsNukeMode(eNewMode) and "核打击视野" or "普通视野")
 	if IsNukeMode(eNewMode) then
+		-- ⚠ 只排队，**绝不**在这里做任何重算/涂色/原生 UI 调用。
+		-- v0.13/v0.15 实测：不管在事件里还是下一帧里，只要我们在原版还在往
+		-- Hex_Coloring_Attack 涂射程红圈的那几帧内碰 UILens，引擎随后就崩
+		-- （访问违例，读地址 0x1）。
 		m_entryPainted = false
-		pcall(RebuildLens, eNewMode)
+		QueuePaint(eNewMode, string.format("模式切换 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
 	else
-		-- 离开核打击相关模式：只重置内部标记，图层交给原版清理（弹道箭头也在同一层）
-		pcall(ClearLens)
+		QueueClean(string.format("离开核打击视野 %s -> %s", tostring(eOldMode), tostring(eNewMode)))
+	end
+end
+
+-- 每帧回调：把排队好的动推迟到原版绘图完成之后执行
+local function OnUpdateLens(dt)
+	if m_pendingKind == PENDING_NONE then
+		return
+	end
+	m_pendingFrames = m_pendingFrames + 1
+	if type(dt) == "number" and dt > 0 then
+		m_pendingElapsed = m_pendingElapsed + dt
+	end
+
+	local needSeconds = (m_pendingKind == PENDING_PAINT) and REBUILD_DELAY_SECONDS or CLEAN_DELAY_SECONDS
+	local needFrames = (m_pendingKind == PENDING_PAINT) and REBUILD_DELAY_MAX_FRAMES or CLEAN_DELAY_MAX_FRAMES
+	if m_pendingElapsed < needSeconds and m_pendingFrames < needFrames then
+		return
+	end
+
+	local kind = m_pendingKind
+	local mode = m_pendingRebuild
+	local spentFrames = m_pendingFrames
+	local spentSeconds = m_pendingElapsed
+	m_pendingKind = PENDING_NONE
+	m_pendingRebuild = nil
+	m_pendingFrames = 0
+	m_pendingElapsed = 0.0
+
+	Logf("延迟到点（%d 帧 / %.2f 秒）→ 执行%s", spentFrames, spentSeconds,
+		(kind == PENDING_PAINT) and "重算涂色" or "清理")
+	if kind == PENDING_PAINT then
+		pcall(RebuildLens, mode)
+	else
+		pcall(CleanMarks)
 	end
 end
 
 local function OnTurnBegin()
 	local m = CurrentMode()
+	Logf("回合开始：模式=%s（%s）", tostring(m), IsNukeMode(m) and "核打击视野" or "普通视野")
 	if IsNukeMode(m) then
-		pcall(RebuildLens, m)
+		QueuePaint(m, "回合开始")
 	else
-		pcall(ClearLens)
+		QueueClean("回合开始（不在核打击视野）")
 	end
 end
 
@@ -852,9 +940,13 @@ if CCB_NUKE_LENS_ENABLED then
 		pcall(function() Events.CitySelectionChanged.Add(OnCitySelectionChanged) end)
 	end
 
-	Logf("核打击视角 v0.12 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s）",
+	-- 关键：每帧回调，用来把重算挪到事件派发之外（原版 MapSearchPanel 也是这么做的）
+	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
+	Log("每帧回调注册: " .. tostring(okUpdate))
+
+	Logf("核打击视角 v0.23 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
-		tostring(ENABLE_CITY_HOOK))
+		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_MARK))
 else
 	Log("核打击视角已停用（CCB_NUKE_LENS_ENABLED=false，未注册任何事件）")
 end
