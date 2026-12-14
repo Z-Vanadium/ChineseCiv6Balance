@@ -10,7 +10,11 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.52
+-- 核打击视角（Nuke Strike Lens）—— v0.53
+--
+--   ★ v0.53：防空单位**自己那一格**的航空核打击判定改按「飞机近战力 vs 防空战斗力」
+--     （引擎模拟在目标本身就是防空单位时用的是轰炸力 115，会把这一格判成「能打」；
+--       用户实测该格是拦得住的 → 对该类格子另按 5.1 公式用近战力算一遍，取更坏的那个）
 --
 --   ★ v0.52：修「魅力值滤镜无法使用」（用户 2026-12-15 报障：还是无法使用）
 --     根因：三色画在原版**魅力值滤镜的公共图层** Hex_Coloring_Appeal_Level 上
@@ -1157,6 +1161,8 @@ local function RebuildLens(mode)
 	-- ★ v0.49 统计与抽样日志（用来核对判定是否与实机一致）
 	local nAir, nAirSim, nAirFail = 0, 0, 0
 	local nSub, nSubSim, nSubFail = 0, 0, 0
+	-- ★ v0.53：打击格本身就站着防空单位的那种格子（用户实测这类格子要比近战力）
+	local nAirCenter, nAirCenterFix = 0, 0
 	local airWorstHP, airWorstPlot = nil, nil
 	local airWorstInfo = nil
 	local nRedByRule, nRedByHP = 0, 0
@@ -1191,6 +1197,30 @@ local function RebuildLens(mode)
 					-- 兜底：手工公式（只有基础力，没有全部加减力）
 					dmg = DamageFromDifference(def, atk)
 					nAirFail = nAirFail + 1
+				end
+				-- ================= ★ v0.53：打击格本身就是防空单位的格子 =================
+				--   用户 2026-12-15 实测：防空导弹车自己那一格，实机是拦得住的，引擎模拟却判成「能打」。
+				--   因为模拟在「目标就是那个防空单位」时用的是飞机**轰炸力**（喷气轰炸机 115）
+				--   vs 防空 125 → 力差 10 → 伤害 44 → 剩余 56 → 能打；
+				--   而实机这一格比的仍是飞机**近战力**（85）vs 防空（125）→ 力差 40 → 伤害 147 → 被拦。
+				--   处理：这一格另按近战力用 5.1 公式算一遍，与模拟值取更坏的那个。
+				local centerAA = false
+				local myIdC = LocalPlayerId()
+				for _, cu in ipairs(UnitsInPlot(plot)) do
+					local ci = UnitInfo(cu)
+					if ci.ok and (ci.aa or 0) > 0 and ci.domain ~= "DOMAIN_AIR"
+						and not IsOwnUnit(ci.owner, myIdC) then
+						centerAA = true
+						break
+					end
+				end
+				if centerAA then
+					nAirCenter = nAirCenter + 1
+					local dmgMelee = DamageFromDifference(def, atk)   -- atk 对飞机＝近战力
+					if dmgMelee > dmg then
+						dmg = dmgMelee
+						nAirCenterFix = nAirCenterFix + 1
+					end
 				end
 				local remain = (hpNow or 100) - dmg
 				if remain < HP_THRESHOLD then
@@ -1291,6 +1321,10 @@ local function RebuildLens(mode)
 						tostring(s.interceptorDamage), tostring(s.antiairDamage))
 					or ("｜模拟不可用：" .. tostring(airWorstInfo.why)))
 		end
+	end
+	if nAirCenter > 0 then
+		Logf("航空核打击（v0.53 中心防空格）：打击格内有防空单位=%d 格，其中按「近战力 vs 防空力」抬高过伤害=%d 格",
+			nAirCenter, nAirCenterFix)
 	end
 	if nSub > 0 then
 		Logf("核潜艇投放：靶标=%d，进攻力取到引擎加力=%d 次，退回基础力=%d 次（基础力=%d）",
@@ -1938,7 +1972,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.52 已加载（魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.53 已加载（中心防空格改按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
