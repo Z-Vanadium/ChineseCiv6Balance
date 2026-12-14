@@ -4725,6 +4725,12 @@
 		<Replace Tag="LOC_CCB_RESEARCH_BTN_LATER" Language="en_US">
 			<Text>Decide later</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_CLOSE" Language="en_US">
+			<Text>Close</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TOOLTIP" Language="en_US">
+			<Text>Extra Science Panel — research charges and research projects</Text>
+		</Replace>
 		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="en_US">
 			<Text>Advanced Guidance (Started)</Text>
 		</Replace>

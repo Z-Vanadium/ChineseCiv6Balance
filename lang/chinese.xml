@@ -9206,6 +9206,12 @@
 		<Replace Tag="LOC_CCB_RESEARCH_BTN_LATER" Language="zh_Hans_CN">
 			<Text>稍后决定</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_CLOSE" Language="zh_Hans_CN">
+			<Text>关闭</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TOOLTIP" Language="zh_Hans_CN">
+			<Text>额外科文面板 —— 查看研究次数与研究项目</Text>
+		</Replace>
 		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="zh_Hans_CN">
 			<Text>高级制导（立项）</Text>
 		</Replace>

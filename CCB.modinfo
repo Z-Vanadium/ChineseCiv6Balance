@@ -1460,6 +1460,22 @@
 				<LuaReplace>ui/replacements/productionpanel_ccb.lua</LuaReplace>
 			</Properties>
 		</ReplaceUIScript>
+		<!-- 2026-12-15 用户需求：额外科文面板要有**常驻入口**（不要回合中弹窗）——
+		     在左上方 LaunchBar（科技/市政/政体/宗教/伟人/巨作 那一排）末尾加一个按钮。
+		     写法照原版 DLC\Expansion2\UI\Replacements\LaunchBar_Expansion2.lua:96-113
+		     （它就是这招加的「世界气候」按钮）：include 原版 → 缓存并覆盖 LateInitialize
+		     → BuildInstanceForControl("LaunchBarItem", …) → 最后再调被缓存的 LateInitialize。
+		     ⚠ Criteria=XP2：我们 include 的是 LaunchBar_Expansion2；LoadOrder 200002 是为了
+		       压过其它模组对同一上下文的替换（MPT 抢 UnitPanel 用的是 200000）。
+		     ⚠ include 必须是顶层语句（docs\Civ6开发排坑实录.md §二十四）。 -->
+		<ReplaceUIScript id="CCB_LaunchBar">
+			<Criteria>XP2</Criteria>
+			<Properties>
+				<LoadOrder>200002</LoadOrder>
+				<LuaContext>LaunchBar</LuaContext>
+				<LuaReplace>ui/replacements/launchbar_ccb.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
 		<ImportFiles id="CCB_ProductionPanelXML">
 			<Properties>
 				<LoadOrder>19999</LoadOrder>
@@ -1826,6 +1842,7 @@
 		<File>scripts/ccb_research.lua</File>
 		<File>ui/ccb_research_panel.xml</File>
 		<File>ui/ccb_research_panel.lua</File>
+		<File>ui/replacements/launchbar_ccb.lua</File>
 <!-- -->
 		<File>ui/replacements/worldrankings_bbg.lua</File>
 		<File>ui/replacements/endgamemenu_bbg.lua</File>
