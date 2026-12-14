@@ -10,7 +10,15 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.48
+-- 核打击视角（Nuke Strike Lens）—— v0.49
+--
+--   ★ v0.49：判定模型改为《文明VI选修一 空袭攻防机制的解析与实战运用》的实测口径
+--     · I 类空袭（轰炸机 / 喷气轰炸机投核）：结算后**飞机剩余血量 ≥ 50** → 能打，< 50 → 被拦截；
+--       加减力因素（晋升/政策卡/文明能力/维克托/防空支援/拦截机…）用引擎自己的
+--       CombatManager.SimulateAttackInto 取伤害，不再手算
+--     · II 类空袭（发射井 / 核潜艇）：防空方高于进攻方 13 力以上才拦得住，**无视防空支援**；
+--       发射井进攻力 = 城市远程力（市中心 District:GetAttackStrength()）
+--     · 多玩家防空「不分敌我」：只有自己不算，**队友的防空照样会拦你的核弹**
 --
 --   ★ v0.47：投放方式覆盖全了
 --     · 发射井（城市 ICBM_STRIKE，参数里有 PARAM_X0/Y0，进攻力取本方最强远程单位）
@@ -65,6 +73,15 @@ CCB_NUKE_LENS_LOADED = true
 -- ---------------------------------------------------------------- 配置
 local MARGIN = 13
 local SUPPORT_BONUS = 5
+
+-- ★ v0.49：I 类空袭（飞机投核）的命中判定常量 —— 出自《文明VI选修一 空袭攻防机制的解析与实战运用》
+--   5.1 力差&伤害值（BBG/CCB 已去掉随机数，取中值）：伤害 = ceil(29.5 * e^(0.04 * 力差))
+--   8.1 使用轰炸机核打击：结算后**飞机剩余血量 ≥ 50** → 投弹成功；< 50 → 被拦截
+--   （力差取 13 时伤害正好 50，这就是 MARGIN=13 的来源）
+local HP_THRESHOLD = 50
+local DAMAGE_BASE_LOW = 24
+local DAMAGE_BASE_HIGH = 35
+local DAMAGE_EXP_K = 0.04
 
 -- 标注用图层：原版"目标瞄准框"所在层（WorldInput.lua:95）
 --   g_AttackRange = UILens.CreateLensLayerHash("Attack_Range")
@@ -301,9 +318,11 @@ local function PlayerVisibility()
 	return nil
 end
 
--- ---------------------------------------------------------------- 队伍判定
--- 己方（含同队盟友）的防空单位**不会**拦截自己发射的核弹 → 比力时跳过；
--- 敌方及其盟友的防空照常计入。
+-- ---------------------------------------------------------------- 己方判定
+-- ★ v0.49：《空袭攻防》7.5「不分敌我」——多玩家的防空单位同时参与防空时不分敌我，
+--   只有**自己**的单位不会打自己的核弹；**队友（盟友）的防空照样会拦截**。
+--   用户 2026-12-15 口径：「只有敌方和友方（盟友）的防空单位需要纳入比力计算」。
+--   （v0.46 曾把同队也一起跳过，是错的）
 local function LocalPlayerId()
 	local id = Game.GetLocalPlayer()
 	if id == nil or id < 0 then
@@ -323,19 +342,12 @@ local function TeamOf(ownerId)
 	return nil
 end
 
-local function IsOwnSide(ownerId, myId)
+local function IsOwnUnit(ownerId, myId)
 	if ownerId == nil or ownerId < 0 then
 		return false
 	end
-	if ownerId == myId then
-		return true
-	end
-	local t1 = TeamOf(ownerId)
-	local t2 = TeamOf(myId)
-	if t1 ~= nil and t2 ~= nil then
-		return t1 == t2
-	end
-	return false
+	-- 只有本地玩家自己的单位不算（队友的防空会拦你的核弹）
+	return ownerId == myId
 end
 
 local function IsPlotVisible(plot)
@@ -539,6 +551,9 @@ end
 --     · 核潜艇（DOMAIN_SEA）→ 用**远程攻击力** GetRangedCombat() → 90
 --   v0.47 误按界面取攻击力的习惯取了 BombardCombat（105 / 115），已作废。
 --   注意：BombardCombat 仍然记在 info.bombard 里，只用于日志对照，不参与比力。
+-- ★ v0.49：《空袭攻防》5.2 / 8.1 印证了这一口径 ——
+--   「飞机被防空单位反击时，比较飞机的近战力与对方的防空战斗力」；
+--   「II 类空袭中核导弹的进攻力 = 核潜艇基础战斗力 + 加力因素」。
 local function AttackStrengthOfUnit(info)
 	if info == nil then
 		return 3
@@ -560,12 +575,108 @@ local function AttackStrengthOfUnit(info)
 	return v
 end
 
--- ---------------------------------------------------------------- 防守力
+-- ---------------------------------------------------------------- 剩余血量 / 空袭模拟
+-- 返回：剩余血量(= 最大血量 − 已受伤), 最大血量, 已受伤
+local function UnitHitPoints(unit)
+	local maxHP, dmg = 100, 0
+	if unit ~= nil then
+		local okM, mx = pcall(function() return unit:GetMaxDamage() end)
+		if okM and type(mx) == "number" and mx > 0 then
+			maxHP = mx
+		end
+		local okD, d = pcall(function() return unit:GetDamage() end)
+		if okD and type(d) == "number" then
+			dmg = d
+		end
+	end
+	return maxHP - dmg, maxHP, dmg
+end
+
+-- ★ v0.49：用引擎自己的空袭模拟取「进攻方将要受到的伤害」。
+--   原版 UnitPanel.lua:3902 就是这么预览的：
+--     CombatManager.SimulateAttackInto( pUnit:GetComponentID(), eCombatType, locX, locY )
+--   返回表里有 ATTACKER / DEFENDER / INTERCEPTOR / ANTI_AIR 四组，
+--   每组带 COMBAT_STRENGTH(基础力) / STRENGTH_MODIFIER(加减力之和) / DAMAGE_TO(受到的伤害)。
+--   这是唯一能把「一系列加减力因素」全部算进去的办法：政策卡、晋升、文明能力、
+--   总督维克托防空计划、防空支援、拦截机…… 都由 GameCore 一次算完。
+local function SimulateStrike(unit, plot, combatType)
+	if unit == nil or plot == nil then
+		return nil, "缺少单位或格子"
+	end
+	if CombatResultParameters == nil or CombatManager == nil then
+		return nil, "本上下文没有 CombatResultParameters / CombatManager"
+	end
+	local okBusy, busy = pcall(function() return UI.IsGameCoreBusy() end)
+	if okBusy and busy == true then
+		return nil, "GameCore 正忙"
+	end
+	local ok, res = Try(function()
+		return CombatManager.SimulateAttackInto(unit:GetComponentID(), combatType, plot:GetX(), plot:GetY())
+	end)
+	if not ok or type(res) ~= "table" then
+		return nil, "SimulateAttackInto 失败：" .. tostring(res)
+	end
+	-- 取数全程 pcall：引擎结果表的字段万一缺失也不能把整个重算打断
+	local okParse, parsed = pcall(function()
+		local function num(t, k)
+			if t == nil then
+				return nil
+			end
+			local v = t[k]
+			if type(v) == "number" then
+				return v
+			end
+			return nil
+		end
+		local A = res[CombatResultParameters.ATTACKER]
+		local D = res[CombatResultParameters.DEFENDER]
+		local I = res[CombatResultParameters.INTERCEPTOR]
+		local AA = res[CombatResultParameters.ANTI_AIR]
+		local total = num(A, CombatResultParameters.DAMAGE_TO)
+		local interDmg = num(I, CombatResultParameters.DAMAGE_TO) or 0
+		local aaDmg = num(AA, CombatResultParameters.DAMAGE_TO) or 0
+		if total == nil then
+			total = interDmg + aaDmg
+		end
+		return {
+			total = total,
+			interceptorDamage = interDmg,
+			antiairDamage = aaDmg,
+			attackerStrength = num(A, CombatResultParameters.COMBAT_STRENGTH),
+			attackerMod = num(A, CombatResultParameters.STRENGTH_MODIFIER),
+			defenderStrength = num(D, CombatResultParameters.COMBAT_STRENGTH),
+			defenderMod = num(D, CombatResultParameters.STRENGTH_MODIFIER),
+		}
+	end)
+	if not okParse or type(parsed) ~= "table" then
+		return nil, "结果解析失败：" .. tostring(parsed)
+	end
+	-- 结果表里连 ATTACKER 分组都没有 → 视为模拟无效（否则会误判成「0 伤害」）
+	if parsed.attackerStrength == nil and parsed.attackerMod == nil and (parsed.total or 0) <= 0 then
+		return nil, "结果里没有 ATTACKER 数据"
+	end
+	return parsed
+end
+
+-- 兜底（引擎模拟不可用时）：按《空袭攻防》5.1 的手工公式算伤害
+local function DamageFromDifference(defense, attack)
+	local x = (defense or 0) - (attack or 0)
+	local base = (DAMAGE_BASE_LOW + DAMAGE_BASE_HIGH) / 2
+	return math.ceil(base * math.exp(x * DAMAGE_EXP_K))
+end
+
+-- ---------------------------------------------------------------- 防守力（防空）
 -- 返回：已见防空最高力, 已见格数, 总格数
-local function DefenseStrength(plot)
+-- ★ v0.49 三处修正（依据《空袭攻防》7.3 / 7.5 / 8.3）：
+--   · 只有**自己**的防空被跳过（队友的防空照样会拦你的核弹）
+--   · II 类空袭（发射井 / 核潜艇）**无视防空支援**（8.3）→ allowSupport=false，
+--     此时防空力只取决于一环内最高的那个防空单位
+--   · I 类空袭（飞机）才有同阵营 +5/个 支援，且**打击点所在格不计支援**（7.3）
+local function DefenseStrength(plot, allowSupport)
 	local candidates = {}
 	local known, total = 0, 0
 	local myId = LocalPlayerId()   -- 本地玩家（= 发射核弹的一方）
+	local centerId = plot:GetIndex()
 	for _, p in ipairs(Neighbor1(plot)) do
 		total = total + 1
 		if IsPlotVisible(p) then
@@ -573,9 +684,11 @@ local function DefenseStrength(plot)
 			for _, u in ipairs(UnitsInPlot(p)) do
 				local info = UnitInfo(u)
 				if info.ok and info.aa and info.aa > 0 and info.domain ~= "DOMAIN_AIR" then
-					-- ★ v0.46：跳过己方/同队（队友）的防空单位 —— 自己发射的核弹不会被自己拦截
-					if not IsOwnSide(info.owner, myId) then
-						table.insert(candidates, { owner = info.owner, aa = info.aa, support = 0 })
+					if not IsOwnUnit(info.owner, myId) then
+						table.insert(candidates, {
+							owner = info.owner, aa = info.aa, support = 0,
+							inCenter = (p:GetIndex() == centerId),
+						})
 					end
 				end
 			end
@@ -584,14 +697,17 @@ local function DefenseStrength(plot)
 	if #candidates == 0 then
 		return 0, known, total
 	end
-	for i, c in ipairs(candidates) do
-		local n = 0
-		for j, c2 in ipairs(candidates) do
-			if i ~= j and c2.owner == c.owner then
-				n = n + 1
+	if allowSupport then
+		for i, c in ipairs(candidates) do
+			local n = 0
+			for j, c2 in ipairs(candidates) do
+				-- 支援只来自「打击点外一环」的格子，且只限同一玩家的单位互相支援
+				if i ~= j and c2.owner == c.owner and not c2.inCenter then
+					n = n + 1
+				end
 			end
+			c.support = n * SUPPORT_BONUS
 		end
-		c.support = n * SUPPORT_BONUS
 	end
 	local bestVal = -1
 	for _, c in ipairs(candidates) do
@@ -622,6 +738,26 @@ local function CityRangedStrength(pPlayer)
 		end)
 	end
 	return best
+end
+
+-- ★ v0.49：《空袭攻防》5.2「发射井的力 = 城市的远程力 = 核导弹的进攻力」
+--   城市远程力可以直接读：市中心区域（District）的**攻击力**——
+--   原版界面就是这么取的（UnitPanel.lua:2322 / 3482：pDistrict:GetAttackStrength() → RangedCombat）。
+--   读不到再退回「按定义扫描」：远程力最高的陆地远程 / 海军远程单位（末日机甲不算）。
+local function CityAttackStrength(pPlayer, city)
+	if city ~= nil then
+		local ok, v = pcall(function()
+			local d = pPlayer:GetDistricts():FindID(city:GetDistrictID())
+			if d == nil then
+				return nil
+			end
+			return d:GetAttackStrength()
+		end)
+		if ok and type(v) == "number" and v >= 3 then
+			return math.floor(v + 0.5), "市中心 District:GetAttackStrength()"
+		end
+	end
+	return CityRangedStrength(pPlayer), "兜底：扫描本方最强远程单位"
 end
 
 -- ---------------------------------------------------------------- 收集靶标（单位投放）
@@ -657,10 +793,15 @@ local function CollectUnitTargets(pPlayer, wmdIndex)
 			Logf("单位投放：平台=%s（%s）返回中没有 PLOTS", label, tostring(source))
 			return 0
 		end
-		Logf("单位投放：平台=%s（%s）进攻力=%d（轰炸=%d 远程=%d 近战=%d）靶标=%d 格",
-			label, tostring(source), atk, info.bombard or 0, info.ranged or 0, info.combat or 0, #plots)
+		local isAir = (info.domain == "DOMAIN_AIR")
+		Logf("单位投放：平台=%s（%s）进攻力=%d（轰炸=%d 远程=%d 近战=%d）规则=%s 靶标=%d 格",
+			label, tostring(source), atk, info.bombard or 0, info.ranged or 0, info.combat or 0,
+			isAir and "I 类空袭（看剩余血量是否≥50）" or "II 类空袭（力差>13 即被拦）", #plots)
 		for _, pid in ipairs(plots) do
-			table.insert(out, { plotId = pid, attack = atk, label = label })
+			table.insert(out, {
+				plotId = pid, attack = atk, label = label,
+				unit = u, aircraft = isAir,
+			})
 		end
 		return #plots
 	end
@@ -729,11 +870,11 @@ local function CollectIcbmTargets(pPlayer, wmdIndex)
 		Log("ICBM 模式：返回中没有 PLOTS")
 		return out
 	end
-	local attack = CityRangedStrength(pPlayer)
-	Logf("ICBM 模式：进攻力(本方最强远程单位)=%d 靶标=%d 格", attack, #plots)
+	local attack, attackSrc = CityAttackStrength(pPlayer, city)
+	Logf("ICBM 模式：进攻力(城市远程力)=%d 来源=%s 靶标=%d 格", attack, tostring(attackSrc), #plots)
 	local label = "CITY:" .. tostring(city:GetName())
 	for _, pid in ipairs(plots) do
-		table.insert(out, { plotId = pid, attack = attack, label = label })
+		table.insert(out, { plotId = pid, attack = attack, label = label, aircraft = false })
 	end
 	return out
 end
@@ -833,21 +974,95 @@ local function RebuildLens(mode)
 
 	local best = {}
 	local nTargets, nGreen, nRed, nYellow, nSeenTiles = 0, 0, 0, 0, 0
+	-- ★ v0.49 统计与抽样日志（用来核对判定是否与实机一致）
+	local nAir, nAirSim, nAirFail = 0, 0, 0
+	local nSub, nSubSim, nSubFail = 0, 0, 0
+	local airWorstHP, airWorstPlot = nil, nil
+	local airWorstInfo = nil
+	local nRedByRule, nRedByHP = 0, 0
+	local tStart = (os ~= nil and os.clock ~= nil) and os.clock() or nil
 	for _, e in ipairs(entries) do
 		if Map.IsPlot(e.plotId) then
 			nTargets = nTargets + 1
 			local plot = Map.GetPlotByIndex(e.plotId)
-			local def, known, total = DefenseStrength(plot)
+			-- I 类（飞机）才有防空支援；II 类（发射井/核潜艇）无视支援
+			local def, known, total = DefenseStrength(plot, e.aircraft == true)
 			local atk = e.attack or 3
-			local verdict
-			if (def - atk) > MARGIN then
-				verdict = "red"          -- 已见防空就能定红
+			local verdict = nil
+			local redBy = nil
+			if e.aircraft then
+				-- ================= ★ v0.49：飞机投核 —— I 类空袭，结算后看剩余血量 =================
+				--   规则（《空袭攻防》8.1）：飞机按 I 类空袭流程结算（拦截机 → 陆海防空 → 目标），
+				--   结算后**剩余血量 ≥ 50 → 投弹成功**；< 50 → 被拦截。
+				--   加减力因素（晋升/政策卡/文明能力/维克托/防空支援…）用引擎自己的模拟取。
+				nAir = nAir + 1
+				local hpNow = UnitHitPoints(e.unit)
+				local dmg, sim = nil, nil
+				local simRes, simWhy = SimulateStrike(e.unit, plot)
+				if simRes ~= nil then
+					sim = simRes
+					dmg = simRes.total or 0
+					nAirSim = nAirSim + 1
+				else
+					-- 兜底：手工公式（只有基础力，没有全部加减力）
+					dmg = DamageFromDifference(def, atk)
+					nAirFail = nAirFail + 1
+				end
+				local remain = (hpNow or 100) - dmg
+				if remain < HP_THRESHOLD then
+					verdict = "red"
+					redBy = "HP"
+				elseif known < total then
+					verdict = "yellow"       -- 血量够，但一环有迷雾，可能藏着更强的防空
+				else
+					verdict = "green"
+				end
+				if airWorstHP == nil or remain < airWorstHP then
+					airWorstHP, airWorstPlot = remain, e.plotId
+					airWorstInfo = {
+						hp = hpNow, dmg = dmg, def = def, atk = atk,
+						sim = sim, why = simWhy, remain = remain,
+					}
+				end
+			else
+				-- ================= II 类空袭（发射井 / 核潜艇）=================
+				--   规则（《空袭攻防》8.3）：防空方**高于进攻方 13 力以上**（不含 13）才能拦截；
+				--   无视防空支援，只比一环内最高的那个防空单位。
+				--   ★ 核潜艇是军事单位：进攻力 = 基础战斗力 + 加力因素（8.3）。
+				--     加力因素用引擎模拟取（对该格模拟一次远程攻击 → ATTACKER 的力 + 修正）；
+				--     发射井不是军事单位，几乎吃不到加力，进攻力就是城市远程力，故不做模拟。
+				if e.unit ~= nil then
+					nSub = nSub + 1
+					local simU = SimulateStrike(e.unit, plot, (CombatTypes ~= nil) and CombatTypes.RANGED or nil)
+					if simU ~= nil and simU.attackerStrength ~= nil then
+						local v = simU.attackerStrength + (simU.attackerMod or 0)
+						if v >= 3 then
+							atk = v
+							nSubSim = nSubSim + 1
+						end
+					else
+						nSubFail = nSubFail + 1
+					end
+				end
+				if (def - atk) > MARGIN then
+					verdict = "red"
+					redBy = "RULE"
+				elseif known < total then
+					verdict = "yellow"
+				else
+					verdict = "green"
+				end
+			end
+			if verdict == "red" then
 				nRed = nRed + 1
-			elseif known < total then
-				verdict = "yellow"       -- 算得进，但一环有迷雾，可能藏防空
+				if redBy == "HP" then
+					nRedByHP = nRedByHP + 1
+				else
+					nRedByRule = nRedByRule + 1
+				end
+			elseif verdict == "yellow" then
 				nYellow = nYellow + 1
 			else
-				verdict = "green"
 				nGreen = nGreen + 1
 			end
 			if known > 0 then
@@ -875,6 +1090,31 @@ local function RebuildLens(mode)
 	end
 	Logf("分类结果：能打=%d 不确定(视野不全)=%d 会被拦截=%d（靶标 %d）",
 		#bags.green, #bags.yellow, #bags.red, nTargets)
+	if nAir > 0 then
+		Logf("航空核打击：飞机类靶标=%d，引擎模拟成功=%d 失败(用兜底公式)=%d；被拦截中 血量判定=%d / 力差判定=%d",
+			nAir, nAirSim, nAirFail, nRedByHP, nRedByRule)
+		if airWorstInfo ~= nil then
+			local wp = Map.GetPlotByIndex(airWorstPlot)
+			local s = airWorstInfo.sim
+			Logf("最危险的靶标 (%s,%s)：当前血量=%s 本次伤害=%s → 剩余=%s（阈值 %d）；防空力=%s 进攻力=%s%s",
+				tostring(wp ~= nil and wp:GetX() or "?"), tostring(wp ~= nil and wp:GetY() or "?"),
+				tostring(airWorstInfo.hp), tostring(airWorstInfo.dmg), tostring(airWorstInfo.remain),
+				HP_THRESHOLD, tostring(airWorstInfo.def), tostring(airWorstInfo.atk),
+				s ~= nil
+					and string.format("｜模拟：攻=%s+%s 守=%s+%s 拦截机伤=%s 防空伤=%s",
+						tostring(s.attackerStrength), tostring(s.attackerMod),
+						tostring(s.defenderStrength), tostring(s.defenderMod),
+						tostring(s.interceptorDamage), tostring(s.antiairDamage))
+					or ("｜模拟不可用：" .. tostring(airWorstInfo.why)))
+		end
+	end
+	if nSub > 0 then
+		Logf("核潜艇投放：靶标=%d，进攻力取到引擎加力=%d 次，退回基础力=%d 次（基础力=%d）",
+			nSub, nSubSim, nSubFail, (entries[1] ~= nil and entries[1].attack) or 0)
+	end
+	if tStart ~= nil and os ~= nil and os.clock ~= nil then
+		Logf("（判定用时 %.2f 秒）", os.clock() - tStart)
+	end
 
 	-- ★ v0.42：打印「会被拦截」组的坐标（最多 20 个），便于在游戏里核对红格位置
 	if #bags.red > 0 then
@@ -1443,7 +1683,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.48 已加载（Δ>13；发射井+轰炸机/喷气轰炸机/核潜艇；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.49 已加载（飞机看剩余血量≥50；发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
