@@ -9160,5 +9160,75 @@
 		<Replace Tag="LOC_PROMOTION_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>完成「激光」科技后自动获得：防空战斗力 +20（105 → 125）。</Text>
 		</Replace>
+		<!-- ============ 2026-12-15 额外科文面板（研究次数 + 研究项目「高级制导」） ============ -->
+		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TITLE" Language="zh_Hans_CN">
+			<Text>额外科文面板</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_CHARGES_FMT" Language="zh_Hans_CN">
+			<Text>可用研究次数：{1_Charges}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_OK" Language="zh_Hans_CN">
+			<Text>√ {1_Tech}（已完成）</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_MISSING" Language="zh_Hans_CN">
+			<Text>× {1_Tech}（未完成）</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_COST_FMT" Language="zh_Hans_CN">
+			<Text>立项费用：[ICON_Gold] {1_Gold}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_COST_UNKNOWN" Language="zh_Hans_CN">
+			<Text>立项费用：—</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED" Language="zh_Hans_CN">
+			<Text>已立项：「高级制导」已在任意城市的项目列表里。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_CHARGE" Language="zh_Hans_CN">
+			<Text>研究次数不足（激活文艺复兴及以后的大科学家可获得）。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_TECH" Language="zh_Hans_CN">
+			<Text>还有前置科技未完成。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_CITY" Language="zh_Hans_CN">
+			<Text>没有可立项的城市。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_CANT_BUY" Language="zh_Hans_CN">
+			<Text>当前无法立项（金币不足或已达上限）。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_READY" Language="zh_Hans_CN">
+			<Text>条件已满足：立项会消耗 1 次研究次数。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_TEXT" Language="zh_Hans_CN">
+			<Text>高级制导 —— 前置：激光、制导系统、火箭研究。[NEWLINE]项目完成后：陆军远程、攻城、海军远程（含潜艇与核潜艇）的 [ICON_Strength] 战斗力 +3（进攻与防守都 +3）。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_FOUND" Language="zh_Hans_CN">
+			<Text>立项：高级制导</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_LATER" Language="zh_Hans_CN">
+			<Text>稍后决定</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="zh_Hans_CN">
+			<Text>高级制导（立项）</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>内部标记：已在额外科文面板为「高级制导」立项。</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_ADV_GUIDANCE_NAME" Language="zh_Hans_CN">
+			<Text>高级制导</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_ADV_GUIDANCE_SHORT_NAME" Language="zh_Hans_CN">
+			<Text>高级制导</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_ADV_GUIDANCE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>项目完成时：陆军远程、攻城、海军远程（含潜艇与核潜艇）的 [ICON_Strength] 战斗力 +3（进攻与防守都 +3）。</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_ADV_GUIDANCE_BONUS_NAME" Language="zh_Hans_CN">
+			<Text>高级制导</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_ADV_GUIDANCE_BONUS_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>「高级制导」项目已完成：战斗力 +3。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_MOD_ADV_GUIDANCE_CS_PREVIEW" Language="zh_Hans_CN">
+			<Text>高级制导：+3 [ICON_Strength] 战斗力</Text>
+		</Replace>
 </LocalizedText>
 </GameData>

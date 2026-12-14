@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CCB 额外科文面板（研究次数 + 研究项目「高级制导」）
+     文本一律走 LOC 键（Civ6 的 String 属性按本地化表查询，直接写中文会空白）
+     版式照已验证的 ui/ccb_tajmahal_popup.xml（羊皮纸底 + 描金边框 + MainButton） -->
+<Context Style="FontNormal14">
+	<Container Style="FullScreenVignetteConsumer" />
+
+	<Container ID="CCBResRoot" Anchor="C,C" Size="1180,470" ConsumeAllMouse="1">
+		<!-- 羊皮纸底 -->
+		<Image ID="CCBResParchment" Anchor="C,C" Size="parent-24,parent-24" Texture="Ages_ParchmentNormal" StretchMode="Tile"/>
+
+		<!-- 描金外框 -->
+		<Grid ID="CCBResFrame" Anchor="C,C" Size="parent-10,parent-10" Texture="Ages_FrameNormal"
+		      SliceTextureSize="134,134" SliceCorner="60,74" SliceSize="14,2">
+
+			<Label ID="CCBResTitle" Anchor="C,T" Offset="0,24" Style="FontFlair18" FontStyle="glow"
+			       ColorSet="White_Black" SmallCaps="24" SmallCapsLeading="0" SmallCapsType="EveryWord"
+			       String="LOC_CCB_RESEARCH_PANEL_TITLE"/>
+
+			<!-- 信息区：次数 / 三个前置科技 / 金价 / 效果 -->
+			<Grid Anchor="C,T" Size="parent-60,268" Offset="0,74" Texture="Controls_SubContainer2"
+			      SliceCorner="18,18" SliceSize="1,1" Color="79,62,42,255">
+				<Stack ID="CCBResInfo" Anchor="C,T" Offset="0,14" StackGrowth="Down" StackPadding="7">
+					<Label ID="CCBResCharges" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String="LOC_CCB_RESEARCH_CHARGES_FMT"/>
+					<Label ID="CCBResPrereq1" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String=""/>
+					<Label ID="CCBResPrereq2" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String=""/>
+					<Label ID="CCBResPrereq3" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String=""/>
+					<Label ID="CCBResCost" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String=""/>
+					<Label ID="CCBResStatus" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String=""/>
+					<Label ID="CCBResEffect" Style="FontNormal14" ColorSet="White_Black" Align="Center"
+					       WrapWidth="1040" String="LOC_CCB_RESEARCH_EFFECT_TEXT"/>
+				</Stack>
+			</Grid>
+
+			<!-- 立项（条件不满足时禁用，Tooltip 说明原因） -->
+			<GridButton ID="CCBResBtnFound" Style="MainButton" Size="720,46" Anchor="C,B" Offset="0,64"
+			            String="LOC_CCB_RESEARCH_BTN_FOUND"/>
+
+			<!-- 稍后决定（未立项时下回合再弹） -->
+			<GridButton ID="CCBResBtnLater" Style="MainButton" Size="220,41" Anchor="C,B" Offset="0,12"
+			            String="LOC_CCB_RESEARCH_BTN_LATER"/>
+		</Grid>
+	</Container>
+</Context>

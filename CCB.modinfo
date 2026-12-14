@@ -444,6 +444,33 @@
 			<File>ui/ccb_nuke_lens.lua</File>
 		</AddUserInterfaces>
 
+		<!-- 额外科文面板 · 研究次数 + 研究项目「高级制导」（2026-12-15 用户重启该计划）
+		     数据：sql/Base/CCB_ResearchProjects.sql —— LoadOrder **100400**（排在人工林规则 100200、
+		           强化堡垒 100300 之后；BBG_Expanded 100000 之后，自定义文明/领袖的行都已存在）
+		     gameplay：scripts/ccb_research.lua（研究次数权威计数 + 立项扣次数）
+		     UI：ui/ccb_research_panel.xml + .lua（面板 + 立项按钮，走标准金币购买命令）
+		     ⚠ 三者都要在 <Files> 里登记（见下方 Files 段），否则引擎拒绝该 action。 -->
+		<UpdateDatabase id="CCB_ResearchProjects">
+			<Properties>
+				<LoadOrder>100400</LoadOrder>
+			</Properties>
+			<File>sql/Base/CCB_ResearchProjects.sql</File>
+		</UpdateDatabase>
+		<AddGameplayScripts id="CCB_Research_Script">
+			<Properties>
+				<LoadOrder>16022</LoadOrder>
+			</Properties>
+			<File>scripts/ccb_research.lua</File>
+		</AddGameplayScripts>
+		<AddUserInterfaces id="CCB_Research_UI">
+			<Properties>
+				<Context>InGame</Context>
+				<LoadOrder>16023</LoadOrder>
+			</Properties>
+			<File>ui/ccb_research_panel.xml</File>
+			<File>ui/ccb_research_panel.lua</File>
+		</AddUserInterfaces>
+
 		<AddUserInterfaces id="bbg_uitogameplay_dummy_xml">
 			<Properties>
 				<Context>InGame</Context>
@@ -1794,6 +1821,11 @@
 		<!-- 2026-12-15 临时诊断：巨作产出探针（只读，测完删除） -->
 		<File>ui/ccb_gw_probe.xml</File>
 		<File>ui/ccb_gw_probe.lua</File>
+		<!-- 2026-12-15 额外科文面板（研究次数 + 研究项目「高级制导」） -->
+		<File>sql/Base/CCB_ResearchProjects.sql</File>
+		<File>scripts/ccb_research.lua</File>
+		<File>ui/ccb_research_panel.xml</File>
+		<File>ui/ccb_research_panel.lua</File>
 <!-- -->
 		<File>ui/replacements/worldrankings_bbg.lua</File>
 		<File>ui/replacements/endgamemenu_bbg.lua</File>

@@ -4679,5 +4679,75 @@
 		<Replace Tag="LOC_PROMOTION_CCB_MOBILE_SAM_LASER_AA_DESCRIPTION" Language="en_US">
 			<Text>Granted upon completing Lasers: +20 Anti-Air Strength (105 → 125).</Text>
 		</Replace>
+		<!-- ============ 2026-12-15 Extra Science/Civics Panel (Research Charges + project "Advanced Guidance") ============ -->
+		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TITLE" Language="en_US">
+			<Text>Extra Science Panel</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_CHARGES_FMT" Language="en_US">
+			<Text>Research Charges available: {1_Charges}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_OK" Language="en_US">
+			<Text>√ {1_Tech} (completed)</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_MISSING" Language="en_US">
+			<Text>× {1_Tech} (not completed)</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_COST_FMT" Language="en_US">
+			<Text>Start-up cost: [ICON_Gold] {1_Gold}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_COST_UNKNOWN" Language="en_US">
+			<Text>Start-up cost: —</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED" Language="en_US">
+			<Text>Started: "Advanced Guidance" is now in the project list of any city.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_CHARGE" Language="en_US">
+			<Text>Not enough Research Charges (gained by activating Renaissance or later Great Scientists).</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_TECH" Language="en_US">
+			<Text>Some prerequisite technologies are missing.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_CITY" Language="en_US">
+			<Text>No city available to start the project.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_CANT_BUY" Language="en_US">
+			<Text>Cannot start now (not enough Gold or already at the limit).</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_READY" Language="en_US">
+			<Text>Ready: starting this project consumes 1 Research Charge.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_TEXT" Language="en_US">
+			<Text>Advanced Guidance — Requires: Lasers, Guidance Systems, Rocketry.[NEWLINE]On project completion: +3 [ICON_Strength] Combat Strength for Ranged, Siege and Naval Ranged units (including Submarines and Nuclear Submarines) — both attack and defense.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_FOUND" Language="en_US">
+			<Text>Start: Advanced Guidance</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_LATER" Language="en_US">
+			<Text>Decide later</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="en_US">
+			<Text>Advanced Guidance (Started)</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_DESCRIPTION" Language="en_US">
+			<Text>Internal marker: the project "Advanced Guidance" has been started.</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_ADV_GUIDANCE_NAME" Language="en_US">
+			<Text>Advanced Guidance</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_ADV_GUIDANCE_SHORT_NAME" Language="en_US">
+			<Text>Advanced Guidance</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_ADV_GUIDANCE_DESCRIPTION" Language="en_US">
+			<Text>On completion: +3 [ICON_Strength] Combat Strength for Ranged, Siege and Naval Ranged units (including Submarines and Nuclear Submarines) — both attack and defense.</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_ADV_GUIDANCE_BONUS_NAME" Language="en_US">
+			<Text>Advanced Guidance</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_ADV_GUIDANCE_BONUS_DESCRIPTION" Language="en_US">
+			<Text>"Advanced Guidance" project completed: +3 Combat Strength.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_MOD_ADV_GUIDANCE_CS_PREVIEW" Language="en_US">
+			<Text>Advanced Guidance: +3 [ICON_Strength] Combat Strength</Text>
+		</Replace>
 </LocalizedText>
 </GameData>
