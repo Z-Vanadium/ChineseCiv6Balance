@@ -554,6 +554,8 @@ end
 -- ★ v0.49：《空袭攻防》5.2 / 8.1 印证了这一口径 ——
 --   「飞机被防空单位反击时，比较飞机的近战力与对方的防空战斗力」；
 --   「II 类空袭中核导弹的进攻力 = 核潜艇基础战斗力 + 加力因素」。
+-- ⚠ 文章写「核潜艇的基础战斗力是 85」是它测试时的较早版本数据；
+--   用户 2026-12-15 确认：**以当前实际数据为准** → 核潜艇取远程攻击力 90。
 local function AttackStrengthOfUnit(info)
 	if info == nil then
 		return 3
@@ -995,6 +997,10 @@ local function RebuildLens(mode)
 				--   规则（《空袭攻防》8.1）：飞机按 I 类空袭流程结算（拦截机 → 陆海防空 → 目标），
 				--   结算后**剩余血量 ≥ 50 → 投弹成功**；< 50 → 被拦截。
 				--   加减力因素（晋升/政策卡/文明能力/维克托/防空支援…）用引擎自己的模拟取。
+				--   ⚠ 待补（用户 2026-12-15：之后再做）：「超级堡垒」PROMOTION_SUPERFORTRESS
+				--     （轰炸机 4 级，Level=4 Column=2）会**豁免半血判定** —— 只要没被击落
+				--     （剩余血量 > 0）核打击就算成功。取晋升列表的 API：
+				--     unit:GetExperience():GetPromotions()（原版 UnitPanel.lua:2285 同源）。
 				nAir = nAir + 1
 				local hpNow = UnitHitPoints(e.unit)
 				local dmg, sim = nil, nil
