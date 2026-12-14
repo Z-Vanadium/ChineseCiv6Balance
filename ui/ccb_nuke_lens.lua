@@ -1022,6 +1022,45 @@ local function QueueClean(why)
 	Logf("（%s）已排队清理", why)
 end
 
+-- ---------------------------------------------------------------- 重涂（防被原版覆盖）
+-- 原版 MinimapPanel 会在 Events.LensLayerOn 里把这一层按魅力值配色重画一遍，
+-- 而该事件是**延迟派发**的 → 它的重画发生在我们上色之后。我们也订阅同一事件，
+-- 由于本上下文比 MinimapPanel 晚加载，处理器排在它之后 → 补写落在原版重画之后。
+local function RepaintColors(why)
+	if #m_colorGroups == 0 or m_layerAppeal == nil then
+		return
+	end
+	-- 先清空：SetLayerHexesColoredArea 是追加语义，不清就会越叠越实
+	Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
+	local nWrote = 0
+	for _, g in ipairs(m_colorGroups) do
+		local color = TintedColor(g.cname, g.alpha)
+		if color ~= nil then
+			local ok = Try(function()
+				UILens.SetLayerHexesColoredArea(m_layerAppeal, m_colorPlayer, g.ids, color)
+			end)
+			if ok then
+				nWrote = nWrote + 1
+			end
+		end
+	end
+	Logf("补写三色（%s）：%d / %d 组", tostring(why), nWrote, #m_colorGroups)
+end
+
+local function OnLensLayerOnLocal(layerNum)
+	if m_layerAppeal ~= nil and layerNum == m_layerAppeal and #m_colorGroups > 0 then
+		RepaintColors("LensLayerOn")
+	end
+end
+
+local function OnLensLayerOffLocal(layerNum)
+	if m_layerAppeal ~= nil and layerNum == m_layerAppeal then
+		m_colorGroups = {}
+		m_colorTimer = 0.0
+		m_colorLogged = false
+	end
+end
+
 local function OnInterfaceModeChanged(eOldMode, eNewMode)
 	m_curMode = eNewMode
 	local why = string.format("模式切换 %s -> %s", tostring(eOldMode), tostring(eNewMode))
@@ -1083,25 +1122,12 @@ local function OnUpdateLens(dt)
 		m_colorTimer = m_colorTimer + delta
 		if m_colorTimer >= COLOR_REFRESH_SECONDS then
 			m_colorTimer = 0.0
-			local nWrote = 0
-			-- ⚠ SetLayerHexesColoredArea 是**追加**不是替换：不清空就每 0.4 秒叠一层，
-			--   几十秒后颜色越来越实，格线被糊掉（战略视图尤其明显）。
-			Try(function() UILens.ClearLayerHexes(m_layerAppeal) end)
-			for _, g in ipairs(m_colorGroups) do
-				local color = TintedColor(g.cname, g.alpha)
-				if color ~= nil then
-					local ok = Try(function()
-						UILens.SetLayerHexesColoredArea(m_layerAppeal, m_colorPlayer, g.ids, color)
-					end)
-					if ok then
-						nWrote = nWrote + 1
-					end
-				end
-			end
+			-- 复用统一的重涂逻辑（内部会先清空再写，避免追加叠加）
 			if not m_colorLogged then
 				m_colorLogged = true
-				Logf("重涂完成：%d / %d 组（每 %.2f 秒一次）", nWrote, #m_colorGroups, COLOR_REFRESH_SECONDS)
+				Logf("每帧回调可用（每 %.2f 秒补写一次）", COLOR_REFRESH_SECONDS)
 			end
+			RepaintColors("每帧回调")
 		end
 	end
 
@@ -1155,6 +1181,10 @@ end
 
 if CCB_NUKE_LENS_ENABLED then
 	pcall(function() Events.InterfaceModeChanged.Add(OnInterfaceModeChanged) end)
+	-- v0.41：原版会在 LensLayerOn 里重画彩色图层，我们在事件里排在它之后补写
+	local okLensOn = pcall(function() Events.LensLayerOn.Add(OnLensLayerOnLocal) end)
+	local okLensOff = pcall(function() Events.LensLayerOff.Add(OnLensLayerOffLocal) end)
+	Log("LensLayerOn/Off 订阅: " .. tostring(okLensOn) .. "/" .. tostring(okLensOff))
 	pcall(function() Events.LocalPlayerTurnBegin.Add(OnTurnBegin) end)
 	if ENABLE_CITY_HOOK then
 		pcall(function() Events.CitySelectionChanged.Add(OnCitySelectionChanged) end)
@@ -1164,7 +1194,7 @@ if CCB_NUKE_LENS_ENABLED then
 	local okUpdate = pcall(function() ContextPtr:SetUpdate(OnUpdateLens) end)
 	Log("每帧回调注册: " .. tostring(okUpdate))
 
-	Logf("核打击视角 v0.40 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.41 已加载（Δ>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
