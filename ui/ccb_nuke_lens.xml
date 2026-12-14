@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CCB 1.9 核打击视角（Nuke Strike Lens）的 UI 上下文根。
+     内容必须为空：Civ6 的 AddUserInterfaces 动作要求提供 XML 上下文，
+     引擎才会把**同名 .lua** 作为上下文脚本执行（与 ui/ccb_gw_probe.xml 同款写法）。
+     独立成上下文的原因见 ui/ccb_nuke_lens.lua 文件头注释
+     （MultiplayerToolkits 会抢占 UnitFlagManager 上下文）。 -->
+<Context />

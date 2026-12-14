@@ -418,6 +418,22 @@
 			<File>ui/ccb_gw_probe.lua</File>
 		</AddUserInterfaces>
 
+		<!-- 核打击视角（Nuke Strike Lens）· 独立 UI 上下文（2026-12-15）
+		     ⚠ 不要再内联进 unitflagmanager_ccb.lua：工坊模组 MultiplayerToolkits(3830792693)
+		       用 LuaReplace 抢占 UnitFlagManager 上下文，内联在那里会被它覆盖 → 滤镜完全不执行
+		       （2026-12-15 实测：Lua.log 里没有任何 [CCB-NukeLens] 行）。
+		     ⚠ AddUserInterfaces 必须同时列 XML 上下文（空 <Context />）与同名 lua；
+		       且两者都要在 <Files> 里登记，否则被引擎以
+		       “Invalid file reference in action, did you forgot to add it in <Files>?” 拒绝。 -->
+		<AddUserInterfaces id="CCB_NukeLens_UI">
+			<Properties>
+				<Context>InGame</Context>
+				<LoadOrder>16020</LoadOrder>
+			</Properties>
+			<File>ui/ccb_nuke_lens.xml</File>
+			<File>ui/ccb_nuke_lens.lua</File>
+		</AddUserInterfaces>
+
 		<AddUserInterfaces id="bbg_uitogameplay_dummy_xml">
 			<Properties>
 				<Context>InGame</Context>
@@ -1160,9 +1176,6 @@
 				<LoadOrder>11615</LoadOrder>
 			</Properties>
 			<File>scripts/ccb_planted_forest.lua</File>
-		<File>ui/ccb_nuke_lens_probe.xml</File>
-		<File>ui/ccb_nuke_lens_probe.lua</File>
-		<File>ui/ccb_nuke_lens.lua</File>
 		</AddGameplayScripts>
 		<!-- CCB 人工林美术（2026-09-19 第二步）：ModBuddy + AssetEditor 派生并 Cook 出的美术依赖包
 		     ArtDefs/Clutter.artdef  = 新 ClutterSet CLUTTER_CCB_PLANTED_FOREST（同一批松树资产，改排列与大小）
@@ -1538,10 +1551,6 @@
 			<File>MABC/UI/RUIVO_MODULAR_UI.xml</File>
 		</AddUserInterfaces>
 
-		<ImportFiles id="CCB_NukeLensProbe_Import">
-			<File>ui/ccb_nuke_lens_probe.lua</File>
-			<File>ui/ccb_nuke_lens.lua</File>
-		</ImportFiles>
 	</InGameActions>
 
 	<!-- defines file dependencies -->
@@ -1854,5 +1863,7 @@
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>CCB_PlantedForestArt.dep</File>
+		<File>ui/ccb_nuke_lens.xml</File>
+		<File>ui/ccb_nuke_lens.lua</File>
 	</Files>
 </Mod>
