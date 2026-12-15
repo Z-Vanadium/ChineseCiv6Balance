@@ -149,6 +149,98 @@
 				<m_Name text="CCB_IMPROVEMENT_REINFORCED_FORT"/>
 				<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 			</Element>
+			<!-- CCB-POPLAR-IMPROVEMENT:BEGIN ==========================================================================
+			     胡杨林 · 改良设施形态（2026-12-16）
+
+			     需求：改良建好之后（胡杨林上的**林场** IMPROVEMENT_LUMBER_MILL）要有对应的 3D 形态。
+			     做法：往原版 `IMPROVEMENT_LUMBER_MILL` 的 `Landmark` 子集合里**追加一条专属选择项**
+			           （合并语义：m_ReplaceMergedCollectionElements=false → 只加子元素，不动原版那两条
+			           `Lumbermill` / `Lumbermill_Jungle`）。写法照 knowledge\Savannah\ArtDefs\Improvements.artdef
+			           （他们给 IMPROVEMENT_PASTURE 追加沙漠版 LM_PASTURE_DESERT 就是这套）。
+
+			     · Xref → 原版 `Landmarks.artdef` 的 **LM_LUMBER_MILL**（原版伐木场模型，**不新增美术**）
+			     · SelectionRule = `[FEATURE:FEATURE_CCB_POPLAR]`（原版那条是 `[FEATURE:FEATURE_JUNGLE]`，
+			       默认那条 SelectionRule 为空 = 兜底；我们靠 SelectionPriority=100 压过兜底那条）
+			     → 结论：胡杨林上的林场用**原版伐木场**的外观，但走的是"胡杨林专属"这条规则。
+			     ⏳ 待做：专属「胡杨林场」模型（原木堆 + 树桩 + 木料架）—— 那是新 tilebase 资产，
+			        要新建 xlp/ast + Cook 到 `landmarks/…` 包，下一批做。做完只要把下面这个
+			        `<m_ElementName text="LM_LUMBER_MILL"/>` 换成新 landmark 名即可。
+			     ==================================================================================================== -->
+			<Element>
+				<m_Fields>
+					<m_Values/>
+				</m_Fields>
+				<m_ChildCollections>
+					<Element>
+						<m_CollectionName text="Audio"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+					</Element>
+					<Element>
+						<m_CollectionName text="StrategicView"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+					</Element>
+					<Element>
+						<m_CollectionName text="Landmark"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="LM_LUMBER_MILL"/>
+										<m_RootCollectionName text="Landmarks"/>
+										<m_ArtDefPath text="Landmarks.artdef"/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text="Landmarks"/>
+										<m_ParamName text="Xref"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="SuppressResource"/>
+									</Element>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="NONE"/>
+										<m_RootCollectionName text=""/>
+										<m_ArtDefPath text=""/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text=""/>
+										<m_ParamName text="Fence"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>100</m_nValue>
+										<m_ParamName text="SelectionPriority"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="[FEATURE:FEATURE_CCB_POPLAR]"/>
+										<m_ParamName text="SelectionRule"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="Lumbermill_Poplar"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+					</Element>
+					<Element>
+						<m_CollectionName text="Clutter"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+					</Element>
+					<Element>
+						<m_CollectionName text="Lighting"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+					</Element>
+					<Element>
+						<m_CollectionName text="Activity"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+					</Element>
+					<Element>
+						<m_CollectionName text="GreatWall"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+					</Element>
+				</m_ChildCollections>
+				<m_Name text="IMPROVEMENT_LUMBER_MILL"/>
+				<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+			</Element>
+			<!-- CCB-POPLAR-IMPROVEMENT:END -->
 		</Element>
 	</m_RootCollections>
 </AssetObjects..ArtDefSet>

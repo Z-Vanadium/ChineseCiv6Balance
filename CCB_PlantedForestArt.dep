@@ -486,6 +486,7 @@
 			<LibraryName text="StrategicView_Sprite"/>
 			<PackageDependencies>
 				<Element text="strategicview/ccb_plantedforest.blp"/>
+				<Element text="strategicview/ccb_poplarforest.blp"/>
 			</PackageDependencies>
 		</Element>
 		<Element>
