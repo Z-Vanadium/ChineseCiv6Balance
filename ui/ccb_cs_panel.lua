@@ -127,8 +127,10 @@ local function CCB_HidePanel()
 	if Controls ~= nil and Controls.CCB_CSButtonStack ~= nil then
 		Controls.CCB_CSButtonStack:SetHide(true);
 	end
-	UIManager:DequeuePopup(ContextPtr);
-	ContextPtr:SetHide(true);
+	-- ⚠ 只撤弹窗层，**绝不能把本上下文 SetHide(true)**：
+	--   上下文一旦隐藏，ContextPtr:SetUpdate 的每帧回调就不会再跑（实测），
+	--   轮询会彻底死掉 → 按钮永远不再出现。上下文常显，靠按钮栈自己隐藏。
+	pcall(function() UIManager:DequeuePopup(ContextPtr); end );
 end
 
 -- ===========================================================================
@@ -207,11 +209,16 @@ else
 	print(CCB_CS_TAG .. " ⚠ 面板控件缺失（CCB_CSPanel_UI 没加载？）——按钮不可用");
 end
 
+-- ⚠ 实测（2026-12-16）：AddUserInterfaces 加载的上下文**默认 IsHidden=true**，
+--   而隐藏状态下 ContextPtr:SetUpdate 的每帧回调**根本不会跑**（首测日志里没有任何 OnUpdate 输出）。
+--   ⇒ 这里必须把上下文本身设为可见（按钮栈仍 Hidden="1"，所以画面上什么都不显示），
+--     轮询才能活；显隐只切换按钮栈 + 弹窗层。
+local okH, wasHidden = pcall(function() return ContextPtr:IsHidden(); end );
+pcall(function() ContextPtr:SetHide(false); end );
+
 ContextPtr:SetUpdate(CCB_OnUpdate);
 
--- 诊断：这个上下文加载后默认是否隐藏（若隐藏，Update 可能不会跑）
-local okH, isHidden = pcall(function() return ContextPtr:IsHidden(); end );
-print(string.format("%s [诊断] 上下文 IsHidden=%s SetUpdate=%s",
-	CCB_CS_TAG, tostring(okH and isHidden or "?"), tostring(ContextPtr.SetUpdate ~= nil)));
+print(string.format("%s [诊断] 上下文加载时 IsHidden=%s（已强制 SetHide(false)）SetUpdate=%s",
+	CCB_CS_TAG, tostring(okH and wasHidden or "?"), tostring(ContextPtr.SetUpdate ~= nil)));
 
 print(CCB_CS_TAG .. " 城邦外交干预面板（S1 第二版：轮询城邦界面，不碰原版文件）已加载");
