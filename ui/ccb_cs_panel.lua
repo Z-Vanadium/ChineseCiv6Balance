@@ -12,7 +12,9 @@
 --      （新发现城邦不进列表、使者 +/- 失效）。
 --   ⇒ 现在：**一个原版文件都不碰**（不改 XML、不换 Lua 上下文），改为本上下文自己**轮询**城邦界面：
 --      看 /InGame/CityStates/SingleCityState 是否显示 + 读 CityStateName 的文字反查是哪个城邦玩家。
---      显示用 UIManager:QueuePopup（弹窗层，一定盖在城邦面板上方）。
+--      ⚠ 不要用 UIManager:QueuePopup 显示：实测一 QueuePopup 就把城邦界面(PartialScreen)关掉，
+--        面板随之消失（日志：面板显示 → 紧接着「详情页未打开」）。
+--      ⚠ 也不要把本上下文 SetHide(true)：隐藏后 ContextPtr:SetUpdate 不再跑，轮询会死。
 --
 -- S1 只做「按钮 + 宗主国判定 + 把点击送到玩法层并打日志」，**不改任何游戏状态**。
 --==============================================================================================
@@ -75,14 +77,21 @@ local function CCB_SendCommand(command:string)
 end
 
 -- ===========================================================================
--- 定位：把按钮栈放在「原版 征兵 按钮正下方」的绝对屏幕坐标
---   原版布局（Base / Expansion2 / MPT 三份 CityStates.xml 的详情页几何一致）：
---     SlideAnim 右缘 = 屏幕右缘-1，顶 = 顶+27；Grid Offset=3,70；SingleViewStack Offset=1,80
---     → SubMenu(和平战争/征兵) 顶 y = 177；两按钮 41 高、StackPadding -8 → 占到 y=251
---   ⚠ 实测：用 Anchor="R,T" 时本上下文根尺寸不可靠，按钮被算到屏幕外 → 改用绝对坐标
+-- 定位：按用户 2026-12-16 指定的位置 —— 城邦详情页「城邦总览」横栏右下，
+--       即【派遣使者】【受影响于】【任务】【关系】四个小按钮的**右侧**空白条。
+--   原版几何推导（Base / Expansion2 / MPT 三份 CityStates.xml 的详情页布局一致）：
+--     SlideAnim  Anchor=R,T End=-1,27 Size=514 → 左缘=屏右-515，顶=27
+--     Grid        Offset=3,70  Size=parent-55   → 左缘=屏右-512，顶=97，宽 459
+--     SingleViewStack Offset=1,80               → 顶=177
+--       SubMenu(和平战争/征兵) 高 74             → 下一个(表头 40) → ReportArea 顶=291
+--     ReportDeco  Offset=0,2 宽 parent-10 居中   → 左=屏右-501，右=屏右-62，顶=293
+--     四个小按钮 Anchor=R,T Offset=224 (170×21)  → 占 x=[屏右-456, 屏右-286]，y=343..427
+--     ⇒ 右侧空条：x ∈ [屏右-286, 屏右-62]（约 224 宽），纵向 343..427（84 高）
+--     我们放 3 个 200×21（StackPadding 4 → 总高 71）：左缘 屏右-280，顶 345
+--   ⚠ Anchor="R,T" 在本上下文不可靠（曾把按钮算到屏幕外）→ 一律绝对坐标
 -- ===========================================================================
-local CCB_PANEL_OFFSET_RIGHT = 508;   -- 距屏幕右缘（对齐原版按钮左缘）
-local CCB_PANEL_OFFSET_TOP   = 251;   -- 接在「征兵」按钮下方
+local CCB_PANEL_OFFSET_RIGHT = 280;   -- 左缘距屏幕右缘
+local CCB_PANEL_OFFSET_TOP   = 345;   -- 顶距屏幕上缘
 
 local function CCB_PositionPanel()
 	if Controls == nil or Controls.CCB_CSButtonStack == nil then
@@ -155,13 +164,14 @@ local function CCB_ShowPanel(csPlayerID:number)
 	Controls.CCB_CSDistrictButton:SetToolTipString(tipDistrict);
 	Controls.CCB_CSArmyButton:SetToolTipString(tipArmy);
 
-	-- 绝对定位（屏幕尺寸 - 508, 251）
+	-- 绝对定位（屏幕右缘-280, 顶 345）
 	local px, py = CCB_PositionPanel();
 	CCB_GeometryDebug(string.format("显示时 目标=(%s,%s)", tostring(px), tostring(py)));
 
-	-- 弹窗层：保证盖在城邦面板上方（照 ui/ccb_tajmahal_popup.lua 的显示方式）
-	ContextPtr:SetHide(false);
-	UIManager:QueuePopup(ContextPtr, PopupPriority.High);
+	-- ⚠ 不能用 UIManager:QueuePopup：实测 QueuePopup 一执行，城邦界面(PartialScreen)就被关掉
+	--   （日志：面板显示 → 紧接着「详情页未打开」），按钮也跟着消失。
+	--   本上下文是 InGame 子上下文、加载晚于 PartialScreens，本来就画在它上面，不需要弹窗层。
+	pcall(function() ContextPtr:SetHide(false); end );
 
 	print(string.format("%s 面板显示 城邦=%d 本地=%d 是否宗主国=%s",
 		CCB_CS_TAG, csPlayerID, localID, tostring(isSuzerain)));
@@ -177,10 +187,8 @@ local function CCB_HidePanel()
 	if Controls ~= nil and Controls.CCB_CSButtonStack ~= nil then
 		Controls.CCB_CSButtonStack:SetHide(true);
 	end
-	-- ⚠ 只撤弹窗层，**绝不能把本上下文 SetHide(true)**：
-	--   上下文一旦隐藏，ContextPtr:SetUpdate 的每帧回调就不会再跑（实测），
-	--   轮询会彻底死掉 → 按钮永远不再出现。上下文常显，靠按钮栈自己隐藏。
-	pcall(function() UIManager:DequeuePopup(ContextPtr); end );
+	-- ⚠ 绝不能把本上下文 SetHide(true)：上下文一旦隐藏，ContextPtr:SetUpdate 的每帧回调就不再跑
+	--   （实测），轮询会彻底死掉 → 按钮永远不再出现。上下文常显，靠按钮栈自己隐藏。
 end
 
 -- ===========================================================================
@@ -227,9 +235,6 @@ local function CCB_Tick()
 	end
 
 	if (not m_visible) or csID ~= m_shownCS then
-		if m_visible then
-			UIManager:DequeuePopup(ContextPtr);
-		end
 		CCB_ShowPanel(csID);
 	end
 end

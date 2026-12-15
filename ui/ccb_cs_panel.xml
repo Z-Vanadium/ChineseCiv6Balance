@@ -1,23 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- CCB 1.9 城邦外交干预面板（2026-12-16 用户需求 · S1）
-     三个按钮：巩固防线 / 发展区域 / 组建军队，浮在城邦详情页上（对应原版 SubMenu 里
-     「和平战争 / 征兵」两个按钮的正下方）。
+     三个按钮：巩固防线 / 发展区域 / 组建军队。
+     位置（用户指定）：城邦详情页「城邦总览」横栏的**右下部位**，
+     即【派遣使者】【受影响于】【任务】【关系】四个小按钮的**右侧**那一条空白区。
 
      为什么不改原版 CityStates.xml / 不抢 CityStates 的 Lua 上下文：
        · Base / Expansion1 / Expansion2 各有一份 CityStates.xml，模组同名覆盖压不过 DLC 替换版；
-       · 玩家自己的 MPT 工具箱（工坊 3830792693）还换了这个上下文的 Lua + XML（QuestIcon 被注释），
-         我们去抢同一上下文会变成「原版 Lua 配 MPT 的 XML」→ 原版城邦列表每行抛错。
-       ⇒ 本文件是**独立上下文**（modinfo AddUserInterfaces id=CCB_CSPanel_UI），
-         ui/ccb_cs_panel.lua 自己轮询城邦界面状态并用 UIManager:QueuePopup 显示。
+       · 玩家自己的 MPT 工具箱（工坊 3830792693）也换了这个上下文的 Lua + XML（QuestIcon 被注释），
+         抢同一上下文会变成「原版 Lua 配 MPT 的 XML」→ 原版城邦列表每行抛错。
+       ⇒ 本文件是独立上下文（modinfo AddUserInterfaces id=CCB_CSPanel_UI），
+         ui/ccb_cs_panel.lua 轮询城邦界面状态自己显隐。
 
      ⚠ 坐标：不用 Anchor="R,T"（本上下文根控件尺寸不可靠，实测按钮跑到屏幕外看不见），
-       改成 Anchor="L,T" + 由 Lua 用 UIManager:GetScreenSizeVal() 算出绝对坐标
-       （见 ui/ccb_cs_panel.lua 的 CCB_PositionPanel）。
-     ⚠ 不能套 Style="FullScreenVignetteConsumer" 当底板：那个样式带 ConsumeMouse="1"，会把鼠标吃掉。 -->
+       改 Anchor="L,T" + Lua 用 UIManager:GetScreenSizeVal() 算绝对坐标（CCB_PositionPanel）。
+     ⚠ 不能用 UIManager:QueuePopup 显示：实测一 QueuePopup，城邦界面(PartialScreen)就被关掉，
+       我们的面板随之消失（日志：面板显示 → 紧接着“详情页未打开”）。
+     ⚠ 不能套 Style="FullScreenVignetteConsumer" 当底板：那个样式带 ConsumeMouse="1"，会吃鼠标。
+     样式沿用原版那四个小按钮的 CityStateTinyButton，尺寸 200×21（右侧空条约 224×84，放得下 3 个）。 -->
 <Context>
-	<Stack ID="CCB_CSButtonStack" Anchor="L,T" Offset="0,0" StackGrowth="Bottom" StackPadding="-8" Hidden="1">
-		<GridButton ID="CCB_CSDefenseButton"  Size="455,41" Style="CityStateSubMenuButton" String="LOC_CCB_CS_DEFENSE_BUTTON"/>
-		<GridButton ID="CCB_CSDistrictButton" Size="455,41" Style="CityStateSubMenuButton" String="LOC_CCB_CS_DISTRICT_BUTTON"/>
-		<GridButton ID="CCB_CSArmyButton"     Size="455,41" Style="CityStateSubMenuButton" String="LOC_CCB_CS_ARMY_BUTTON"/>
+	<Stack ID="CCB_CSButtonStack" Anchor="L,T" Offset="0,0" StackGrowth="Bottom" StackPadding="4" Hidden="1">
+		<GridButton ID="CCB_CSDefenseButton"  Size="200,21" Style="CityStateTinyButton" String="LOC_CCB_CS_DEFENSE_BUTTON"/>
+		<GridButton ID="CCB_CSDistrictButton" Size="200,21" Style="CityStateTinyButton" String="LOC_CCB_CS_DISTRICT_BUTTON"/>
+		<GridButton ID="CCB_CSArmyButton"     Size="200,21" Style="CityStateTinyButton" String="LOC_CCB_CS_ARMY_BUTTON"/>
 	</Stack>
 </Context>
