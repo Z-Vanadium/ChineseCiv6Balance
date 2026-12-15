@@ -1,23 +1,28 @@
 -------------------------------------------------------------------------------
 --	FILE:   ccb_research.lua
---	PURPOSE: 额外科文面板 · 研究次数（Gameplay 侧 —— 权威计数）
+--	PURPOSE: 额外科文面板 · 研究次数（Gameplay 侧 —— 权威记账）
 --	         ① 激活「文艺复兴及以后」的大科学家 → 研究次数 +1
---	         ② 玩家买到「立项建筑」（BUILDING_CCB_RESEARCH_ADV_GUIDANCE）后的第一个回合开始
---	            → 扣 1 次（幂等：属性 CCB_ADV_GUIDANCE_CHARGE_PAID 记过就不再扣）
+--	         ② 「立项」请求（UI 发的 PlayerOperation/EXECUTE_SCRIPT）→
+--	            校验（次数≥1 + 三科技齐 + 未立项 + 金币够）→ 扣金币 →
+--	            AttachModifierByID 挂「放行项目」修正器 → 次数 −1、记幂等标记
 --	存储：player:SetProperty  —— 读档/重连后仍在（存档会保存玩家属性）
 --	      CCB_RESEARCH_CHARGES          当前可用次数
---	      CCB_ADV_GUIDANCE_CHARGE_PAID  已为「高级制导」扣过 1 次 = 1
+--	      CCB_ADV_GUIDANCE_CHARGE_PAID  已为「高级制导」立项 = 1
 --	UI 侧：ui/ccb_research_panel.lua 只**读**这两个属性做门槛校验，自己不改数
---	机制依据：docs/额外科文面板_研究次数_待定方案.md §2.1 / §2.2
---	          GameEvents.OnGreatPersonActivated 有原版生产用例：
---	          DLC\VikingsScenario\Scripts\VikingScenario.lua:180
---	          （UI 侧的同名事件 Events.UnitGreatPersonActivated 只有 UI 上下文能用，gameplay 用不了）
+--	机制依据：docs/额外科文面板_研究次数_待定方案.md §2.1 / §2.2 / §7
+--	          · GameEvents.OnGreatPersonActivated 有原版生产用例：
+--	            DLC\VikingsScenario\Scripts\VikingScenario.lua:180
+--	            （UI 侧的同名事件 Events.UnitGreatPersonActivated 只有 UI 上下文能用）
+--	          · UI→gameplay 桥：UI.RequestPlayerOperation(EXECUTE_SCRIPT,
+--	            {OnStart='OnPlayerCommandSetObjectState', ...}) → 本文件
+--	            GameEvents.OnPlayerCommandSetObjectState（先例 scripts\ccb_tajmahal.lua）
+--	          · ChangeGoldBalance 的原版用例：DLC 场景的 *Scripts/*.lua（gameplay 侧）
 -------------------------------------------------------------------------------
 
 local PROP_CHARGES  = 'CCB_RESEARCH_CHARGES';
 local PROP_PAID_ADV = 'CCB_ADV_GUIDANCE_CHARGE_PAID';
-local BUILDING_ADV  = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE';
 local SCIENTIST_CLASS = 'GREAT_PERSON_CLASS_SCIENTIST';
+local PREREQ_TECHS  = { 'TECH_LASERS', 'TECH_GUIDANCE_SYSTEMS', 'TECH_ROCKETRY' };
 
 -- 只认文艺复兴及以后（用户 2026-10-15 定：文艺复兴前的科学家激活不给次数）
 local CHARGE_ERAS = {
@@ -100,54 +105,101 @@ end;
 
 GameEvents.OnGreatPersonActivated.Add(OnCCBGreatPersonActivated);
 
--- ---------------------------------------------------------------- ② 立项扣次数
--- 立项 = 用标准金币购买命令买下隐藏建筑（金币由引擎扣，不由 Lua 动金库）。
--- Lua 只负责在"看到这座建筑"时扣掉那 1 次研究次数。
--- ⚠ 为什么放到下一回合开始而不是点击那一刻：扣次数必须在 gameplay（权威）侧做，
---   而工程里的 UI→gameplay 桥（PlayerOperation/EXECUTE_SCRIPT）没法知道引擎买没买成；
---   放在回合开始扫一遍最稳，且面板的门槛读的是同一个属性 → 玩家无感。
-local function SweepFounding(playerID)
-	local pPlayer = Players[playerID];
-	if not IsRealPlayer(pPlayer) then return; end;
-	if pPlayer:GetProperty(PROP_PAID_ADV) == 1 then return; end;		-- 幂等
+-- ---------------------------------------------------------------- ② 立项（权威记账）
+-- ★ 2026-12-15 实机后改的架构：
+--   原先「立项 = 用 CityManager.RequestCommand(PURCHASE) 买一座隐藏建筑」**走不通** ——
+--   引擎的 CanStartCommand(PURCHASE) 直接拒绝（日志：金价=3000 金币=2886345 canBuy=false），
+--   因为 InternalOnly + PurchaseYield 留空 + MustPurchase 的"隐藏建筑"不在可购买判定里。
+--   ⇒ 立项改由 gameplay 侧一次做完（同泰姬陵三选一那条已验证链路）：
+--     ① 校验：次数 ≥1 / 三科技齐 / 未立项 / 金币够
+--     ② 扣金币（ChangeGoldBalance，原版 DLC 场景脚本里在用）
+--     ③ AttachModifierByID 挂「放行项目」的修正器（数据层仍用三科技需求集把关）
+--     ④ 次数 −1、记 CCB_ADV_GUIDANCE_CHARGE_PAID=1（幂等）
+--   金币与次数在同一次请求内同步结算 ⇒ 不再需要"回合开始扫建筑"那一套。
+local MOD_ALLOW_PROJECT = 'CCB_MOD_ALLOW_PROJECT_ADV_GUIDANCE';
+local PRICE_FLOOR = 100;			-- 只做区间兜底：金价由 UI 的 GetPurchaseCost 读出（受折价影响会变）
+local PRICE_CEIL  = 1000000;
 
-	local bInfo = GameInfo.Buildings[BUILDING_ADV];
-	if bInfo == nil then
-		print('[CCB-Res] ⚠ 找不到立项建筑行：' .. BUILDING_ADV);
+local function HasAllPrereqTechs(pPlayer)
+	local pTechs = pPlayer:GetTechs();
+	if pTechs == nil then return false; end;
+	for _, techType in ipairs(PREREQ_TECHS) do
+		local info = GameInfo.Technologies[techType];
+		if info == nil then return false; end;
+		local ok, has = pcall(function() return pTechs:HasTech(info.Index); end);
+		if not (ok and has) then return false; end;
+	end;
+	return true;
+end;
+
+function OnCCBResearchCommand(ePlayer, params)
+	if params == nil or params.ccbResearch ~= 'FOUND_ADV_GUIDANCE' then
 		return;
 	end;
 
-	local hasBuilding = false;
-	local pCities = pPlayer:GetCities();
-	if pCities ~= nil then
-		for _, pCity in pCities:Members() do
-			local ok, v = pcall(function() return pCity:GetBuildings():HasBuilding(bInfo.Index); end);
-			if ok and v then
-				hasBuilding = true;
-				break;
-			end;
-		end;
+	local playerID = params.playerID;
+	if playerID == nil then playerID = ePlayer; end;
+	local pPlayer = Players[playerID];
+	if not IsRealPlayer(pPlayer) then
+		print('[CCB-Res] 立项被拒：玩家无效 ' .. tostring(playerID));
+		return;
 	end;
-	if not hasBuilding then return; end;
 
-	local before = ChargesOf(pPlayer);
+	if pPlayer:GetProperty(PROP_PAID_ADV) == 1 then
+		print('[CCB-Res] 立项被拒：p' .. tostring(playerID) .. ' 已立项过（幂等）');
+		return;
+	end;
+
+	local charges = ChargesOf(pPlayer);
+	if charges < 1 then
+		print(string.format('[CCB-Res] 立项被拒：研究次数不足（当前 %d）', charges));
+		return;
+	end;
+
+	if not HasAllPrereqTechs(pPlayer) then
+		print('[CCB-Res] 立项被拒：三个前置科技未齐');
+		return;
+	end;
+
+	-- 金价：UI 用 city:GetGold():GetPurchaseCost(YIELD_GOLD, hash) 读出来的（会受折价影响）
+	local price = tonumber(params.gold);
+	if price == nil or price < PRICE_FLOOR or price > PRICE_CEIL then
+		print('[CCB-Res] 立项被拒：金价异常 ' .. tostring(params.gold));
+		return;
+	end;
+
+	local okT, gold = pcall(function() return pPlayer:GetTreasury():GetGoldBalance(); end);
+	if not okT or gold == nil or gold < price then
+		print(string.format('[CCB-Res] 立项被拒：金币不足（需要 %d，现有 %s）',
+			price, tostring(gold)));
+		return;
+	end;
+
+	-- ② 扣金币
+	local okGold, errGold = pcall(function()
+		pPlayer:GetTreasury():ChangeGoldBalance(-price);
+	end);
+	if not okGold then
+		print('[CCB-Res] 立项失败：扣金币出错 ' .. tostring(errGold));
+		return;
+	end;
+
+	-- ③ 挂放行修正器（项目从此出现在任意城市的项目列表里）
+	local okMod, errMod = pcall(function() pPlayer:AttachModifierByID(MOD_ALLOW_PROJECT); end);
+	if not okMod then
+		print('[CCB-Res] 立项失败：挂放行修正器出错 ' .. tostring(errMod));
+		return;
+	end;
+
+	-- ④ 扣次数 + 幂等标记
 	pPlayer:SetProperty(PROP_PAID_ADV, 1);
-	local after = SetCharges(pPlayer, before - 1, '高级制导立项完成，扣 1 次');
-	if before <= 0 then
-		print(string.format('[CCB-Res] ⚠ p%s 立项时次数为 %d（正常应为 ≥1，说明绕过了面板门槛）',
-			tostring(playerID), before));
-	end;
+	SetCharges(pPlayer, charges - 1, '高级制导立项完成（扣 ' .. price .. ' 金）');
+
+	print(string.format('[CCB-Res] 立项成功：p%s 扣金=%d 剩余金币≈%s 次数 %d→%d 已挂 %s',
+		tostring(playerID), price, tostring(math.floor(gold - price)),
+		charges, charges - 1, MOD_ALLOW_PROJECT));
 end;
 
-function OnCCBResearchTurnBegin(turn)
-	for _, playerID in ipairs(PlayerManager.GetAliveIDs()) do
-		local ok, err = pcall(SweepFounding, playerID);
-		if not ok then
-			print('[CCB-Res] 扫立项建筑出错：' .. tostring(err));
-		end;
-	end;
-end;
+GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBResearchCommand);
 
-GameEvents.OnGameTurnStarted.Add(OnCCBResearchTurnBegin);
-
-print('[CCB-Res] gameplay script loaded（研究次数 + 立项扣次数）.');
+print('[CCB-Res] gameplay script loaded（研究次数 + 高级制导立项记账）.');

@@ -8,18 +8,20 @@
 --	   本文件**不再自己弹窗**：没有 TurnBegin 自动弹出、没有「稍后决定」重弹。
 --	   唯一残留的提示 = 拿到新研究次数时点亮那个按钮上的 [ICON_New] 角标（不打断操作）。
 --
---	架构（用户 2026-12-15 拍板）= A「纯数据放行 + 隐藏立项建筑」：
---	  ① 面板只做三件事：读玩家属性做门槛校验 / 显示 / 发**标准金币购买命令**
---	     CityManager.RequestCommand(city, CityCommandTypes.PURCHASE, {...})
---	     —— 金币由引擎扣，不由 Lua 改金库（多人/读档天然安全）。
---	  ② 买下隐藏建筑 → sql 的 GameModifiers+需求集才放行 PROJECT_CCB_ADV_GUIDANCE。
---	  ③ 研究次数的扣减在 gameplay 侧（scripts/ccb_research.lua），本文件只读不改。
---	机制依据：docs\额外科文面板_研究次数_待定方案.md §2.2/§2.5/§2.7、§四 架构 A
+--	架构（2026-12-15 实机后定稿）：
+--	  ① 面板只做三件事：读玩家属性做门槛校验 / 显示 / 发一次 EXECUTE_SCRIPT 请求。
+--	  ② 立项的**权威记账全在 gameplay 侧**（scripts\ccb_research.lua）：校验 → 扣金币 →
+--	     AttachModifierByID 挂放行修正器 → 扣 1 次研究次数。
+--	     ⚠ 原来的「标准金币购买命令」(`CityManager.RequestCommand(PURCHASE)` 买隐藏建筑)
+--	       实测被引擎拒绝（`CanStartCommand(PURCHASE)` 恒 false，日志 canBuy=false）→ 已废弃。
+--	  ③ 那座隐藏建筑只剩一个用途：当**价格探针**——`city:GetGold():GetPurchaseCost()`
+--	     能拿到引擎自己算的立项价（随速度、受折价影响，自己按表算会错）。
+--	机制依据：docs\额外科文面板_研究次数_待定方案.md §2.2/§2.5/§2.7、§7
 -------------------------------------------------------------------------------
 
 local PROP_CHARGES  = 'CCB_RESEARCH_CHARGES';			-- gameplay 侧写入
-local PROP_PAID_ADV = 'CCB_ADV_GUIDANCE_CHARGE_PAID';	-- gameplay 侧写入（已扣过 1 次）
-local BUILDING_ADV  = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE';
+local PROP_PAID_ADV = 'CCB_ADV_GUIDANCE_CHARGE_PAID';	-- gameplay 侧写入（已立项 = 1）
+local BUILDING_ADV  = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE';	-- 只用来问价
 local PREREQ_TECHS  = { 'TECH_LASERS', 'TECH_GUIDANCE_SYSTEMS', 'TECH_ROCKETRY' };
 
 local m_isOpen = false;		-- 窗口当前是否打开（LaunchBar 按钮是开关）
@@ -36,6 +38,7 @@ local function Log(msg)
 end;
 
 -- ---------------------------------------------------------------- 上下文状态
+-- 兜底：若哪天改成"发建筑"的写法，有这座建筑也算已立项（当前 gameplay 不发改建筑）
 local function HasBuildingInAnyCity(pPlayer)
 	if m_building == nil then return false; end;
 	local pCities = pPlayer:GetCities();
@@ -45,14 +48,6 @@ local function HasBuildingInAnyCity(pPlayer)
 		if ok and v then return true; end;
 	end;
 	return false;
-end;
-
-local function PurchaseParams()
-	local t = {};
-	if m_building == nil or m_goldYield == nil then return t; end;
-	t[CityCommandTypes.PARAM_BUILDING_TYPE] = m_building.Hash;	-- 原版 ProductionPanel.lua:468-479 同款
-	t[CityCommandTypes.PARAM_YIELD_TYPE]    = m_goldYield.Index;
-	return t;
 end;
 
 local function GetState()
@@ -70,8 +65,7 @@ local function GetState()
 		city = nil,
 		cost = nil,
 		gold = 0,
-		canBuy = false,
-		failReasons = {},
+		affordable = false,
 	};
 
 	local pTechs = pPlayer:GetTechs();
@@ -102,26 +96,17 @@ local function GetState()
 	if okT and gold ~= nil then st.gold = gold; end;
 
 	if st.city ~= nil and m_building ~= nil and m_goldYield ~= nil then
+		-- 金价只能问引擎（购买折价会变：实测同一存档里 3000 与 2550 都出现过）
 		local okP, cost = pcall(function()
 			return st.city:GetGold():GetPurchaseCost(m_goldYield.Index, m_building.Hash);
 		end);
 		if okP then st.cost = cost; end;
-
-		local tParams = PurchaseParams();
-		local okCan, canStart, results = pcall(function()
-			return CityManager.CanStartCommand(st.city, CityCommandTypes.PURCHASE, false, tParams, true);
-		end);
-		if okCan then
-			st.canBuy = (canStart == true);
-			if not st.canBuy and type(results) == 'table' then
-				for k, v in pairs(results) do
-					if v == true then table.insert(st.failReasons, tostring(k)); end;
-				end;
-			end;
-		else
-			Log('CanStartCommand 调用失败：' .. tostring(canStart));
-		end;
 	end;
+
+	-- ★ 2026-12-15：**不再问 `CityManager.CanStartCommand(PURCHASE)`**。
+	--   实测那条对"隐藏立项建筑"恒为 false（引擎不接受买它），立项已改成
+	--   gameplay Lua 记账（扣金币 + AttachModifierByID）。这里只判"金币够不够"。
+	st.affordable = (st.cost ~= nil and st.gold >= st.cost);
 
 	return st;
 end;
@@ -154,7 +139,7 @@ local function RefreshLabels(st)
 	Controls.CCBResCost:SetText(costTxt);
 
 	-- 状态行 + 立项按钮
-	local canFound = (st.charges >= 1) and st.techsOk and (not st.founded) and st.canBuy;
+	local canFound = (st.charges >= 1) and st.techsOk and (not st.founded) and st.affordable;
 	local statusText;
 	if st.founded then
 		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_FOUNDED');
@@ -164,10 +149,8 @@ local function RefreshLabels(st)
 		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_TECH');
 	elseif st.city == nil then
 		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_CITY');
-	elseif not st.canBuy then
-		-- 引擎给的原因代号（买不起 / 已达上限…）直接附在后面，排障时一眼看到
-		local extra = (#st.failReasons > 0) and (' ' .. table.concat(st.failReasons, '/')) or '';
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_CANT_BUY') .. extra;
+	elseif not st.affordable then
+		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_CANT_BUY');
 	else
 		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_READY');
 	end;
@@ -190,9 +173,9 @@ local function OpenPanel(why)
 	RefreshLabels(st);		-- 打开就刷新（不管满不满足条件都要能看 —— 用户要的是"点进去就能查看"）
 	ContextPtr:SetHide(false);
 	m_isOpen = true;
-	Log(string.format('（%s）打开面板：次数=%s 三科技齐=%s 已立项=%s 金价=%s 金币=%s canBuy=%s',
+	Log(string.format('（%s）打开面板：次数=%s 三科技齐=%s 已立项=%s 金价=%s 金币=%s 买得起=%s',
 		tostring(why), tostring(st and st.charges), tostring(st and st.techsOk), tostring(st and st.founded),
-		tostring(st and st.cost), tostring(st and st.gold), tostring(st and st.canBuy)));
+		tostring(st and st.cost), tostring(st and st.gold), tostring(st and st.affordable)));
 end;
 
 local function TogglePanel()
@@ -204,28 +187,35 @@ local function TogglePanel()
 end;
 
 -- ---------------------------------------------------------------- 立项
+-- ★ 2026-12-15 实机后改的架构：立项**不再**走引擎的金币购买命令
+--   （`CityManager.CanStartCommand(PURCHASE)` 对隐藏立项建筑恒为 false，实测日志
+--   `金价=3000 金币=2886345 canBuy=false`）。
+--   现在 UI 只发一次 EXECUTE_SCRIPT 请求，由 gameplay（scripts\ccb_research.lua）
+--   校验 + 扣金币 + 挂放行修正器 + 扣 1 次次数，全部在权威侧一次做完。
 local function OnFound()
 	local st = GetState();
 	if not IsEligible(st) then
-		Log('立项被拒：条件不满足');
+		Log('立项被拒：条件不满足（次数/三科技/已立项）');
 		return;
 	end;
-	if st.city == nil then
-		Log('立项被拒：没有城市');
-		return;
-	end;
-	if not st.canBuy then
-		Log('立项被拒：CanStartCommand=false，引擎原因=' .. table.concat(st.failReasons, '/'));
+	if not st.affordable then
+		Log(string.format('立项被拒：金币不足（需要 %s，现有 %s）',
+			tostring(st.cost), tostring(st.gold)));
 		return;
 	end;
 
-	local tParams = PurchaseParams();
-	CityManager.RequestCommand(st.city, CityCommandTypes.PURCHASE, tParams);
+	local kParameters = {};
+	kParameters.OnStart     = 'OnPlayerCommandSetObjectState';	-- gameplay 侧由该事件接收
+	kParameters.ccbResearch = 'FOUND_ADV_GUIDANCE';
+	kParameters.playerID    = st.playerID;
+	kParameters.gold        = st.cost;		-- 金价由引擎报价给出（受折价影响），gameplay 只做区间校验
+	UI.RequestPlayerOperation(st.playerID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
 	UI.PlaySound('Purchase_With_Gold');
-	Log(string.format('已发立项购买命令：城=%s 建筑=%s 金价=%s（金币由引擎扣）',
-		tostring(st.city:GetName()), BUILDING_ADV, tostring(st.cost)));
+	Log(string.format('已发立项请求：player=%s 金价=%s（金币与次数由 gameplay 侧结算）',
+		tostring(st.playerID), tostring(st.cost)));
 
-	-- 不关窗口：让玩家看到状态变化（金价/已立项），下一回合刷新时会显示「已立项」
+	-- 不关窗口：让玩家看到状态变化；gameplay 那边的属性是异步写回来的，
+	-- 本回合内可能还显示旧状态，下回合开始（或重新开关一次窗口）就会刷新成「已立项」。
 	RefreshLabels(GetState());
 end;
 
@@ -250,7 +240,7 @@ local function Initialize()
 	Controls.CCBResBtnClose:RegisterCallback(Mouse.eLClick, function() ClosePanel('关闭按钮'); end);
 
 	if m_building == nil then
-		Log('⚠ 找不到立项建筑 ' .. BUILDING_ADV .. '（sql 没加载？）');
+		Log('⚠ 找不到立项建筑 ' .. BUILDING_ADV .. '（sql 没加载？金价会读不到）');
 	end;
 
 	-- 左上角 LaunchBar 按钮（ui\replacements\launchbar_ccb.lua）开/关本窗口
