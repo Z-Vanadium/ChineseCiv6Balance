@@ -32,6 +32,25 @@ local PROP_WALL_TURN  = "CCB_CS_WALL_TURN";    -- 记在**城邦玩家**身上
 local PROP_ARMY_TURN  = "CCB_CS_ARMY_TURN";
 local PROP_GIFT_UNIT  = "CCB_CS_GIFT";         -- 记在**单位**身上（免维护费标记）
 local PROP_URBAN_DEF  = "CCB_CS_URBAN_DEF";    -- 记在城邦玩家身上（钢铁城墙已给过）
+local PROP_DIST_ERA   = "CCB_CS_DISTRICT_ERA"; -- 记在**请求者**身上：最近一次用掉「发展区域」机会的时代
+
+-- 城邦类型 → 专业化区域（用户 2026-12-16 定稿；宗教城邦＝圣地）
+-- 城邦类型取自「领袖的 InheritFrom」，与 UI 侧 CityStates.lua 的 GetCityStateType 同法
+local SPEC_BY_KIND = {
+	MILITARISTIC = { "DISTRICT_ENCAMPMENT" },
+	INDUSTRIAL   = { "DISTRICT_INDUSTRIAL_ZONE" },
+	TRADE        = { "DISTRICT_COMMERCIAL_HUB", "DISTRICT_HARBOR" },   -- 商业型要两个都建完
+	CULTURE      = { "DISTRICT_THEATER" },
+	SCIENTIFIC   = { "DISTRICT_CAMPUS" },
+	RELIGIOUS    = { "DISTRICT_HOLY_SITE" },
+};
+
+-- 专业化区域都已建成后，玩家可**自定义**的区域候选（S3b 的备选清单）
+local CUSTOM_DISTRICTS = {
+	"DISTRICT_CAMPUS", "DISTRICT_HOLY_SITE", "DISTRICT_ENCAMPMENT", "DISTRICT_INDUSTRIAL_ZONE",
+	"DISTRICT_COMMERCIAL_HUB", "DISTRICT_HARBOR", "DISTRICT_THEATER",
+	"DISTRICT_ENTERTAINMENT_COMPLEX", "DISTRICT_AQUEDUCT",
+};
 
 -- 城墙三段：building / 需要的城邦科技 / 需要的玩家时代（0=远古 1=古典 2=中世纪 3=文艺复兴 …）
 local WALL_TIERS = {
@@ -103,6 +122,25 @@ local function HasBuilding(city, buildingType)
 	if row == nil or city == nil then return false end
 	local ok, res = pcall(function() return city:GetBuildings():HasBuilding(row.Index); end );
 	return ok and res == true;
+end
+
+local function HasDistrict(city, districtType)
+	local row = GameInfo.Districts[districtType];
+	if row == nil or city == nil then return false end
+	local ok, res = pcall(function() return city:GetDistricts():HasDistrict(row.Index); end );
+	return ok and res == true;
+end
+
+-- 城邦类型：MILITARISTIC / INDUSTRIAL / TRADE / CULTURE / SCIENTIFIC / RELIGIOUS
+-- 取自「该城邦玩家的领袖 InheritFrom」（原版 UI GetCityStateType 同法；探针 S0 已实测可读）
+local function GetCityStateKind(csPlayerID)
+	local ok, leader = pcall(function() return PlayerConfigurations[csPlayerID]:GetLeaderTypeName(); end );
+	if not ok or leader == nil then return nil end
+	local okL, info = pcall(function() return GameInfo.Leaders[leader]; end );
+	if not okL or info == nil then return nil end
+	local inherit = info.InheritFrom or leader;
+	inherit = tostring(inherit);
+	return string.match(inherit, "LEADER_MINOR_CIV_(%w+)");   -- 如 LEADER_MINOR_CIV_CULTURAL → "CULTURAL"
 end
 
 local function GetPropInt(player, prop)
@@ -294,6 +332,116 @@ local function DoArmy(ePlayer, csPlayerID, cap)
 end
 
 -- ===========================================================================
+-- 发展区域（S3a）：把区域**排进生产队列**（慢慢敲，不是立刻建成）
+--   用户 2026-12-16 定稿：
+--     · 每进入一个新时代，每个玩家获得 1 次机会（记在请求者身上：最近用掉机会的时代）
+--     · 城邦专业化区域还没建完 → 只能排它自己类型的专业化区域（自动选）
+--     · 专业化区域都建完 → 才允许玩家自定义（S3b 的选择界面，本轮先拦下并说明）
+--     · 日志要记清「谁宗主时是否消耗了这次机会」
+--     · 不同玩家先后下令 → 按最后生效的命令来执行（队列里以后来的为准）
+-- ===========================================================================
+
+-- 把区域塞进该城的生产队列：三条路都试，日志会说明走了哪条
+local function QueueDistrict(city, row)
+	if city == nil or row == nil then return false end
+
+	local queue = nil;
+	pcall(function() queue = city:GetBuildQueue(); end );
+
+	local function Queued()
+		if queue == nil then return false end
+		local ok, res = pcall(function() return queue:HasBeenPlaced(row.Hash); end );
+		return ok and res == true;
+	end
+
+	-- 路线 A：原版 UI 用的正规入口 CityManager.RequestOperation(BUILD, PARAM_DISTRICT_TYPE)
+	local okA, errA = pcall(function()
+		if CityManager == nil or CityOperationTypes == nil then
+			error("CityManager / CityOperationTypes 不可用");
+		end
+		local params = {};
+		params[CityOperationTypes.PARAM_DISTRICT_TYPE] = row.Hash;
+		params[PlayerOperations.PARAM_INSERT_MODE] = PlayerOperations.VALUE_APPEND;
+		CityManager.RequestOperation(city, CityOperationTypes.BUILD, params);
+	end );
+	if okA and Queued() then
+		Log("区域已入队（CityManager.RequestOperation）: " .. row.DistrictType);
+		return true;
+	end
+
+	-- 路线 B：BuildQueue:CreateDistrict(...)（探针 S0 确认该方法存在，入参形式需实测；先试 hash 再试 index）
+	if queue ~= nil then
+		pcall(function() queue:CreateDistrict(row.Hash); end );
+		if Queued() then
+			Log("区域已入队（CreateDistrict(hash)）: " .. row.DistrictType);
+			return true;
+		end
+		pcall(function() queue:CreateDistrict(row.Index); end );
+		if Queued() then
+			Log("区域已入队（CreateDistrict(index)）: " .. row.DistrictType);
+			return true;
+		end
+	end
+
+	Log(string.format("⚠ 区域未能入队：%s（A=%s B=%s 已入队=%s）",
+		row.DistrictType, tostring(okA), tostring(queue ~= nil), tostring(Queued())));
+	return false;
+end
+
+local function DoDistrict(ePlayer, csPlayerID, cap)
+	local pCS = Players[csPlayerID];
+	local era = GetEra(ePlayer);
+
+	-- ① 时代机会（每人每时代 1 次）
+	local usedEra = GetPropInt(ePlayer, PROP_DIST_ERA);
+	if usedEra ~= nil and usedEra == era then
+		Log(string.format("拒绝「发展区域」：本时代机会已用完（玩家=%d 时代=%d）", ePlayer, era));
+		return false;
+	end
+
+	-- ② 专业化区域是否已建完
+	local kind = GetCityStateKind(csPlayerID);
+	local spec = SPEC_BY_KIND[kind or ""] or {};
+	local missing = {};
+	for _, dName in ipairs(spec) do
+		if not HasDistrict(cap, dName) then
+			table.insert(missing, dName);
+		end
+	end
+
+	local targetName = nil;
+	if kind == nil or #spec == 0 then
+		Log(string.format("拒绝「发展区域」：认不出该城邦类型（cs=%d leader=%s）", csPlayerID, tostring(kind)));
+		return false;
+	elseif #missing > 0 then
+		targetName = missing[1];   -- 自动：该类型还没建的第一个专业化区域
+	else
+		Log(string.format("「发展区域」专业化区域已齐（城邦=%d 类型=%s）→ 可自定义（选择界面 S3b 尚未实装），本次未消耗机会",
+			csPlayerID, tostring(kind)));
+		return false;
+	end
+
+	local row = GameInfo.Districts[targetName];
+	if row == nil then
+		Log("拒绝「发展区域」：区域类型不存在 " .. tostring(targetName));
+		return false;
+	end
+
+	-- ③ 扣费 + 记录"消耗的是谁的时代机会" + 入队
+	ChargeFavor(ePlayer);
+	SetPropInt(ePlayer, PROP_DIST_ERA, era);
+
+	local okQueue = QueueDistrict(cap, row);
+	if okQueue then
+		pcall(function() pCS:SetProperty(PROP_DIST_ORDER, targetName); end );
+		SetPropInt(pCS, PROP_DIST_ORDER_TUR, GetTurn());
+	end
+	Log(string.format("「发展区域」消耗机会：玩家=%d 城邦=%d 类型=%s 时代=%d 目标=%s 结果=%s（按最后生效的命令执行）",
+		ePlayer, csPlayerID, tostring(kind), era, targetName, okQueue and "已入队" or "入队失败"));
+	return okQueue;
+end
+
+-- ===========================================================================
 -- 命令入口（UI: UI.RequestPlayerOperation(EXECUTE_SCRIPT) → 这里）
 -- ===========================================================================
 local function OnCCBCSCommand(ePlayer, params)
@@ -342,7 +490,7 @@ local function OnCCBCSCommand(ePlayer, params)
 	elseif command == 'ARMY' then
 		DoArmy(ePlayer, csPlayerID, cap);
 	elseif command == 'DISTRICT' then
-		Log("「发展区域」尚未实装（S3）—— 本次只记录，不做任何改动");
+		DoDistrict(ePlayer, csPlayerID, cap);
 	else
 		Log("未知命令: " .. tostring(command));
 	end
@@ -366,6 +514,42 @@ local function DoUrbanDefensesFor(csPlayerID, pCS, cap)
 		Log(string.format("钢铁城墙：城邦=%d 已获得城市防御（宗主=%d 完成钢铁）", csPlayerID, suz));
 	else
 		Log(string.format("⚠ 钢铁城墙挂载失败：城邦=%d", csPlayerID));
+	end
+end
+
+-- 发展区域的订单跟踪：入队后每回合看一眼「建成了没 / 还在队列里吗 / 是不是被 AI 改单了」
+local PROP_DIST_ORDER     = "CCB_CS_DIST_ORDER";       -- 记在城邦玩家身上：区域类型名
+local PROP_DIST_ORDER_TUR = "CCB_CS_DIST_ORDER_TURN";  -- 记在城邦玩家身上：下单回合
+local DIST_ORDER_WATCH_MAX = 8;                         -- 最多盯 8 回合，避免刷日志
+
+local function DoDistrictOrderWatch(csPlayerID, pCS, cap)
+	local ok, orderName = pcall(function() return pCS:GetProperty(PROP_DIST_ORDER); end );
+	if not ok or orderName == nil or type(orderName) ~= "string" then
+		return;
+	end
+
+	local orderTurn = GetPropInt(pCS, PROP_DIST_ORDER_TUR) or 0;
+	local turn = GetTurn();
+
+	if HasDistrict(cap, orderName) then
+		Log(string.format("「发展区域」建成：城邦=%d 区域=%s（耗时 %d 回合）", csPlayerID, orderName, turn - orderTurn));
+		pcall(function() pCS:SetProperty(PROP_DIST_ORDER, ""); end );
+		return;
+	end
+
+	local inQueue = false;
+	local row = GameInfo.Districts[orderName];
+	if row ~= nil then
+		pcall(function() inQueue = cap:GetBuildQueue():HasBeenPlaced(row.Hash) == true; end );
+	end
+
+	Log(string.format("「发展区域」进度：城邦=%d 区域=%s 下单回合=%d 现在=%d 仍在队列=%s",
+		csPlayerID, orderName, orderTurn, turn, tostring(inQueue)));
+
+	if (turn - orderTurn) >= DIST_ORDER_WATCH_MAX then
+		Log(string.format("「发展区域」跟踪结束（%s 回合仍未建成，可能被城邦 AI 改单）：城邦=%d 区域=%s",
+			tostring(DIST_ORDER_WATCH_MAX), csPlayerID, orderName));
+		pcall(function() pCS:SetProperty(PROP_DIST_ORDER, ""); end );
 	end
 end
 
@@ -405,6 +589,7 @@ local function OnTurnStarted()
 		if pCS ~= nil then
 			pcall(DoUrbanDefensesFor, csPlayerID, pCS, cap);
 			pcall(DoGiftUnitCompensation, csPlayerID, pCS);
+			pcall(DoDistrictOrderWatch, csPlayerID, pCS, cap);
 		end
 	end
 end
