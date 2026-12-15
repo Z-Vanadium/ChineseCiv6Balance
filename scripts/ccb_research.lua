@@ -132,10 +132,27 @@ local function HasAllPrereqTechs(pPlayer)
 	return true;
 end;
 
+-- ⚠ 2026-12-15 排障教训：UI 那边点了按钮、日志里 `已发立项请求` 有了，但这里一行日志都没有 ——
+--   根因**不是**桥不通，而是**读档只重载 UI 脚本，不重载 gameplay 脚本**
+--   （`AddGameplayScripts` 每个进程只在第一次建世界时载一次）→ 内存里跑的还是旧版逻辑。
+--   所以这里把"收到请求"这件事本身也打出来（限次，避免 OnPlayerCommandSetObjectState
+--   被原版/BBG 的其它 object state 用法刷屏），并且载入时打一个版本号，一眼能确认是哪个版本在跑。
+local m_cmdSeen = 0;
+
 function OnCCBResearchCommand(ePlayer, params)
+	if params ~= nil and params.ccbResearch == nil and m_cmdSeen < 3 then
+		-- 不是我们的请求（原版/BBG 的 object state 用法）→ 头几次记一笔，方便确认事件本身通不通
+		m_cmdSeen = m_cmdSeen + 1;
+		print(string.format('[CCB-Res] 收到 OnPlayerCommandSetObjectState（非本模组用法）：ePlayer=%s OnStart=%s 键=%s',
+			tostring(ePlayer), tostring(params.OnStart), tostring(params.objectID ~= nil and 'objectID' or '?')));
+		return;
+	end;
 	if params == nil or params.ccbResearch ~= 'FOUND_ADV_GUIDANCE' then
 		return;
 	end;
+
+	print(string.format('[CCB-Res] 收到立项请求：ePlayer=%s playerID=%s 金价=%s',
+		tostring(ePlayer), tostring(params.playerID), tostring(params.gold)));
 
 	local playerID = params.playerID;
 	if playerID == nil then playerID = ePlayer; end;
@@ -202,4 +219,5 @@ end;
 
 GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBResearchCommand);
 
-print('[CCB-Res] gameplay script loaded（研究次数 + 高级制导立项记账）.');
+print('[CCB-Res] gameplay script loaded【v2 · 立项由 gameplay 结算】'
+	.. '（大科学家 → 次数；立项请求 → 扣金 + AttachModifierByID + 扣次数）.');

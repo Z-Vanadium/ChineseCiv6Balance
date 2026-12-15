@@ -247,7 +247,8 @@ local function Initialize()
 	pcall(function() LuaEvents.CCB_ResearchPanel_Toggle.Add(TogglePanel); end);
 	pcall(function() Events.TurnBegin.Add(OnTurnBegin); end);
 	pcall(function() Events.UnitGreatPersonActivated.Add(OnGreatPersonActivated); end);
-	Log('UI panel script loaded（研究次数 + 高级制导立项；左上角按钮开关，不再弹窗）');
+	Log('UI panel script loaded【v2】研究次数 + 高级制导立项；左上角按钮开关、不再弹窗'
+		.. '（立项走 gameplay 结算，会看到 [CCB-Res] 收到立项请求/立项成功）');
 end;
 
 Initialize();
