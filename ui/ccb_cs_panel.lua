@@ -1,19 +1,54 @@
 --==============================================================================================
--- CCB 1.9：城邦外交干预面板（UI 上下文 · S1）
+-- CCB 1.9：城邦外交干预面板（UI 上下文 · S1 · 第二版）
 --
 -- 面板本体在 ui/ccb_cs_panel.xml（独立上下文，AddUserInterfaces 登记 id=CCB_CSPanel_UI）。
--- 显隐由 ui/replacements/citystates_ccb.lua 通过 LuaEvents 驱动：
---     LuaEvents.CCB_CSPanel_Show(csPlayerID)   ← 打开某城邦详情页时
---     LuaEvents.CCB_CSPanel_Hide()             ← 回到列表 / 关闭城邦界面时
+--
+-- ⚠ 2026-12-16 历史（两次踩坑，务必先看）：
+--   ① 第一版想"同名覆盖 CityStates.xml + ImportFiles"加按钮 → 压不过 DLC 的替换版，还弄坏了原版城邦界面。
+--   ② 第二版用 ReplaceUIScript 覆盖 CityStates 的 **Lua 上下文**（include("CityStates_Expansion2")）→
+--      与玩家自己的 MPT 工具箱（工坊 3830792693 = CCB2，它有 ReplaceUIScript IG_BCS_CityStates，
+--      用 InGame/BetterCityStates/CityStates_MPT.lua + 自带 CityStates.xml，其中 QuestIcon 被注释掉）冲突：
+--      变成"原版 Lua 配 MPT 的 XML" → 原版 CityStates.lua:877 kInst.QuestIcon nil → 城邦列表每行抛错
+--      （新发现城邦不进列表、使者 +/- 失效）。
+--   ⇒ 现在：**一个原版文件都不碰**（不改 XML、不换 Lua 上下文），改为本上下文自己**轮询**城邦界面：
+--      看 /InGame/CityStates/SingleCityState 是否显示 + 读 CityStateName 的文字反查是哪个城邦玩家。
+--      显示用 UIManager:QueuePopup（弹窗层，一定盖在城邦面板上方）。
 --
 -- S1 只做「按钮 + 宗主国判定 + 把点击送到玩法层并打日志」，**不改任何游戏状态**。
--- 宗主国判定用原版同款 API：Players[城邦]:GetInfluence():GetSuzerain() == 本地玩家
--- （原版 CityStates.lua:1454 的 suzerainID 就是这么取的）。
 --==============================================================================================
 
 local CCB_CS_TAG = "[CCB-CS]";
 
-local m_ccbTargetCS :number = -1;   -- 当前打开的城邦玩家 ID
+local CCB_FRAME_THROTTLE = 10;   -- 每 10 帧查一次城邦界面状态
+
+local m_frameCount :number = 0;
+local m_visible    :boolean = false;
+local m_shownCS    :number = -1;
+
+-- ===========================================================================
+-- 反查：当前详情页显示的是哪个城邦玩家
+-- 原版 CityStates.lua 用 `Name = pPlayerConfig:GetCivilizationShortDescription()`，
+-- 再由 ViewCityState 写成 `Locale.ToUpper(kCityState.Name)` → 这里用同样的算法反查
+-- ===========================================================================
+local function CCB_FindCityStateByName(nameText:string)
+	if nameText == nil or nameText == "" then
+		return -1;
+	end
+	local ok, ids = pcall(function() return PlayerManager.GetAliveMinorIDs(); end );
+	if not ok or ids == nil then
+		return -1;
+	end
+	for _, id in ipairs(ids) do
+		local cfg = PlayerConfigurations[id];
+		if cfg ~= nil then
+			local okN, n = pcall(function() return Locale.ToUpper(cfg:GetCivilizationShortDescription()); end );
+			if okN and n == nameText then
+				return id;
+			end
+		end
+	end
+	return -1;
+end
 
 -- ===========================================================================
 -- 发送命令到玩法层（照 CCB 泰姬陵弹窗：UI.RequestPlayerOperation(EXECUTE_SCRIPT)）
@@ -23,7 +58,7 @@ local function CCB_SendCommand(command:string)
 	if localID == nil or localID == -1 then
 		return;
 	end
-	if m_ccbTargetCS == nil or m_ccbTargetCS < 0 then
+	if m_shownCS == nil or m_shownCS < 0 then
 		print(CCB_CS_TAG .. " 未选中城邦，忽略命令 " .. tostring(command));
 		return;
 	end
@@ -31,16 +66,16 @@ local function CCB_SendCommand(command:string)
 	local kParameters = {};
 	kParameters.OnStart      = 'OnPlayerCommandSetObjectState';   -- gameplay 侧接收事件
 	kParameters.ccbCSCommand = command;                          -- 'DEFENSE' / 'DISTRICT' / 'ARMY'
-	kParameters.csPlayerID   = m_ccbTargetCS;                    -- 目标城邦玩家 ID
+	kParameters.csPlayerID   = m_shownCS;                        -- 目标城邦玩家 ID
 	kParameters.playerID     = localID;                          -- 发起者（玩法层会再校验）
 
 	UI.RequestPlayerOperation(localID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
 	print(string.format("%s 发送命令 %s → 城邦=%d（发起者=%d）",
-		CCB_CS_TAG, tostring(command), m_ccbTargetCS, localID));
+		CCB_CS_TAG, tostring(command), m_shownCS, localID));
 end
 
 -- ===========================================================================
--- 显隐与状态刷新
+-- 显示 / 隐藏
 -- ===========================================================================
 local function CCB_ShowPanel(csPlayerID:number)
 	if Controls == nil or Controls.CCB_CSButtonStack == nil then
@@ -48,7 +83,8 @@ local function CCB_ShowPanel(csPlayerID:number)
 		return;
 	end
 
-	m_ccbTargetCS = csPlayerID;
+	m_shownCS = csPlayerID;
+	m_visible = true;
 
 	local localID = Game.GetLocalPlayer();
 	local isSuzerain = false;
@@ -66,28 +102,81 @@ local function CCB_ShowPanel(csPlayerID:number)
 	local tipArmy     = isSuzerain and Locale.Lookup("LOC_CCB_CS_ARMY_TOOLTIP")     or notSuzTip;
 
 	Controls.CCB_CSButtonStack:SetHide(false);
-
 	Controls.CCB_CSDefenseButton:SetDisabled(not isSuzerain);
 	Controls.CCB_CSDistrictButton:SetDisabled(not isSuzerain);
 	Controls.CCB_CSArmyButton:SetDisabled(not isSuzerain);
-
 	Controls.CCB_CSDefenseButton:SetToolTipString(tipDefense);
 	Controls.CCB_CSDistrictButton:SetToolTipString(tipDistrict);
 	Controls.CCB_CSArmyButton:SetToolTipString(tipArmy);
+
+	-- 弹窗层：保证盖在城邦面板上方（照 ui/ccb_tajmahal_popup.lua 的显示方式）
+	ContextPtr:SetHide(false);
+	UIManager:QueuePopup(ContextPtr, PopupPriority.High);
 
 	print(string.format("%s 面板显示 城邦=%d 本地=%d 是否宗主国=%s",
 		CCB_CS_TAG, csPlayerID, localID, tostring(isSuzerain)));
 end
 
 local function CCB_HidePanel()
+	if not m_visible then
+		return;
+	end
+	m_visible = false;
+	m_shownCS = -1;
+
 	if Controls ~= nil and Controls.CCB_CSButtonStack ~= nil then
 		Controls.CCB_CSButtonStack:SetHide(true);
 	end
-	m_ccbTargetCS = -1;
+	UIManager:DequeuePopup(ContextPtr);
+	ContextPtr:SetHide(true);
 end
 
 -- ===========================================================================
--- 回调注册 + 事件订阅
+-- 每帧（节流）盯城邦界面
+-- ===========================================================================
+local function CCB_Tick()
+	local pSingle = ContextPtr:LookUpControl("/InGame/CityStates/SingleCityState");
+	local pName   = ContextPtr:LookUpControl("/InGame/CityStates/CityStateName");
+
+	if pSingle == nil or pName == nil then
+		-- 城邦界面还没建（或本局没有 PartialScreen）→ 保持隐藏
+		CCB_HidePanel();
+		return;
+	end
+
+	local detailShown = not pSingle:IsHidden();
+	if not detailShown then
+		CCB_HidePanel();
+		return;
+	end
+
+	local csID = CCB_FindCityStateByName(pName:GetText());
+	if csID < 0 then
+		CCB_HidePanel();
+		return;
+	end
+
+	if (not m_visible) or csID ~= m_shownCS then
+		if m_visible then
+			UIManager:DequeuePopup(ContextPtr);
+		end
+		CCB_ShowPanel(csID);
+	end
+end
+
+local function CCB_OnUpdate()
+	m_frameCount = m_frameCount + 1;
+	if (m_frameCount % CCB_FRAME_THROTTLE) ~= 0 then
+		return;
+	end
+	local ok, err = pcall(CCB_Tick);
+	if not ok then
+		print(CCB_CS_TAG .. " ⚠ Tick 出错: " .. tostring(err));
+	end
+end
+
+-- ===========================================================================
+-- 回调注册 + 启动
 -- ===========================================================================
 if Controls ~= nil and Controls.CCB_CSDefenseButton ~= nil then
 	Controls.CCB_CSDefenseButton:RegisterCallback( Mouse.eLClick,  function() CCB_SendCommand('DEFENSE');  end );
@@ -97,7 +186,6 @@ else
 	print(CCB_CS_TAG .. " ⚠ 面板控件缺失（CCB_CSPanel_UI 没加载？）——按钮不可用");
 end
 
-LuaEvents.CCB_CSPanel_Show.Add(CCB_ShowPanel);
-LuaEvents.CCB_CSPanel_Hide.Add(CCB_HidePanel);
+ContextPtr:SetUpdate(CCB_OnUpdate);
 
-print(CCB_CS_TAG .. " 城邦外交干预面板（S1）已加载");
+print(CCB_CS_TAG .. " 城邦外交干预面板（S1 第二版：轮询城邦界面，不碰原版文件）已加载");
