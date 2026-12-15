@@ -34,6 +34,7 @@ local m_shownCS      :number = -1;       -- 当前详情页显示的城邦玩家
 local m_lastApplied  :number = -1;       -- 上次刷新按钮状态的城邦（用于节流）
 local m_tickCount    :number = 0;
 local m_lastFinger  :string = nil;
+local m_lastFavor   :number = nil;   -- 上一次读到的外交支持（用于打变化日志）
 
 local function CCB_Log(s:string)
 	print(CCB_CS_TAG .. " " .. tostring(s));
@@ -273,6 +274,21 @@ local function CCB_Tick()
 		return;
 	end
 	m_shownCS = csID;
+
+	-- 外交支持变化日志：只有 UI 侧能读 GetFavor（gameplay 侧没有）→ 在这里盯数值变化，
+	-- 用来验证「每次干预扣 1 点」是否真的生效
+	do
+		local lid = Game.GetLocalPlayer();
+		if lid ~= nil and lid ~= -1 then
+			local okF, favor = pcall(function() return Players[lid]:GetFavor(); end );
+			if okF and favor ~= nil then
+				if m_lastFavor ~= nil and favor ~= m_lastFavor then
+					CCB_Log(string.format("[诊断] 外交支持 %s → %s", tostring(m_lastFavor), tostring(favor)));
+				end
+				m_lastFavor = favor;
+			end
+		end
+	end
 
 	if not CCB_EnsureButtons() then
 		return;

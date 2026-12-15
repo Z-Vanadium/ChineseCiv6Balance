@@ -193,10 +193,13 @@ local function DoDefense(ePlayer, csPlayerID, cap)
 	for _, tier in ipairs(WALL_TIERS) do
 		local row = GameInfo.Buildings[tier.building];
 		if row ~= nil and not HasBuilding(cap, tier.building) then
-			if playerEra >= tier.era and HasTech(csPlayerID, tier.tech) then
+			-- 用户 2026-12-16 定稿：**只按玩家时代判定**（古典→远古城墙 / 中世纪→中世纪城墙 / 文艺复兴→星形要塞）。
+			-- 城邦科技不再作为门槛（实测城邦常常没有砌砖等科技，会把按钮彻底卡死）；
+			-- 科技状态只打进日志备查。
+			if playerEra >= tier.era then
 				target = row;
 			else
-				why = string.format("%s 需要 玩家时代≥%d（当前 %d）且城邦掌握 %s（当前 %s）",
+				why = string.format("%s 需要 玩家时代≥%d（当前 %d；城邦科技 %s=%s）",
 					tier.building, tier.era, playerEra, tier.tech, tostring(HasTech(csPlayerID, tier.tech)));
 			end
 			break   -- 只看第一个缺失的那一段
