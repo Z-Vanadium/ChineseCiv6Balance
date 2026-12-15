@@ -153,10 +153,23 @@ local function CCB_EnsureButtons()
 	m_buildAttempted = true;
 
 	local function Build(locTag, command)
-		local inst = ContextPtr:BuildInstanceForControl("CCB_CSButtonInstance", {}, pSubMenu);
-		local btn = CCB_ExtractButton(inst);
+		-- ⚠ 原版用法（InstanceManager.lua:291）：第二个参数是**接收结果的表**，
+		--   控件会填在 controlTable[<Instance 里的控件 ID>] 里。
+		--   之前误把 `{}` 当字面量传进去又读返回值 → 永远拿不到控件。
+		local controlTable = {};
+		local okBuild, errBuild = pcall(function()
+			ContextPtr:BuildInstanceForControl("CCB_CSButtonInstance", controlTable, pSubMenu);
+		end );
+		if not okBuild then
+			CCB_Log("[诊断] BuildInstanceForControl 抛错: " .. tostring(errBuild));
+			return nil;
+		end
+		local btn = controlTable.Button;
 		if btn == nil then
-			CCB_Log("[诊断] BuildInstanceForControl 返回结构=" .. CCB_DescribeInst(inst));
+			btn = CCB_ExtractButton(controlTable);
+		end
+		if btn == nil then
+			CCB_Log("[诊断] controlTable 里没有 Button，实际内容=" .. CCB_DescribeInst(controlTable));
 			return nil;
 		end
 		pcall(function() btn:SetText(Locale.Lookup(locTag)); end );
