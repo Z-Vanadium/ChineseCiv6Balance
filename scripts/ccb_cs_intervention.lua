@@ -408,32 +408,88 @@ local function PlaceDistrict(city, csPlayerID, row)
 		{2, -2}, {2, 2}, {-2, 2}, {-2, -2},
 	};
 
-	local lastReason = "无可选格";
-	for _, off in ipairs(offsets) do
-		local okP, plot = pcall(function() return Map.GetPlot(cx + off[1], cy + off[2]); end );
-		if okP and plot ~= nil then
-			local plotIndex = -1;
-			pcall(function() plotIndex = plot:GetIndex(); end );
-			if plotIndex >= 0 then
-				-- 先打印再调用：万一又崩，日志能定位到这次调用
-				Log(string.format("尝试放置 %s 于 (%d,%d)", row.DistrictType, cx + off[1], cy + off[2]));
-				local ok, bStatus, sStatus = pcall(function()
-					return WorldBuilder.CityManager():CreateDistrict(wbCity, row.DistrictType, DISTRICT_BUILD_LEVEL, plotIndex);
-				end );
-				if ok and bStatus == true then
-					return true, string.format("已放置于 (%d,%d) 施工进度=%d", cx + off[1], cy + off[2], DISTRICT_BUILD_LEVEL);
-				end
-				if ok and sStatus ~= nil and type(sStatus) == "table" then
-					lastReason = string.format("(需求 人口=%s 科技=%s 市政=%s)",
-						tostring(sStatus.NeededPopulation), tostring(sStatus.NeededTech), tostring(sStatus.NeededCivic));
-				elseif not ok then
-					lastReason = tostring(bStatus);   -- pcall 失败时第二个返回值是错误信息
+	local function TechName(idx)
+		if idx == nil or idx < 0 then return "无" end
+		local ok, row = pcall(function() return GameInfo.Technologies[idx]; end );
+		return (ok and row ~= nil) and tostring(row.TechnologyType) or ("index=" .. tostring(idx));
+	end
+	local function CivicName(idx)
+		if idx == nil or idx < 0 then return "无" end
+		local ok, row = pcall(function() return GameInfo.Civics[idx]; end );
+		return (ok and row ~= nil) and tostring(row.CivicType) or ("index=" .. tostring(idx));
+	end
+
+	-- 一轮「逐格尝试」；返回 ok / 说明 / 缺的科技 / 缺的市政
+	local function TryOnce()
+		local lastReason = "无可选格";
+		local neededTech, neededCivic = -1, -1;
+		for _, off in ipairs(offsets) do
+			local okP, plot = pcall(function() return Map.GetPlot(cx + off[1], cy + off[2]); end );
+			if okP and plot ~= nil then
+				local plotIndex = -1;
+				pcall(function() plotIndex = plot:GetIndex(); end );
+				if plotIndex >= 0 then
+					-- 先打印再调用：万一又崩，日志能定位到这次调用
+					Log(string.format("尝试放置 %s 于 (%d,%d)", row.DistrictType, cx + off[1], cy + off[2]));
+					local ok, bStatus, sStatus = pcall(function()
+						return WorldBuilder.CityManager():CreateDistrict(wbCity, row.DistrictType, DISTRICT_BUILD_LEVEL, plotIndex);
+					end );
+					if ok and bStatus == true then
+						return true, string.format("已放置于 (%d,%d) 施工进度=%d", cx + off[1], cy + off[2], DISTRICT_BUILD_LEVEL);
+					end
+					if ok and sStatus ~= nil and type(sStatus) == "table" then
+						neededTech  = sStatus.NeededTech  or -1;
+						neededCivic = sStatus.NeededCivic or -1;
+						lastReason = string.format("(需求 人口=%s 科技=%s 市政=%s)",
+							tostring(sStatus.NeededPopulation),
+							TechName(neededTech), CivicName(neededCivic));
+					elseif not ok then
+						lastReason = tostring(bStatus);   -- pcall 失败时第二个返回值是错误信息
+					end
 				end
 			end
 		end
+		return false, "全部候选格都放不下：" .. tostring(lastReason), neededTech, neededCivic;
 	end
 
-	return false, "全部候选格都放不下：" .. tostring(lastReason);
+	local ok, info, neededTech, neededCivic = TryOnce();
+	if ok then
+		return true, info;
+	end
+
+	-- 城邦缺区域的科技/市政 ⇒ 两条路（由 GlobalParameters CCB_CS_GRANT_DISTRICT_PREREQ 决定，默认 0）
+	--   0（默认）：拒绝，日志写明缺什么，**不扣外交支持、不消耗机会**
+	--   1：照原版 WorldBuilderPlacement.lua:1167-1173 的做法，把缺的科技/市政补给城邦（进度 100）后重试
+	local missingPrereq = ((neededTech ~= nil and neededTech >= 0) or (neededCivic ~= nil and neededCivic >= 0));
+	if not missingPrereq then
+		return false, info;
+	end
+
+	if GetParam("CCB_CS_GRANT_DISTRICT_PREREQ", 0) == 0 then
+		return false, info .. string.format("（城邦缺少前置：科技=%s 市政=%s；如需自动补给它，把 GlobalParameters 的 CCB_CS_GRANT_DISTRICT_PREREQ 改成 1）",
+			TechName(neededTech), CivicName(neededCivic));
+	end
+
+	if neededTech ~= nil and neededTech >= 0 then
+		local okT = pcall(function()
+			WorldBuilder.PlayerManager():SetPlayerHasTech(csPlayerID, neededTech, 100);
+		end );
+		Log(string.format("城邦=%d 缺科技 %s → 已按 WorldBuilder 做法补给（成功=%s）",
+			csPlayerID, TechName(neededTech), tostring(okT)));
+	end
+	if neededCivic ~= nil and neededCivic >= 0 then
+		local okC = pcall(function()
+			WorldBuilder.PlayerManager():SetPlayerHasCivic(csPlayerID, neededCivic, 100);
+		end );
+		Log(string.format("城邦=%d 缺市政 %s → 已按 WorldBuilder 做法补给（成功=%s）",
+			csPlayerID, CivicName(neededCivic), tostring(okC)));
+	end
+
+	local ok2, info2 = TryOnce();
+	if ok2 then
+		return true, info2 .. "（已先补给前置科技/市政）";
+	end
+	return false, info2;
 end
 
 local function DoDistrict(ePlayer, csPlayerID, cap, chosenDistrict)

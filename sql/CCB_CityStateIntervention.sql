@@ -38,3 +38,5 @@ INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES ('CCB_CS_FAVOR_COST
 INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES ('CCB_CS_WALL_COOLDOWN',     '10');
 INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES ('CCB_CS_ARMY_COOLDOWN',     '10');
 INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES ('CCB_CS_DISTRICT_PER_ERA',  '1');
+-- 城邦缺区域的科技/市政时怎么办：0 = 拒绝并记日志（默认）；1 = 照原版 WorldBuilder 的做法补给城邦后重试
+INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES ('CCB_CS_GRANT_DISTRICT_PREREQ', '0');
