@@ -24,9 +24,22 @@
 
 local CCB_CS_TAG = "[CCB-CS]";
 
-local COST_FAVOR      = 1;    -- 每次干预扣多少外交支持（用户：暂定 1，后续加大）
-local WALL_COOLDOWN   = 10;   -- 「巩固防线」冷却回合
-local ARMY_COOLDOWN   = 10;   -- 「组建军队」冷却回合
+-- 数值统一走 GlobalParameters（数据层 sql/CCB_CityStateIntervention.sql；
+-- 仿 knowledge\城邦任务协商 的 CQR_* 做法）→ 以后调"外交支持成本 / 冷却 / 每时代次数"只改 SQL 数字
+local function GetParam(name:string, default:number)
+	local ok, v = pcall(function() return GlobalParameters[name]; end );
+	if ok and v ~= nil then
+		if type(v) == "number" then return v end
+		local n = tonumber(v);
+		if n ~= nil then return n end
+	end
+	return default;
+end
+
+local COST_FAVOR       = GetParam("CCB_CS_FAVOR_COST",        1);  -- 每次干预扣多少外交支持
+local WALL_COOLDOWN    = GetParam("CCB_CS_WALL_COOLDOWN",    10);  -- 「巩固防线」冷却回合
+local ARMY_COOLDOWN    = GetParam("CCB_CS_ARMY_COOLDOWN",    10);  -- 「组建军队」冷却回合
+local DISTRICT_PER_ERA = GetParam("CCB_CS_DISTRICT_PER_ERA",  1);  -- 「发展区域」每时代机会数（目前每时代 1 次）
 
 local PROP_WALL_TURN  = "CCB_CS_WALL_TURN";    -- 记在**城邦玩家**身上
 local PROP_ARMY_TURN  = "CCB_CS_ARMY_TURN";
@@ -153,16 +166,35 @@ local function SetPropInt(player, prop, value)
 	pcall(function() player:SetProperty(prop, value); end );
 end
 
--- 扣外交支持：挂一次 CCB_MOD_CS_FAVOR_COST（Amount = -1）
-local function ChargeFavor(playerID)
-	local ok, err = pcall(function()
-		Players[playerID]:AttachModifierByID("CCB_MOD_CS_FAVOR_COST");
+-- 扣外交支持：**优先用 gameplay 侧的直连 API**（研发自 knowledge\城邦任务协商：
+-- 它的 NegotiableCityStateQuests_Script.lua 就是 pPlayer:GetDiplomacy():ChangeFavor(-N)）；
+-- 只有这个接口不可用时才回落到我们的修正器 CCB_MOD_CS_FAVOR_COST（Amount = -1）。
+local function ChargeFavor(playerID, amount)
+	amount = amount or COST_FAVOR;
+	local pPlayer = Players[playerID];
+	if pPlayer == nil then
+		Log("⚠ 扣外交支持失败：玩家不存在 " .. tostring(playerID));
+		return false;
+	end
+
+	local okDirect, errDirect = pcall(function()
+		pPlayer:GetDiplomacy():ChangeFavor(-amount);
 	end );
-	if ok then
-		Log(string.format("已扣外交支持 %d（玩家=%d）", COST_FAVOR, playerID));
+	if okDirect then
+		Log(string.format("已扣外交支持 %d（ChangeFavor，玩家=%d）", amount, playerID));
 		return true;
 	end
-	Log(string.format("⚠ 扣外交支持失败（玩家=%d）: %s", playerID, tostring(err)));
+
+	local okMod, errMod = pcall(function()
+		pPlayer:AttachModifierByID("CCB_MOD_CS_FAVOR_COST");
+	end );
+	if okMod then
+		Log(string.format("已扣外交支持 %d（修正器兜底，玩家=%d；ChangeFavor 不可用: %s）",
+			amount, playerID, tostring(errDirect)));
+		return true;
+	end
+	Log(string.format("⚠ 扣外交支持失败（玩家=%d）ChangeFavor=%s 修正器=%s",
+		playerID, tostring(errDirect), tostring(errMod)));
 	return false;
 end
 
@@ -404,14 +436,15 @@ local function PlaceDistrict(city, csPlayerID, row)
 	return false, "全部候选格都放不下：" .. tostring(lastReason);
 end
 
-local function DoDistrict(ePlayer, csPlayerID, cap)
+local function DoDistrict(ePlayer, csPlayerID, cap, chosenDistrict)
 	local pCS = Players[csPlayerID];
 	local era = GetEra(ePlayer);
 
 	-- ① 时代机会（每人每时代 1 次）
 	local usedEra = GetPropInt(ePlayer, PROP_DIST_ERA);
 	if usedEra ~= nil and usedEra == era then
-		Log(string.format("拒绝「发展区域」：本时代机会已用完（玩家=%d 时代=%d）", ePlayer, era));
+		Log(string.format("拒绝「发展区域」：本时代机会已用完（玩家=%d 时代=%d 每时代 %d 次）",
+			ePlayer, era, DISTRICT_PER_ERA));
 		return false;
 	end
 
@@ -430,11 +463,32 @@ local function DoDistrict(ePlayer, csPlayerID, cap)
 		Log(string.format("拒绝「发展区域」：认不出该城邦类型（cs=%d leader=%s）", csPlayerID, tostring(kind)));
 		return false;
 	elseif #missing > 0 then
-		targetName = missing[1];   -- 自动：该类型还没建的第一个专业化区域
+		-- 专业化区域还没建完 ⇒ 只能用该类型的专业化区域（忽略任何自定义选择）
+		targetName = missing[1];
+		if chosenDistrict ~= nil then
+			Log(string.format("「发展区域」专业化区域尚未建完（还缺 %s），忽略自定义选择 %s",
+				table.concat(missing, ","), tostring(chosenDistrict)));
+		end
 	else
-		Log(string.format("「发展区域」专业化区域已齐（城邦=%d 类型=%s）→ 可自定义（选择界面 S3b 尚未实装），本次未消耗机会",
-			csPlayerID, tostring(kind)));
-		return false;
+		-- 专业化区域已齐 ⇒ 允许玩家自定义（S3b：UI 里的选择面板会把 chosenDistrict 传进来）
+		if chosenDistrict == nil then
+			Log(string.format("拒绝「发展区域」：专业化区域已齐（城邦=%d 类型=%s）→ 需要玩家在面板里选择目标区域（未消耗机会）",
+				csPlayerID, tostring(kind)));
+			return false;
+		end
+		local allowed = false;
+		for _, dName in ipairs(CUSTOM_DISTRICTS) do
+			if dName == chosenDistrict then allowed = true; break end
+		end
+		if not allowed then
+			Log("拒绝「发展区域」：自定义区域不在候选清单内 " .. tostring(chosenDistrict));
+			return false;
+		end
+		if HasDistrict(cap, chosenDistrict) then
+			Log(string.format("拒绝「发展区域」：该城邦已有 %s", tostring(chosenDistrict)));
+			return false;
+		end
+		targetName = chosenDistrict;
 	end
 
 	local row = GameInfo.Districts[targetName];
@@ -510,7 +564,8 @@ local function OnCCBCSCommand(ePlayer, params)
 	elseif command == 'ARMY' then
 		DoArmy(ePlayer, csPlayerID, cap);
 	elseif command == 'DISTRICT' then
-		DoDistrict(ePlayer, csPlayerID, cap);
+		-- params.districtType：S3b 的自定义选择（专业化区域已齐时由 UI 选择面板传入）
+		DoDistrict(ePlayer, csPlayerID, cap, params.districtType);
 	else
 		Log("未知命令: " .. tostring(command));
 	end
@@ -616,4 +671,47 @@ end
 
 GameEvents.OnGameTurnStarted.Add(OnTurnStarted);
 
-Log("城邦外交干预（S2：巩固防线 + 组建军队 + 外交支持扣费 + 钢铁城墙 + 军费补偿）已注册");
+-- ===========================================================================
+-- 时代变化 → 重置「发展区域」的时代机会（仿 knowledge\城邦任务协商：它在 gameplay 脚本里
+-- 用 Events.GameEraChanged 清玩家属性）。这里两种事件都试（GameEvents 优先），日志会说明哪种挂上了。
+-- ===========================================================================
+local function OnEraChanged(eraPrev, eraNew)
+	Log(string.format("时代变化（%s → %s）→ 重置所有玩家的「发展区域」时代机会",
+		tostring(eraPrev), tostring(eraNew)));
+	local okIds, ids = pcall(function() return PlayerManager.GetWasEverAliveMajors(); end );
+	if not okIds or ids == nil then
+		pcall(function() ids = PlayerManager.GetAliveMajorIDs(); end );
+	end
+	if ids ~= nil then
+		for _, pid in ipairs(ids) do
+			local pPlayer = Players[pid];
+			if pPlayer ~= nil then
+				pcall(function() pPlayer:SetProperty(PROP_DIST_ERA, nil); end );
+			end
+		end
+	end
+end
+
+do
+	local registered = false;
+	if GameEvents ~= nil and GameEvents.GameEraChanged ~= nil then
+		local ok = pcall(function() GameEvents.GameEraChanged.Add(OnEraChanged); end );
+		registered = ok;
+		if ok then
+			Log("已注册时代变化事件（GameEvents.GameEraChanged）");
+		end
+	end
+	if not registered and Events ~= nil and Events.GameEraChanged ~= nil then
+		local ok = pcall(function() Events.GameEraChanged.Add(OnEraChanged); end );
+		registered = ok;
+		if ok then
+			Log("已注册时代变化事件（Events.GameEraChanged）");
+		end
+	end
+	if not registered then
+		Log("⚠ 时代变化事件挂不上（GameEvents/Events 都没有 GameEraChanged）→ 退回每回合比对时代");
+	end
+end
+
+Log(string.format("城邦外交干预（S3：巩固防线 + 发展区域 + 组建军队）已注册 | 参数：外交支持=%d 城墙冷却=%d 军队冷却=%d 区域每时代=%d",
+	COST_FAVOR, WALL_COOLDOWN, ARMY_COOLDOWN, DISTRICT_PER_ERA));

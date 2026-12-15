@@ -41,6 +41,49 @@ local function CCB_Log(s:string)
 end
 
 -- ===========================================================================
+-- S3b：判断该城邦的「专业化区域」是否已全部建完
+--   （建完 ⇒ 点「发展区域」要打开自定义选择面板；没建完 ⇒ 直接发命令，玩法层自动排专业化区域）
+--   与 scripts/ccb_cs_intervention.lua 的 SPEC_BY_KIND 保持一致
+-- ===========================================================================
+local SPEC_BY_KIND = {
+	MILITARISTIC = { "DISTRICT_ENCAMPMENT" },
+	INDUSTRIAL   = { "DISTRICT_INDUSTRIAL_ZONE" },
+	TRADE        = { "DISTRICT_COMMERCIAL_HUB", "DISTRICT_HARBOR" },
+	CULTURE      = { "DISTRICT_THEATER" },
+	SCIENTIFIC   = { "DISTRICT_CAMPUS" },
+	RELIGIOUS    = { "DISTRICT_HOLY_SITE" },
+};
+
+local function CCB_GetCityStateKind(csPlayerID:number)
+	local ok, leader = pcall(function() return PlayerConfigurations[csPlayerID]:GetLeaderTypeName(); end );
+	if not ok or leader == nil then return nil end
+	local okL, info = pcall(function() return GameInfo.Leaders[leader]; end );
+	if not okL or info == nil then return nil end
+	return string.match(tostring(info.InheritFrom or leader), "LEADER_MINOR_CIV_(%w+)");
+end
+
+local function CCB_CapitalHasDistrict(csPlayerID:number, districtType:string)
+	local row = GameInfo.Districts[districtType];
+	if row == nil then return true end
+	local ok, has = pcall(function()
+		return Players[csPlayerID]:GetCities():GetCapitalCity():GetDistricts():HasDistrict(row.Index) == true;
+	end );
+	return ok and has == true;
+end
+
+local function CCB_SpecificationComplete(csPlayerID:number)
+	local kind = CCB_GetCityStateKind(csPlayerID);
+	local spec = SPEC_BY_KIND[kind or ""];
+	if spec == nil then return false end
+	for _, dName in ipairs(spec) do
+		if not CCB_CapitalHasDistrict(csPlayerID, dName) then
+			return false;
+		end
+	end
+	return true;
+end
+
+-- ===========================================================================
 -- 发送命令到玩法层（照 CCB 泰姬陵弹窗：UI.RequestPlayerOperation(EXECUTE_SCRIPT)）
 -- ===========================================================================
 local function CCB_SendCommand(command:string)
@@ -50,6 +93,13 @@ local function CCB_SendCommand(command:string)
 	end
 	if m_shownCS == nil or m_shownCS < 0 then
 		CCB_Log("未选中城邦，忽略命令 " .. tostring(command));
+		return;
+	end
+
+	-- S3b：发展区域 + 专业化区域已齐 → 先开「自定义选择面板」，由它带 districtType 再发命令
+	if command == 'DISTRICT' and CCB_SpecificationComplete(m_shownCS) then
+		CCB_Log(string.format("城邦=%d 专业化区域已齐 → 打开自定义选择面板", m_shownCS));
+		LuaEvents.CCB_CSChooser_Open(m_shownCS);
 		return;
 	end
 

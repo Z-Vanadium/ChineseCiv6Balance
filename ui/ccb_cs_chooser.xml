@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CCB 1.9 城邦外交干预 · S3b：专业化区域建完之后，「发展区域」要玩家自己挑目标区域。
+     独立 UI 上下文（modinfo AddUserInterfaces id=CCB_CSChooser_UI），由 ui/ccb_cs_panel.lua
+     通过 LuaEvents.CCB_CSChooser_Open(csPlayerID) 打开。
+
+     打开方式仿 knowledge\城邦任务协商（NegotiableCityStateQuests.lua 的 Open()）：
+       UIManager:QueuePopup(ContextPtr, PopupPriority.Low,
+            {RenderAtCurrentParent=true, InputAtCurrentParent=true, AlwaysVisibleInQueue=true})
+       ContextPtr:ChangeParent(ContextPtr:LookUpControl("/InGame/Screens"))
+     ⚠ 不带这三个参数的 QueuePopup(…, High) 会把城邦界面(PartialScreen)直接关掉（我们 S1 实测踩过）。
+
+     按钮沿用原版小按钮样式 CityStateSubMenuButton；底板用泰姬陵弹窗同款 Controls_SubContainer2。 -->
+<Context>
+	<Container Style="FullScreenVignetteConsumer" />
+	<BoxButton ID="CCB_CSChooserConsumer" Color="0,0,0,0" Size="parent,parent" ConsumeMouse="1"/>
+
+	<Container ID="CCB_CSChooserPanel" Anchor="C,C" Size="620,520">
+		<Grid Anchor="C,C" Size="parent,parent" Texture="Controls_SubContainer2"
+		      SliceCorner="18,18" SliceSize="1,1" Color="22,28,36,240"/>
+
+		<Label ID="CCB_CSChooserTitle" Anchor="C,T" Offset="0,20" Style="FontFlair18" FontStyle="glow"
+		       ColorSet="White_Black" SmallCaps="22" SmallCapsType="EveryWord"
+		       String="LOC_CCB_CS_CHOOSER_TITLE"/>
+
+		<Stack ID="CCB_CSChooserStack" Anchor="C,T" Offset="0,74" StackGrowth="Bottom" StackPadding="6"/>
+
+		<GridButton ID="CCB_CSChooserClose" Anchor="C,B" Offset="0,-18" Size="220,38"
+		            Style="CityStateSubMenuButton" String="LOC_CCB_CS_CHOOSER_CLOSE"/>
+	</Container>
+
+	<!-- 候选区域的一行（文字与回调由 ui/ccb_cs_chooser.lua 逐行填写） -->
+	<Instance Name="CCB_CSDistrictChoiceInstance">
+		<GridButton ID="Button" Size="520,38" Style="CityStateSubMenuButton" String="LOC_CCB_CS_CHOOSER_TITLE"/>
+	</Instance>
+</Context>
