@@ -10,7 +10,11 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.57
+-- 核打击视角（Nuke Strike Lens）—— v0.58
+--
+--   ★ v0.58：修 v0.57 的前向引用 —— DefenderModifierSum 里调用 SimulateStrike，
+--     但 SimulateStrike 是后定义的 local（当时解析成 nil）→ 发射井路径整段报错、
+--     滤镜完全不生效（回到原版红色）。已把 DefenderModifierSum 挪到它后面。
 --
 --   ★ v0.57：防守方的加力也纳入 II 类比力
 --     · 单位级防空修正（末日机甲 +20、本模组防空导弹车 +20）本就在 GetAntiAirCombat() 里
@@ -689,34 +693,6 @@ local function AttackStrengthOfUnit(info)
 	return v
 end
 
--- ★ v0.57：防守方的「通用战斗力修正」之和（政策卡 / 文明领袖那类）
---   GetAntiAirCombat() 只含「单位级防空修正」（GDR_AA_DEFENSE +20、CCB 防空导弹车 +20 等），
---   通用战斗力修正不在里面（GetCombat() 同样不含——日志 攻=85+5 里 85 才是 GetCombat）。
---   取法：① 进攻方模拟结果里顺带给出的 DEFENDER 修正之和；
---        ② 取不到就反过来，让这台防空单位自己打一次，读它的 ATTACKER 修正。
---   ⚠ 维克托「防空计划」是 MODIFIER_CITY_ADJUST_AIR_DEFENSE_BONUS（城市级对空防御），
---     只作用于 I 类（飞机），不在单位防空战斗力里，所以这里不会误加。
-local function DefenderModifierSum(defenderUnit, simResult)
-	if simResult ~= nil and type(simResult.defenderMod) == "number"
-		and math.abs(simResult.defenderMod) <= 60 then
-		return simResult.defenderMod, "模拟-防守方修正"
-	end
-	if defenderUnit ~= nil then
-		local okP, dplot = pcall(function()
-			return Map.GetPlot(defenderUnit:GetX(), defenderUnit:GetY())
-		end)
-		if okP and dplot ~= nil then
-			local sim2 = SimulateStrike(defenderUnit, dplot,
-				(CombatTypes ~= nil) and CombatTypes.RANGED or nil)
-			if sim2 ~= nil and type(sim2.attackerMod) == "number"
-				and math.abs(sim2.attackerMod) <= 60 then
-				return sim2.attackerMod, "自身进攻模拟修正"
-			end
-		end
-	end
-	return 0, "取不到"
-end
-
 -- ---------------------------------------------------------------- 剩余血量 / 空袭模拟
 -- 返回：剩余血量(= 最大血量 − 已受伤), 最大血量, 已受伤
 local function UnitHitPoints(unit)
@@ -806,6 +782,35 @@ local function DamageFromDifference(defense, attack)
 	local base = (DAMAGE_BASE_LOW + DAMAGE_BASE_HIGH) / 2
 	return math.ceil(base * math.exp(x * DAMAGE_EXP_K))
 end
+
+-- ★ v0.57：防守方的「通用战斗力修正」之和（政策卡 / 文明领袖那类）
+--   GetAntiAirCombat() 只含「单位级防空修正」（GDR_AA_DEFENSE +20、CCB 防空导弹车 +20 等），
+--   通用战斗力修正不在里面（GetCombat() 同样不含——日志 攻=85+5 里 85 才是 GetCombat）。
+--   取法：① 进攻方模拟结果里顺带给出的 DEFENDER 修正之和；
+--        ② 取不到就反过来，让这台防空单位自己打一次，读它的 ATTACKER 修正。
+--   ⚠ 维克托「防空计划」是 MODIFIER_CITY_ADJUST_AIR_DEFENSE_BONUS（城市级对空防御），
+--     只作用于 I 类（飞机），不在单位防空战斗力里，所以这里不会误加。
+local function DefenderModifierSum(defenderUnit, simResult)
+	if simResult ~= nil and type(simResult.defenderMod) == "number"
+		and math.abs(simResult.defenderMod) <= 60 then
+		return simResult.defenderMod, "模拟-防守方修正"
+	end
+	if defenderUnit ~= nil then
+		local okP, dplot = pcall(function()
+			return Map.GetPlot(defenderUnit:GetX(), defenderUnit:GetY())
+		end)
+		if okP and dplot ~= nil then
+			local sim2 = SimulateStrike(defenderUnit, dplot,
+				(CombatTypes ~= nil) and CombatTypes.RANGED or nil)
+			if sim2 ~= nil and type(sim2.attackerMod) == "number"
+				and math.abs(sim2.attackerMod) <= 60 then
+				return sim2.attackerMod, "自身进攻模拟修正"
+			end
+		end
+	end
+	return 0, "取不到"
+end
+
 
 -- ---------------------------------------------------------------- 晋升 / 条件加力（★ v0.55）
 -- 原版取法：unit:GetExperience():GetPromotions() → 晋升 Type 字符串数组
@@ -1383,7 +1388,8 @@ local function RebuildLens(mode)
 				end
 				local hit = subAtkCache[dKey]
 				if hit == nil then
-					local val, src = atk, "未模拟（发射井＝城市远程力）"
+					local val, src = atk,
+						(e.unit ~= nil) and "未模拟（核潜艇＝基础力）" or "未模拟（发射井＝城市远程力）"
 					local dMod, dModSrc = 0, "无防空主体"
 					local simU = nil
 					if dUnit ~= nil then
@@ -2168,7 +2174,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.57 已加载（攻防双方的加力都按防空主体取；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.58 已加载（修 v0.57 的前向引用；攻防双方的加力都按防空主体取；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
