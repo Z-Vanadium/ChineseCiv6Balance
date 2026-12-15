@@ -88,26 +88,80 @@ local function CCB_FindCityStateByName(nameText:string)
 end
 
 -- ===========================================================================
--- 把三个按钮插进原版 SubMenu 栈（懒加载；控件还没建好就返回 false，下个 tick 再试）
+-- 从 BuildInstanceForControl 的返回值里抠出按钮控件
+--   ⚠ 实测（2026-12-16）：返回值的结构**不是** `{ Button = control }`（那一版判断永远失败 →
+--     每 10 帧又插 3 个按钮 → 几十个按钮 + 反复 CalculateSize 造成闪烁）。
+--     这里做兼容：直接是控件 / 表里有 Button / 表里任意一个控件值。
 -- ===========================================================================
+local function CCB_ExtractButton(inst)
+	if inst == nil then
+		return nil;
+	end
+	local function LooksLikeControl(v)
+		if v == nil then return false end
+		local t = type(v);
+		if t ~= "table" and t ~= "userdata" then return false end
+		local ok, has = pcall(function() return v.RegisterCallback ~= nil; end );
+		return ok and has;
+	end
+	if LooksLikeControl(inst) then
+		return inst;
+	end
+	if type(inst) == "table" then
+		if LooksLikeControl(inst.Button) then
+			return inst.Button;
+		end
+		for k, v in pairs(inst) do
+			if LooksLikeControl(v) then
+				return v;
+			end
+		end
+	end
+	return nil;
+end
+
+local function CCB_DescribeInst(inst)
+	local t = type(inst);
+	if t == "table" then
+		local keys = {};
+		for k, v in pairs(inst) do
+			table.insert(keys, tostring(k) .. ":" .. type(v));
+		end
+		return "table{" .. table.concat(keys, ", ") .. "}";
+	end
+	return t;
+end
+
+-- ===========================================================================
+-- 把三个按钮插进原版 SubMenu 栈（**无论成败只尝试一次**，绝不重复插入）
+-- ===========================================================================
+local m_buildAttempted :boolean = false;
+
 local function CCB_EnsureButtons()
 	if m_built then
 		return true;
 	end
+	if m_buildAttempted then
+		return false;   -- 试过了（失败也记下了），不再重复插入
+	end
 
 	local pSubMenu = ContextPtr:LookUpControl("/InGame/CityStates/SubMenu");
 	if pSubMenu == nil then
-		return false;   -- 城邦界面还没加载
+		return false;   -- 城邦界面还没加载，这次不算尝试，下个 tick 再看
 	end
+
+	m_buildAttempted = true;
 
 	local function Build(locTag, command)
 		local inst = ContextPtr:BuildInstanceForControl("CCB_CSButtonInstance", {}, pSubMenu);
-		if inst == nil or inst.Button == nil then
+		local btn = CCB_ExtractButton(inst);
+		if btn == nil then
+			CCB_Log("[诊断] BuildInstanceForControl 返回结构=" .. CCB_DescribeInst(inst));
 			return nil;
 		end
-		inst.Button:SetText(Locale.Lookup(locTag));
-		inst.Button:RegisterCallback( Mouse.eLClick, function() CCB_SendCommand(command); end );
-		return inst.Button;
+		pcall(function() btn:SetText(Locale.Lookup(locTag)); end );
+		pcall(function() btn:RegisterCallback( Mouse.eLClick, function() CCB_SendCommand(command); end ); end );
+		return btn;
 	end
 
 	m_btnDefense  = Build("LOC_CCB_CS_DEFENSE_BUTTON",  'DEFENSE');
@@ -115,7 +169,7 @@ local function CCB_EnsureButtons()
 	m_btnArmy     = Build("LOC_CCB_CS_ARMY_BUTTON",     'ARMY');
 
 	if m_btnDefense == nil or m_btnDistrict == nil or m_btnArmy == nil then
-		CCB_Log("⚠ 插入三个按钮失败（BuildInstanceForControl 返回 nil）");
+		CCB_Log("⚠ 插入三个按钮失败（拿不到按钮控件）——已停止重试，不会再重复插入");
 		return false;
 	end
 
@@ -128,7 +182,7 @@ local function CCB_EnsureButtons()
 		pcall(function() pStack:CalculateSize(); end );
 	end
 
-	CCB_Log(string.format("已把三个按钮插入原版 SubMenu（SubMenu 高=%s）", tostring(m_btnDefense:GetSizeY() or "?")));
+	CCB_Log("已把三个按钮插入原版 SubMenu（只插一次）");
 	return true;
 end
 
