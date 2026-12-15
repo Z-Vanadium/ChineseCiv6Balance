@@ -249,9 +249,14 @@
 		</Element>
 		<Element>
 			<ConsumerName text="Resources"/>
-			<ArtDefDependencyPaths/>
-			<LibraryDependencies/>
-			<LoadsLibraries>false</LoadsLibraries>
+			<ArtDefDependencyPaths>
+				<Element text="Resources.artdef"/>
+				<Element text="Clutter.artdef"/>
+			</ArtDefDependencyPaths>
+			<LibraryDependencies>
+				<Element text="Landmark"/>
+			</LibraryDependencies>
+			<LoadsLibraries>true</LoadsLibraries>
 		</Element>
 		<Element>
 			<ConsumerName text="Improvements"/>
@@ -399,6 +404,12 @@
 			<ArtDefPath text="Improvements.artdef"/>
 			<ArtDefDependencyPaths/>
 		</Element>
+		<Element>
+			<ArtDefPath text="Resources.artdef"/>
+			<ArtDefDependencyPaths>
+				<Element text="Clutter.artdef"/>
+			</ArtDefDependencyPaths>
+		</Element>
 	</ArtDefDependencies>
 	<LibraryDependencies>
 		<Element>
@@ -427,7 +438,9 @@
 		</Element>
 		<Element>
 			<LibraryName text="Landmark"/>
-			<PackageDependencies/>
+			<PackageDependencies>
+				<Element text="environment/clutter.blp"/>
+			</PackageDependencies>
 		</Element>
 		<Element>
 			<LibraryName text="Leader"/>

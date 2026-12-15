@@ -9256,6 +9256,14 @@
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_NOT_SUZERAIN" Language="zh_Hans_CN">
 			<Text>只有该城邦的宗主国才能进行外交干预。</Text>
+		<!-- CCB 胡杨林（2026-12-16）：沙漠里的树林特征（只长在沙漠平原 / 沙漠丘陵） -->
+		<Replace Tag="LOC_FEATURE_CCB_POPLAR_NAME" Language="zh_Hans_CN">
+			<Text>胡杨林</Text>
+		</Replace>
+		<!-- CCB 胡杨木（2026-12-16）：胡杨林上长的奢侈资源 -->
+		<Replace Tag="LOC_RESOURCE_CCB_POPLAR_WOOD_NAME" Language="zh_Hans_CN">
+			<Text>胡杨木</Text>
+		</Replace>
 		</Replace>
 </LocalizedText>
 </GameData>

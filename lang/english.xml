@@ -4775,6 +4775,14 @@
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_NOT_SUZERAIN" Language="en_US">
 			<Text>Only this city-state's Suzerain may intervene diplomatically.</Text>
+		<!-- CCB Poplar Forest (2026-12-16): a desert woodland feature (desert / desert hills only) -->
+		<Replace Tag="LOC_FEATURE_CCB_POPLAR_NAME" Language="en_US">
+			<Text>Poplar Forest</Text>
+		</Replace>
+		<!-- CCB Poplar Wood (2026-12-16): luxury resource growing on Poplar Forest -->
+		<Replace Tag="LOC_RESOURCE_CCB_POPLAR_WOOD_NAME" Language="en_US">
+			<Text>Poplar Wood</Text>
+		</Replace>
 		</Replace>
 </LocalizedText>
 </GameData>
