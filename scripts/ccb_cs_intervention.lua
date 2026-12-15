@@ -332,60 +332,76 @@ local function DoArmy(ePlayer, csPlayerID, cap)
 end
 
 -- ===========================================================================
--- 发展区域（S3a）：把区域**排进生产队列**（慢慢敲，不是立刻建成）
+-- 发展区域（S3a）：
 --   用户 2026-12-16 定稿：
 --     · 每进入一个新时代，每个玩家获得 1 次机会（记在请求者身上：最近用掉机会的时代）
 --     · 城邦专业化区域还没建完 → 只能排它自己类型的专业化区域（自动选）
 --     · 专业化区域都建完 → 才允许玩家自定义（S3b 的选择界面，本轮先拦下并说明）
 --     · 日志要记清「谁宗主时是否消耗了这次机会」
---     · 不同玩家先后下令 → 按最后生效的命令来执行（队列里以后来的为准）
+--
+-- ⚠ 2026-12-16 实测崩溃（原生 EXCEPTION_ACCESS_VIOLATION 读 0x0，pcall 拦不住）：
+--     一下点了「发展区域」游戏就崩，日志停在「已扣外交支持」之后 —— 即死在入队那一段。
+--     当时试的两条路：`CityManager.RequestOperation(city, CityOperationTypes.BUILD, …)`（UI 服务端专用）
+--     和 `GetBuildQueue():CreateDistrict(row.Hash)`。
+--     ⇒ 两条都撤掉，改用**原版 WorldBuilder 脚本那一套**（Base\Assets\UI\WorldBuilderPlacement.lua:1160）：
+--         WorldBuilder.CityManager():CreateDistrict(city, DistrictType, level, plotIndex)
+--       它会返回 (bStatus, sStatus) —— 位置不合法/缺人口缺科技都会如实回报，不会崩。
+--       我们按「市中心周围一圈圈试」挑合法格。
+--     level：100 = 直接建成；**这里用小数值**（<100）→ 只放一个"未完工区域"，
+--       由城邦 AI 接着修（＝用户要的"慢慢敲"）；每回合跟踪日志能看到它有没有建成。
 -- ===========================================================================
 
--- 把区域塞进该城的生产队列：三条路都试，日志会说明走了哪条
-local function QueueDistrict(city, row)
-	if city == nil or row == nil then return false end
+local DISTRICT_BUILD_LEVEL = 1;   -- 1 = 只开工（0~100）；100 = 直接建成
 
-	local queue = nil;
-	pcall(function() queue = city:GetBuildQueue(); end );
+-- 在城邦首都周围找合法格放置区域（返回 是否成功, 说明）
+local function PlaceDistrict(city, csPlayerID, row)
+	if city == nil or row == nil then return false, "参数为空" end
 
-	local function Queued()
-		if queue == nil then return false end
-		local ok, res = pcall(function() return queue:HasBeenPlaced(row.Hash); end );
-		return ok and res == true;
-	end
-
-	-- 路线 A：原版 UI 用的正规入口 CityManager.RequestOperation(BUILD, PARAM_DISTRICT_TYPE)
-	local okA, errA = pcall(function()
-		if CityManager == nil or CityOperationTypes == nil then
-			error("CityManager / CityOperationTypes 不可用");
-		end
-		local params = {};
-		params[CityOperationTypes.PARAM_DISTRICT_TYPE] = row.Hash;
-		params[PlayerOperations.PARAM_INSERT_MODE] = PlayerOperations.VALUE_APPEND;
-		CityManager.RequestOperation(city, CityOperationTypes.BUILD, params);
+	-- 拿 WorldBuilder 侧的 city 句柄（WorldBuilderPlacement.lua 同法：CityManager.GetCity(playerID, cityID)）
+	local wbCity = nil;
+	pcall(function()
+		wbCity = WorldBuilder.CityManager():GetCity(csPlayerID, city:GetID());
 	end );
-	if okA and Queued() then
-		Log("区域已入队（CityManager.RequestOperation）: " .. row.DistrictType);
-		return true;
+	if wbCity == nil then
+		return false, "WorldBuilder.CityManager():GetCity 取不到城";
 	end
 
-	-- 路线 B：BuildQueue:CreateDistrict(...)（探针 S0 确认该方法存在，入参形式需实测；先试 hash 再试 index）
-	if queue ~= nil then
-		pcall(function() queue:CreateDistrict(row.Hash); end );
-		if Queued() then
-			Log("区域已入队（CreateDistrict(hash)）: " .. row.DistrictType);
-			return true;
-		end
-		pcall(function() queue:CreateDistrict(row.Index); end );
-		if Queued() then
-			Log("区域已入队（CreateDistrict(index)）: " .. row.DistrictType);
-			return true;
+	local cx, cy = city:GetX(), city:GetY();
+	-- 候选格：先四邻，再对角，再半径 2
+	local offsets = {
+		{0, -1}, {1, 0}, {0, 1}, {-1, 0},
+		{1, -1}, {1, 1}, {-1, 1}, {-1, -1},
+		{0, -2}, {2, 0}, {0, 2}, {-2, 0},
+		{2, -1}, {2, 1}, {1, 2}, {-1, 2}, {-2, 1}, {-2, -1}, {-1, -2}, {1, -2},
+		{2, -2}, {2, 2}, {-2, 2}, {-2, -2},
+	};
+
+	local lastReason = "无可选格";
+	for _, off in ipairs(offsets) do
+		local okP, plot = pcall(function() return Map.GetPlot(cx + off[1], cy + off[2]); end );
+		if okP and plot ~= nil then
+			local plotIndex = -1;
+			pcall(function() plotIndex = plot:GetIndex(); end );
+			if plotIndex >= 0 then
+				-- 先打印再调用：万一又崩，日志能定位到这次调用
+				Log(string.format("尝试放置 %s 于 (%d,%d)", row.DistrictType, cx + off[1], cy + off[2]));
+				local ok, bStatus, sStatus = pcall(function()
+					return WorldBuilder.CityManager():CreateDistrict(wbCity, row.DistrictType, DISTRICT_BUILD_LEVEL, plotIndex);
+				end );
+				if ok and bStatus == true then
+					return true, string.format("已放置于 (%d,%d) 施工进度=%d", cx + off[1], cy + off[2], DISTRICT_BUILD_LEVEL);
+				end
+				if ok and sStatus ~= nil and type(sStatus) == "table" then
+					lastReason = string.format("(需求 人口=%s 科技=%s 市政=%s)",
+						tostring(sStatus.NeededPopulation), tostring(sStatus.NeededTech), tostring(sStatus.NeededCivic));
+				elseif not ok then
+					lastReason = tostring(bStatus);   -- pcall 失败时第二个返回值是错误信息
+				end
+			end
 		end
 	end
 
-	Log(string.format("⚠ 区域未能入队：%s（A=%s B=%s 已入队=%s）",
-		row.DistrictType, tostring(okA), tostring(queue ~= nil), tostring(Queued())));
-	return false;
+	return false, "全部候选格都放不下：" .. tostring(lastReason);
 end
 
 local function DoDistrict(ePlayer, csPlayerID, cap)
@@ -427,18 +443,22 @@ local function DoDistrict(ePlayer, csPlayerID, cap)
 		return false;
 	end
 
-	-- ③ 扣费 + 记录"消耗的是谁的时代机会" + 入队
+	-- ③ 先放置，成功了才扣费/记机会（避免"崩了/失败了还白扣一次外交支持和一次机会"）
+	local okPlace, placeInfo = PlaceDistrict(cap, csPlayerID, row);
+	if not okPlace then
+		Log(string.format("「发展区域」失败：城邦=%d 目标=%s 原因=%s（未扣外交支持、未消耗机会）",
+			csPlayerID, targetName, tostring(placeInfo)));
+		return false;
+	end
+
 	ChargeFavor(ePlayer);
 	SetPropInt(ePlayer, PROP_DIST_ERA, era);
+	pcall(function() pCS:SetProperty(PROP_DIST_ORDER, targetName); end );
+	SetPropInt(pCS, PROP_DIST_ORDER_TUR, GetTurn());
 
-	local okQueue = QueueDistrict(cap, row);
-	if okQueue then
-		pcall(function() pCS:SetProperty(PROP_DIST_ORDER, targetName); end );
-		SetPropInt(pCS, PROP_DIST_ORDER_TUR, GetTurn());
-	end
 	Log(string.format("「发展区域」消耗机会：玩家=%d 城邦=%d 类型=%s 时代=%d 目标=%s 结果=%s（按最后生效的命令执行）",
-		ePlayer, csPlayerID, tostring(kind), era, targetName, okQueue and "已入队" or "入队失败"));
-	return okQueue;
+		ePlayer, csPlayerID, tostring(kind), era, targetName, tostring(placeInfo)));
+	return true;
 end
 
 -- ===========================================================================
