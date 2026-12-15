@@ -10,7 +10,14 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.56
+-- 核打击视角（Nuke Strike Lens）—— v0.57
+--
+--   ★ v0.57：防守方的加力也纳入 II 类比力
+--     · 单位级防空修正（末日机甲 +20、本模组防空导弹车 +20）本就在 GetAntiAirCombat() 里
+--     · 政策卡 / 文明领袖这类通用战斗力修正不在里面 → 用模拟的 DEFENDER 修正之和取
+--       （取不到就反过来让这台防空单位自己模拟一次，读它的 ATTACKER 修正）
+--     · 维克托「防空计划」= MODIFIER_CITY_ADJUST_AIR_DEFENSE_BONUS（城市级对空防御 +25），
+--       只作用于 I 类（飞机），不在单位防空战斗力里 → II 类不会误加（用户 2026-12-15 确认）
 --
 --   ★ v0.56：核潜艇的进攻力改为「对防空主体所在格跑引擎模拟」
 --     · 核潜艇与飞机同属军事单位，政策卡 / 文明领袖 / 晋升加力都要计入（用户 2026-12-15）
@@ -682,6 +689,34 @@ local function AttackStrengthOfUnit(info)
 	return v
 end
 
+-- ★ v0.57：防守方的「通用战斗力修正」之和（政策卡 / 文明领袖那类）
+--   GetAntiAirCombat() 只含「单位级防空修正」（GDR_AA_DEFENSE +20、CCB 防空导弹车 +20 等），
+--   通用战斗力修正不在里面（GetCombat() 同样不含——日志 攻=85+5 里 85 才是 GetCombat）。
+--   取法：① 进攻方模拟结果里顺带给出的 DEFENDER 修正之和；
+--        ② 取不到就反过来，让这台防空单位自己打一次，读它的 ATTACKER 修正。
+--   ⚠ 维克托「防空计划」是 MODIFIER_CITY_ADJUST_AIR_DEFENSE_BONUS（城市级对空防御），
+--     只作用于 I 类（飞机），不在单位防空战斗力里，所以这里不会误加。
+local function DefenderModifierSum(defenderUnit, simResult)
+	if simResult ~= nil and type(simResult.defenderMod) == "number"
+		and math.abs(simResult.defenderMod) <= 60 then
+		return simResult.defenderMod, "模拟-防守方修正"
+	end
+	if defenderUnit ~= nil then
+		local okP, dplot = pcall(function()
+			return Map.GetPlot(defenderUnit:GetX(), defenderUnit:GetY())
+		end)
+		if okP and dplot ~= nil then
+			local sim2 = SimulateStrike(defenderUnit, dplot,
+				(CombatTypes ~= nil) and CombatTypes.RANGED or nil)
+			if sim2 ~= nil and type(sim2.attackerMod) == "number"
+				and math.abs(sim2.attackerMod) <= 60 then
+				return sim2.attackerMod, "自身进攻模拟修正"
+			end
+		end
+	end
+	return 0, "取不到"
+end
+
 -- ---------------------------------------------------------------- 剩余血量 / 空袭模拟
 -- 返回：剩余血量(= 最大血量 − 已受伤), 最大血量, 已受伤
 local function UnitHitPoints(unit)
@@ -1234,11 +1269,14 @@ local function RebuildLens(mode)
 	local nSub, nSubSim, nSubFail = 0, 0, 0
 	local nSubPromo = 0
 	local subPromoLabel = nil
-	-- ★ v0.56：按「防空主体单位 ID」缓存核潜艇的进攻力（同一台防空主体只算一次）
+	-- ★ v0.56/57：按「防空主体单位 ID」缓存 II 类判定用的两样东西：
+	--   进攻方（核潜艇）的力、以及防守方的通用修正之和（同一台防空主体只算一次）
 	local subAtkCache = {}
 	local nSubSimDef, nSubFallbackDef = 0, 0
 	local subSrcSample = nil
 	local subSrcCount = 0
+	local nDefModDefs = 0
+	local defModSample = nil
 	-- ★ v0.53：打击格本身就站着防空单位的那种格子（用户实测这类格子要比近战力）
 	local nAirCenter, nAirCenterFix = 0, 0
 	local airWorstHP, airWorstPlot = nil, nil
@@ -1332,61 +1370,80 @@ local function RebuildLens(mode)
 				--     核潜艇=基础战斗力），与打哪一格无关 → 直接用 e.attack，不做按格模拟。
 				if e.unit ~= nil then
 					nSub = nSub + 1
-					-- ★ v0.56：核潜艇是军事单位 → 政策卡 / 文明领袖 / 晋升的加力都要算。
-					--   但加力必须按**防空主体**取，不能按打击格取（v0.54 的教训）。
-					--   做法：对「防空主体所在格」跑一次引擎模拟，取 ATTACKER 的力 + 修正；
-					--   同一台防空主体只算一次（按单位 ID 缓存）→ 中心格与一环必然同结果。
-					--   模拟不可用 → 退回 v0.55 的「基础力 + 晋升表」。
-					local dKey = "none"
-					if defRec ~= nil and defRec.unit ~= nil then
-						local okID, did = pcall(function() return defRec.unit:GetID() end)
-						if okID and did ~= nil then
-							dKey = tostring(did)
-						end
+				end
+				-- ★ v0.56/57：II 类空袭的进攻力与防守方修正，都按**防空主体**取（不按打击格取，v0.54 的教训）。
+				--   同一台防空主体在整个视角里只算一次（按单位 ID 缓存）→ 中心格与周围一环必然同结果。
+				local dUnit, dKey = nil, "none"
+				if defRec ~= nil and defRec.unit ~= nil then
+					dUnit = defRec.unit
+					local okID, did = pcall(function() return dUnit:GetID() end)
+					if okID and did ~= nil then
+						dKey = tostring(did)
 					end
-					local hit = subAtkCache[dKey]
-					if hit == nil then
-						local val, src = nil, nil
-						if defRec ~= nil and defRec.unit ~= nil then
-							local okP, dplot = pcall(function()
-								return Map.GetPlot(defRec.unit:GetX(), defRec.unit:GetY())
-							end)
-							if okP and dplot ~= nil then
-								local simU = SimulateStrike(e.unit, dplot,
+				end
+				local hit = subAtkCache[dKey]
+				if hit == nil then
+					local val, src = atk, "未模拟（发射井＝城市远程力）"
+					local dMod, dModSrc = 0, "无防空主体"
+					local simU = nil
+					if dUnit ~= nil then
+						local okP, dplot = pcall(function()
+							return Map.GetPlot(dUnit:GetX(), dUnit:GetY())
+						end)
+						if okP and dplot ~= nil then
+							local simOk = false
+							if e.unit ~= nil then
+								-- ① 进攻方（核潜艇）：对防空主体所在格模拟一次，取「力 + 修正」
+								simU = SimulateStrike(e.unit, dplot,
 									(CombatTypes ~= nil) and CombatTypes.RANGED or nil)
 								if simU ~= nil and simU.attackerStrength ~= nil then
 									local v = simU.attackerStrength + (simU.attackerMod or 0)
 									if v >= 3 then
 										val = v
+										simOk = true
 										src = string.format("引擎模拟（攻=%s 修正=%s）",
 											tostring(simU.attackerStrength), tostring(simU.attackerMod))
 									end
 								end
+								if not simOk then
+									-- 兜底：基础力 + 晋升表（PROMOTION_HOMING_TORPEDOES vs DOMAIN_SEA +10）
+									local promoSet = UnitPromotionSet(e.unit)
+									local bonus, bonusLabel = PromotionBonusVs(promoSet, defRec.domain)
+									val = atk + bonus
+									src = "兜底：基础力 " + tostring(atk) .. " + 晋升表 " .. tostring(bonus)
+									if bonus ~= 0 then
+										subPromoLabel = bonusLabel
+										nSubPromo = nSubPromo + 1
+									end
+								end
 							end
-						end
-						if val == nil then
-							local promoSet = UnitPromotionSet(e.unit)
-							local defDomain = (defRec ~= nil) and defRec.domain or nil
-							local bonus, bonusLabel = PromotionBonusVs(promoSet, defDomain)
-							val = atk + bonus
-							nSubFallbackDef = nSubFallbackDef + 1
-							src = "兜底：基础力 " .. tostring(atk) .. " + 晋升表 " .. tostring(bonus)
-							if bonus ~= 0 then
-								subPromoLabel = bonusLabel
-								nSubPromo = nSubPromo + 1
-							end
-						else
-							nSubSimDef = nSubSimDef + 1
-						end
-						hit = { val = val, src = src }
-						subAtkCache[dKey] = hit
-						-- 日志样本最多记 8 段，避免防空主体很多时刷屏
-						if subSrcCount < 8 then
-							subSrcCount = subSrcCount + 1
-							subSrcSample = (subSrcSample or "") .. (subSrcSample and "｜" or "") .. src
+							-- ② 防守方：政策卡 / 文明领袖那类通用战斗力修正（单位级防空修正已在 def 里）
+							dMod, dModSrc = DefenderModifierSum(dUnit, simU)
 						end
 					end
-					atk = hit.val
+					if e.unit ~= nil then
+						if src:find("引擎模拟") ~= nil then
+							nSubSimDef = nSubSimDef + 1
+						else
+							nSubFallbackDef = nSubFallbackDef + 1
+						end
+					end
+					hit = { val = val, src = src, defMod = dMod, defSrc = dModSrc }
+					subAtkCache[dKey] = hit
+					-- 日志样本最多记 8 段，避免防空主体很多时刷屏
+					if subSrcCount < 8 then
+						subSrcCount = subSrcCount + 1
+						local piece = src .. "；防守方修正 " .. tostring(dMod) .. "（" .. tostring(dModSrc) .. "）"
+						subSrcSample = (subSrcSample or "") .. (subSrcSample and "｜" or "") .. piece
+					end
+					if dMod ~= 0 then
+						nDefModDefs = nDefModDefs + 1
+						defModSample = tostring(dMod) .. "（" .. tostring(dModSrc) .. "）"
+					end
+				end
+				atk = hit.val
+				if hit.defMod ~= nil and hit.defMod ~= 0 then
+					def = def + hit.defMod
 				end
 				if (def - atk) > MARGIN then
 					verdict = "red"
@@ -1462,8 +1519,12 @@ local function RebuildLens(mode)
 			nSubSimDef, nSubFallbackDef, nSubPromo,
 			tostring(subPromoLabel or "未触发"))
 		if subSrcSample ~= nil then
-			Logf("核潜艇进攻力来源：%s", subSrcSample)
+			Logf("II 类比力来源：%s", subSrcSample)
 		end
+	end
+	if nDefModDefs > 0 then
+		Logf("防守方加力：有 %d 台防空主体吃到了通用战斗力修正（例：%s）；单位级防空修正已含在 GetAntiAirCombat() 里",
+			nDefModDefs, tostring(defModSample))
 	end
 	if tStart ~= nil and os ~= nil and os.clock ~= nil then
 		Logf("（判定用时 %.2f 秒）", os.clock() - tStart)
@@ -2107,7 +2168,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.56 已加载（核潜艇按防空主体跑引擎模拟计入政策/文明/晋升加力；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.57 已加载（攻防双方的加力都按防空主体取；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
