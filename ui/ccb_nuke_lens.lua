@@ -10,7 +10,11 @@
 --   独立的 AddUserInterfaces 上下文没有竞争对手（同 ccb_gw_probe 的做法）。
 -- ===========================================================================
 
--- 核打击视角（Nuke Strike Lens）—— v0.58
+-- 核打击视角（Nuke Strike Lens）—— v0.59
+--
+--   ★ v0.59：修一处字符串拼接笔误 —— II 类兜底分支里把 .. 写成了 +：
+--     src = "兜底：基础力 " + tostring(atk) .. ... → 一走兜底就报
+--     operator + is not supported for string + string，核潜艇整段涂色消失。
 --
 --   ★ v0.58：修 v0.57 的前向引用 —— DefenderModifierSum 里调用 SimulateStrike，
 --     但 SimulateStrike 是后定义的 local（当时解析成 nil）→ 发射井路径整段报错、
@@ -1416,7 +1420,7 @@ local function RebuildLens(mode)
 									local promoSet = UnitPromotionSet(e.unit)
 									local bonus, bonusLabel = PromotionBonusVs(promoSet, defRec.domain)
 									val = atk + bonus
-									src = "兜底：基础力 " + tostring(atk) .. " + 晋升表 " .. tostring(bonus)
+									src = "兜底：基础力 " .. tostring(atk) .. " + 晋升表 " .. tostring(bonus)
 									if bonus ~= 0 then
 										subPromoLabel = bonusLabel
 										nSubPromo = nSubPromo + 1
@@ -2174,7 +2178,7 @@ if CCB_NUKE_LENS_ENABLED then
 		tostring(CombatManager ~= nil and CombatManager.SimulateAttackInto ~= nil),
 		tostring(CombatResultParameters ~= nil),
 		tostring(CombatTypes ~= nil))
-	Logf("核打击视角 v0.58 已加载（修 v0.57 的前向引用；攻防双方的加力都按防空主体取；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
+	Logf("核打击视角 v0.59 已加载（攻防双方的加力都按防空主体取；II 类空袭不按格模拟；中心防空格按近战力判定；魅力值图层改为占用制：玩家开魅力值滤镜时一律交还；判定：飞机看剩余血量≥50，发射井/核潜艇看力差>13；事件=%s，WMD_STRIKE=%s，ICBM_STRIKE=%s，城市钩子=%s，彩色实验=%s，文本标注=%s）",
 		tostring(Events.InterfaceModeChanged ~= nil), tostring(MODE_UNIT ~= nil), tostring(MODE_ICBM ~= nil),
 		tostring(ENABLE_CITY_HOOK), tostring(ENABLE_APPEAL_COLOR_TEST), tostring(ENABLE_TEXT_MARK))
 else
