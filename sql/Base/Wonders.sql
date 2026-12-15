@@ -592,3 +592,16 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
 	('CCB_RUHR_VALLEY_EXTRA_DISTRICT', 'Amount', 1);
 INSERT INTO BuildingModifiers (BuildingType, ModifierId) VALUES
 	('BUILDING_RUHR_VALLEY', 'CCB_RUHR_VALLEY_EXTRA_DISTRICT');
+
+-- 2026/12/14 高德院 / 圣米歇尔山：造价下调
+--   口径：联机速（GAMESPEED_ONLINE，CostMultiplier=50）355 锤 → 310 锤
+--   ⇒ 标准速度基准值 710 → 620（620 × 50% = 310）
+--   高德院是 XP1 奇观：没有 XP1 时这一行是 no-op，不影响其它环境
+UPDATE Buildings SET Cost=620 WHERE BuildingType='BUILDING_KOTOKU_IN';
+UPDATE Buildings SET Cost=620 WHERE BuildingType='BUILDING_MONT_ST_MICHEL';
+
+-- 2026/12/14 高德院：此城信仰值 +20% → +25%
+--   原修正器 KOTOKU_ADDFAITHYIELD = MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_MODIFIER
+--   （YieldType=YIELD_FAITH，Amount=20；与鲁尔山谷 +20% 生产力是同一套类型）
+UPDATE ModifierArguments SET Value='25'
+WHERE ModifierId='KOTOKU_ADDFAITHYIELD' AND Name='Amount';

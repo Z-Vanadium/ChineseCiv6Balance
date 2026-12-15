@@ -34,3 +34,15 @@ SET RangedCombat = MAX(COALESCE(RangedCombat, 0), COALESCE(Combat, 0) - 10),
 WHERE UnitType IN (SELECT UnitType FROM CCB_LATE_RANGED);
 
 DROP TABLE CCB_LATE_RANGED;
+
+--==============================================================================================
+-- 2026-12-15 现代 UU 数值微调（用户需求，跟着上面那次"后期远程化"一起做）
+--   ① 爱国军(阿根廷, BBG扩展) + 雪地猎兵(芬兰, BBG扩展)：近战/远程各 +3，对齐矿工军团
+--   ② 皇家骑警(加拿大)：远程 60 → 55（低于"近战-10"的 60 ⇒ 必须放在上面那条通用公式**之后**，
+--      否则会被 MAX() 重新顶回 60）
+--   ⚠ 必须写在本文件末尾：本文件 LoadOrder 100100，晚于 BBG_Expanded(100000)，
+--     这些扩展单位此时才存在（不装扩展时 UPDATE 命中 0 行，安全 no-op）
+--==============================================================================================
+UPDATE Units SET Combat = 83, RangedCombat = 73 WHERE UnitType = 'UNIT_LEU_GAUCHO';
+UPDATE Units SET Combat = 83, RangedCombat = 78 WHERE UnitType = 'UNIT_MER_SISSI';
+UPDATE Units SET RangedCombat = 55 WHERE UnitType = 'UNIT_CANADA_MOUNTIE';

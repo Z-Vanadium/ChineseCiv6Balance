@@ -29,7 +29,8 @@ UPDATE ModifierArguments SET Value='10' WHERE ModifierId='THRUST_BONUS_VS_MELEE'
 -- Jack the Ripper proposal (31/12/2020) to boost Naval Movement
 -- Base is 3, Resource cost / Maintenance is 1 in GS
 UPDATE Units SET BaseMoves=4 WHERE UnitType='UNIT_SUBMARINE';
-UPDATE Units SET BaseMoves=4 WHERE UnitType='UNIT_GERMAN_UBOAT';
+-- 2026-12-15 德国 U 型潜水艇基础移速再 +1（4 → 5，比同代潜艇的 4 快一格）
+UPDATE Units SET BaseMoves=5 WHERE UnitType='UNIT_GERMAN_UBOAT';
 -- Base is 4
 UPDATE Units SET BaseMoves=6 WHERE UnitType='UNIT_DESTROYER';
 -- Base is 3

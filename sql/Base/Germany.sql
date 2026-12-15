@@ -17,3 +17,7 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
 	('BBG_HUB_CULTURE_BOMB', 'CaptureOwnedTerritory', 0);
 INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
 	('TRAIT_CIVILIZATION_DISTRICT_HANSA', 'BBG_HUB_CULTURE_BOMB');
+
+-- 2026-12-15 德国 U 型潜水艇：解锁前置 电力(TECH_ELECTRICITY) → 蒸汽动力(TECH_STEAM_POWER)
+--   仅改 PrereqTech 一列；U 型潜水艇无 Unit_BuildingPrereqs / Units_XP2 附加条件（已查 DB），无需连带处理
+UPDATE Units SET PrereqTech = 'TECH_STEAM_POWER' WHERE UnitType = 'UNIT_GERMAN_UBOAT';
