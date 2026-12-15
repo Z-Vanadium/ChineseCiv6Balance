@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <GameInfo>
+	<!-- 2026-12-14 「侦查」单位动作的自绘图标（放大镜）
+	     生成器：tools\icons\gen_recon_icon.py（Pillow 绘制 → DXT5 .dds，透明底纯白 glyph）
+	     文件位置：data\icons\CCB_UnitCommand_ReconSpot@<size>.dds
+	     同时提供 4 的倍数(40/52)与 Civ6 惯用尺寸(38/50)：前者 DXT 块对齐最稳，后者照顾引擎按原尺寸精确查找。 -->
+	<IconTextureAtlases>
+		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="38"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@38.dds"/>
+		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="40"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@40.dds"/>
+		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="50"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@50.dds"/>
+		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="52"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@52.dds"/>
+		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="80"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@80.dds"/>
+		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="256" IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@256.dds"/>
+	</IconTextureAtlases>
+
 	<IconDefinitions>
 		<Row Name="ICON_POLICY_SIEGE" Atlas="ICON_ATLAS_POLICIES" Index="1"/>
 		<Row Name="ICON_POLICY_HARD_SHELL_EXPLOSIVES" Atlas="ICON_ATLAS_POLICIES" Index="1"/>
 		<Row Name="ICON_POLICY_TRENCH_WARFARE" Atlas="ICON_ATLAS_POLICIES" Index="1"/>
 		<Row Name="ICON_VICTORY_TRADITIONAL_DOMINATION" Atlas="ICON_ATLAS_VICTORIES" Index="3"/>
-	
+
 		<Row Name="ICON_GREATWORK_EUCLID"		Atlas="ICON_ATLAS_GREATWORKS"			Index="0"/>
 
 		<!-- 2026-10-14 强化堡垒（CCB_IMPROVEMENT_REINFORCED_FORT）：科技树/建造面板按 "ICON_" + 改良类型名取图标，
@@ -15,5 +28,8 @@
 		<Row Name="ICON_CCB_IMPROVEMENT_REINFORCED_FORT"			Atlas="ICON_ATLAS_UNIT_ACTIONS" Index="12"/>
 		<Row Name="ICON_IMPROVEMENT_CCB_IMPROVEMENT_REINFORCED_FORT"	Atlas="ICON_ATLAS_UNIT_ACTIONS" Index="12"/>
 		<Row Name="ICON_IMPROVEMENT_REINFORCED_FORT"				Atlas="ICON_ATLAS_UNIT_ACTIONS" Index="12"/>
-  	</IconDefinitions>                                                                
-</GameInfo>  
+
+		<!-- 2026-12-14 「侦查」动作图标 -->
+		<Row Name="ICON_CCB_UNITCOMMAND_RECONSPOT" Atlas="ICON_ATLAS_CCB_RECONSPOT" Index="0"/>
+	</IconDefinitions>
+</GameInfo>

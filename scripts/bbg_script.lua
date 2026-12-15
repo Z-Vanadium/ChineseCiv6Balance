@@ -4347,7 +4347,7 @@ end
 --         ④ 反查母舰：GetAirSlots()>0 的单位里找 GetAirUnits() 含该机的；失败再试 GetParentID()
 -- ===========================================================================
 local g_CarrierXpCache                 = {};      -- [playerID][unitID] = 上次记录的经验点数
-local CCB_CARRIER_XP_DEBUG             = false;   -- true = 每次结算打印一行
+local CCB_CARRIER_XP_DEBUG             = true;    -- ⚠ 临时开：v3 复测期打印"飞机得经验 N → 航母 +N/2"明细；稳定后改回 false
 local CCB_CARRIER_XP_LOCAL_PLAYER_ONLY = false;   -- 多人去重开关（若经验翻倍就改 true）
 local g_CarrierXpDiagDone              = false;   -- 能力探测只打印一次
 local CCB_unpack                       = unpack or table.unpack;
@@ -4409,33 +4409,35 @@ local function CCB_GrantXp(pUnit, iAmount)
 end
 
 -- 反查：这架舰载机现在停在谁身上（没停在任何航母上 → nil）
+--
+-- ⚠ 2026/12/14 v3 实测修正（Lua.log 能力探测实证）：
+--   gameplay 侧的 Unit 对象**没有** `GetAirSlots()` / `GetAirUnits()`（原版只在 UI 的
+--   UnitFlagManager 里调用它们）→ v2 的反查必然返回 nil，航母永远拿不到经验。
+--   改法：只用 gameplay 确定可用的 API
+--     ① `pAirUnit:GetX()/GetY()`（舰载机停在母舰格上）
+--     ② 同格己方单位里，用**数据层** `GameInfo.Units[type].AirSlots > 0` 判定"母舰"
+--     ③ `GetParentID()` 作为首选兜底（有些版本能直接拿到运输/母舰）
 local function CCB_GetCarrierOfAirUnit(pPlayer, pAirUnit)
-	local iAirID = CCB_TryMethod(pAirUnit, "GetID");
-	if (iAirID == nil) then return nil; end
-
-	for _, pUnit in pPlayer:GetUnits():Members() do
-		local iSlots, bSlotsOk = CCB_TryMethod(pUnit, "GetAirSlots");
-		if (bSlotsOk and iSlots ~= nil and iSlots > 0) then
-			local ok, tAir = pcall(function()
-				local bHas, tList = pUnit:GetAirUnits();
-				if (bHas and tList ~= nil) then return tList; end
-				return nil;
-			end);
-			if (ok and tAir ~= nil) then
-				for _, pStored in ipairs(tAir) do
-					if (CCB_TryMethod(pStored, "GetID") == iAirID) then
-						return pUnit;
-					end
-				end
-			end
-		end
-	end
-
-	-- 兜底：有些版本能直接拿到"父单位"（即运输/母舰）
 	local iParent = CCB_TryMethod(pAirUnit, "GetParentID");
 	if (iParent ~= nil and iParent >= 0) then
 		local pParent = pPlayer:GetUnits():FindID(iParent);
 		if (pParent ~= nil) then return pParent; end
+	end
+
+	local iX = CCB_TryMethod(pAirUnit, "GetX");
+	local iY = CCB_TryMethod(pAirUnit, "GetY");
+	if (iX == nil or iY == nil or iX < 0 or iY < 0) then return nil; end
+
+	for _, pUnit in pPlayer:GetUnits():Members() do
+		local iType = CCB_TryMethod(pUnit, "GetType");
+		if (iType ~= nil) then
+			local kInfo = GameInfo.Units[iType];
+			if (kInfo ~= nil and (kInfo.AirSlots or 0) > 0) then
+				local uX = CCB_TryMethod(pUnit, "GetX");
+				local uY = CCB_TryMethod(pUnit, "GetY");
+				if (uX == iX and uY == iY) then return pUnit; end
+			end
+		end
 	end
 	return nil;
 end
@@ -4454,8 +4456,34 @@ local function CCB_CarrierXpDiag(pUnit, playerID)
 		"unit.ChangeExperience=" .. tostring(CCB_HasMethod(pUnit, "ChangeExperience")),
 		"unit.GetAirSlots=" .. tostring(CCB_HasMethod(pUnit, "GetAirSlots")),
 		"unit.GetAirUnits=" .. tostring(CCB_HasMethod(pUnit, "GetAirUnits")),
+		"unit.GetX=" .. tostring(CCB_HasMethod(pUnit, "GetX")),
+		"unit.GetY=" .. tostring(CCB_HasMethod(pUnit, "GetY")),
+		"unit.GetParentID=" .. tostring(CCB_HasMethod(pUnit, "GetParentID")),
 	};
 	print("[CCB-CarrierXP] 能力探测 " .. table.concat(parts, " | "));
+
+	-- v3 追加：把"飞机坐标 + 该玩家所有 AirSlots>0 的单位坐标"打出来，
+	-- 一眼能看出"按同格找母舰"这条路在这台机器上通不通
+	local iAX = CCB_TryMethod(pUnit, "GetX");
+	local iAY = CCB_TryMethod(pUnit, "GetY");
+	local tCarriers = {};
+	local pPlayer = Players[playerID];
+	if (pPlayer ~= nil) then
+		for _, pU in pPlayer:GetUnits():Members() do
+			local iT = CCB_TryMethod(pU, "GetType");
+			if (iT ~= nil) then
+				local kInfo = GameInfo.Units[iT];
+				if (kInfo ~= nil and (kInfo.AirSlots or 0) > 0) then
+					table.insert(tCarriers, tostring(CCB_TryMethod(pU, "GetID")) .. ":" ..
+						tostring(kInfo.UnitType) .. "@" ..
+						tostring(CCB_TryMethod(pU, "GetX")) .. "," .. tostring(CCB_TryMethod(pU, "GetY")) ..
+						"(slots=" .. tostring(kInfo.AirSlots) .. ")");
+				end
+			end
+		end
+	end
+	print("[CCB-CarrierXP] 位置探测 飞机@" .. tostring(iAX) .. "," .. tostring(iAY) ..
+		" | AirSlots>0 单位: " .. (next(tCarriers) and table.concat(tCarriers, " ; ") or "无"));
 end
 
 -- 结算一架舰载机的经验增量：把一半转给它的航母
@@ -4490,6 +4518,27 @@ local function CCB_SyncCarrierXp(playerID, pAirUnit, bGrant)
 
 	local pCarrier = CCB_GetCarrierOfAirUnit(pPlayer, pAirUnit);
 	if (pCarrier == nil) then
+		-- v4 诊断：找不到母舰时，把"这架飞机是谁、在哪、ParentID 是什么、同玩家有哪些候选母舰"全打出来
+		--   （用于区分：①飞机在城市里基（本就不该给航母）②在航母上但坐标与母舰不同 ③ParentID 无效）
+		if (CCB_CARRIER_XP_DEBUG) then
+			local kInfo = CCB_GetUnitInfo(pAirUnit);
+			print("[CCB-CarrierXP] 找不到母舰 飞机=" .. tostring(iUnitID) ..
+				" 类型=" .. tostring(kInfo and kInfo.UnitType) ..
+				" @" .. tostring(CCB_TryMethod(pAirUnit, "GetX")) .. "," .. tostring(CCB_TryMethod(pAirUnit, "GetY")) ..
+				" ParentID=" .. tostring(CCB_TryMethod(pAirUnit, "GetParentID")) ..
+				" 增量=" .. tostring(iDelta));
+			for _, pU in pPlayer:GetUnits():Members() do
+				local iT = CCB_TryMethod(pU, "GetType");
+				if (iT ~= nil) then
+					local kI = GameInfo.Units[iT];
+					if (kI ~= nil and (kI.AirSlots or 0) > 0) then
+						print("[CCB-CarrierXP]   候选母舰 " .. tostring(kI.UnitType) ..
+							" id=" .. tostring(CCB_TryMethod(pU, "GetID")) ..
+							" @" .. tostring(CCB_TryMethod(pU, "GetX")) .. "," .. tostring(CCB_TryMethod(pU, "GetY")));
+					end
+				end
+			end
+		end
 		return;   -- 出击途中不在机库 → 缓存不动，等下一回合兜底重试
 	end
 
@@ -4505,14 +4554,23 @@ end
 
 function OnCCBCarrierXpCombat(attackerPlayerID, attackerUnitID, defenderPlayerID, defenderUnitID,
 		attackerDistrictID, defenderDistrictID)
-	local tSides = { { attackerPlayerID, attackerUnitID }, { defenderPlayerID, defenderUnitID } };
+	local tSides = { { "攻", attackerPlayerID, attackerUnitID }, { "守", defenderPlayerID, defenderUnitID } };
 	for _, tSide in ipairs(tSides) do
-		local pid = tSide[1];
-		local uid = tSide[2];
+		local sSide, pid, uid = tSide[1], tSide[2], tSide[3];
 		if (pid ~= nil and pid ~= NO_PLAYER and uid ~= nil and uid ~= NO_UNIT) then
 			local pPlayer = Players[pid];
 			if (pPlayer ~= nil) then
 				local pUnit = pPlayer:GetUnits():FindID(uid);
+				local kInfo = (pUnit ~= nil) and CCB_GetUnitInfo(pUnit) or nil;
+				-- v3 诊断：确认"战斗事件里的单位 ID 能否在 gameplay 的 GetUnits() 里找到"
+				--   （若这里出现 是否取到=false，说明存放在母舰/城里的飞机不可枚举 → 需要换反查路线）
+				if (CCB_CARRIER_XP_DEBUG) then
+					print("[CCB-CarrierXP] 战斗 " .. sSide .. " 玩家=" .. tostring(pid) ..
+						" 单位ID=" .. tostring(uid) ..
+						" 是否取到=" .. tostring(pUnit ~= nil) ..
+						" 类型=" .. tostring(kInfo and kInfo.UnitType) ..
+						" 空中=" .. tostring(kInfo ~= nil and kInfo.Domain == "DOMAIN_AIR"));
+				end
 				if (pUnit ~= nil and CCB_IsAirUnit(pUnit)) then
 					CCB_SyncCarrierXp(pid, pUnit, true);
 				end
@@ -4539,6 +4597,46 @@ function OnCCBCarrierXpTurnStart()
 					end
 				end
 			end);
+		end
+	end
+
+	-- v3/v4 诊断：每回合打印"本地玩家扫描概况 + 每架空中单位的位置与同格母舰"
+	--   → 用来判定"飞机与母舰是否同格"，决定 v4 反查路线
+	if (CCB_CARRIER_XP_DEBUG) then
+		local iLocal = Game.GetLocalPlayer();
+		local pLocal = (iLocal ~= nil and iLocal >= 0) and Players[iLocal] or nil;
+		if (pLocal ~= nil) then
+			local iAll, iAir = 0, 0;
+			for _, pU in pLocal:GetUnits():Members() do
+				iAll = iAll + 1;
+				if (CCB_IsAirUnit(pU)) then
+					iAir = iAir + 1;
+					local kA = CCB_GetUnitInfo(pU);
+					local iAX = CCB_TryMethod(pU, "GetX");
+					local iAY = CCB_TryMethod(pU, "GetY");
+					-- 同格上是否有 AirSlots>0 的单位（数据层判定）
+					local sSame = "";
+					for _, pC in pLocal:GetUnits():Members() do
+						local iCT = CCB_TryMethod(pC, "GetType");
+						if (iCT ~= nil) then
+							local kC = GameInfo.Units[iCT];
+							if (kC ~= nil and (kC.AirSlots or 0) > 0
+								and CCB_TryMethod(pC, "GetX") == iAX and CCB_TryMethod(pC, "GetY") == iAY) then
+								sSame = sSame .. " [" .. tostring(kC.UnitType) .. " id=" ..
+									tostring(CCB_TryMethod(pC, "GetID")) .. "]";
+							end
+						end
+					end
+					print("[CCB-CarrierXP] 空中单位 id=" .. tostring(CCB_TryMethod(pU, "GetID")) ..
+						" 类型=" .. tostring(kA and kA.UnitType) ..
+						" @" .. tostring(iAX) .. "," .. tostring(iAY) ..
+						" ParentID=" .. tostring(CCB_TryMethod(pU, "GetParentID")) ..
+						" 经验=" .. tostring(CCB_GetXp(pU)) ..
+						" 同格母舰=" .. ((sSame ~= "") and sSame or "无"));
+				end
+			end
+			print("[CCB-CarrierXP] 回合扫描 本地玩家=" .. tostring(iLocal) ..
+				" 单位数=" .. tostring(iAll) .. " 空中单位=" .. tostring(iAir));
 		end
 	end
 end
@@ -4581,6 +4679,9 @@ function Initialize()
 	-- 2026/10/16 CCB：舰载机交战 → 航母获得一半经验（见 OnCCBCarrierXpCombat）
 	GameEvents.OnCombatOccurred.Add(OnCCBCarrierXpCombat);
 	GameEvents.OnGameTurnStarted.Add(OnCCBCarrierXpTurnStart);
+	-- v3 启动确认（Lua.log 里能确认钩子确实挂上了；DEBUG 打开时才有诊断输出）
+	print("[CCB-CarrierXP] 已注册 OnCombatOccurred + OnGameTurnStarted（DEBUG=" ..
+		tostring(CCB_CARRIER_XP_DEBUG) .. "）");
 
 	GameEvents.CityConquered.Add(OnMacedonConqueredCity);
 
@@ -4721,3 +4822,279 @@ function Initialize()
 end
 
 Initialize();
+-- ============================================================================
+-- 2026/12/14 CCB 侦察兵火力引导（最终方案：Lua 驱动）
+--
+-- UI 侧（ui\replacements\unitpanel_bbg.lua）用
+--   UnitManager.RequestCommand(unit, UnitCommandTypes.EXECUTE_SCRIPT, { [UnitCommandTypes.PARAM_NAME] = "CCB_Command_ReconSpot" })
+-- 发命令；引擎转成同名 GameEvent，这里接住（第一方用例：CivRoyaleScenario_UnitCommands.lua）。
+--
+-- 数据侧（sql\Base\ReconSpotter.sql）只提供两个「接收能力」，各自挂一条 +2 / +3 战斗力修正器。
+-- 谁在什么范围内拥有这两个能力，全部由这里的 Lua 算：
+--   · 光环判定不能用声明式（REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES 认不出运行时授予的能力标签，实测无效）
+--   · 距离用 Map.GetPlotDistance；授予/撤销用 pUnit:GetAbility():ChangeAbilityCount()（两者均已实测可用）
+--
+-- ⚠ gameplay（GameCore）侧 API 与 UI 侧不是一套名字（docs\Civ6开发排坑实录.md §二十三）：
+--     位置用 GetX()/GetY()（没有 GetPlotId）；移动力用 ChangeMovesRemaining()（没有 SetMoves）。
+-- ============================================================================
+local CCB_SPOTTER_MARKER = "CCB_SPOTTER_MARK";	-- 值："R3"（游骑兵）/ "R4"（特种部队）
+local CCB_SPOTTER_X      = "CCB_SPOTTER_X";
+local CCB_SPOTTER_Y      = "CCB_SPOTTER_Y";
+
+local CCB_SPOTTER_RECEIVE = {
+	R3 = "ABILITY_CCB_SPOTTER_RECEIVE_2",	-- 游骑兵：攻城单位 +2
+	R4 = "ABILITY_CCB_SPOTTER_RECEIVE_3",	-- 特种部队：攻城单位/飞机 +3
+};
+local CCB_SPOTTER_RADIUS = {
+	R3 = 3,
+	R4 = 4,
+};
+-- 2026-12-14 扩档：散兵（R3 同档）也获得「侦查」动作；
+--   并且**自动覆盖其独特替代单位**（走 UnitReplaces，不硬编码 UU 名单）：
+--     印加 瓦拉卡(UNIT_INCA_WARAKAQ)→散兵、苏格兰高地兵→游骑兵、图勒雪橇→散兵 …
+-- 只生效一次 / 只取最大：全档位共用 ABILITY_CCB_SPOTTER_RECEIVE_2(+2) 与 _3(+3) 两个能力，
+--   由 CCB_RecomputeSpotterAuras 按 R4 优先于 R3 逐单位唯一确定，天然不叠加。
+local CCB_RECON_TIER_BY_BASE = {
+	UNIT_SKIRMISHER = "R3",	-- 散兵（中世纪，Machinery）
+	UNIT_RANGER     = "R3",	-- 游骑兵（工业）
+	UNIT_SPEC_OPS   = "R4",	-- 特种部队（原子能）
+};
+
+local CCB_RECON_UNIT_MARKER = {};
+do
+	for sBase, sTier in pairs(CCB_RECON_TIER_BY_BASE) do
+		CCB_RECON_UNIT_MARKER[sBase] = sTier;
+	end
+	local bOkReplace, sErr = pcall(function()
+		for row in GameInfo.UnitReplaces() do
+			local sTier = CCB_RECON_TIER_BY_BASE[row.ReplacesUnitType];
+			if sTier ~= nil then
+				CCB_RECON_UNIT_MARKER[row.CivUniqueUnitType] = sTier;
+			end
+		end
+	end);
+	if not bOkReplace then
+		print("[CCB] recon-spot: UnitReplaces scan failed " .. tostring(sErr));
+	end
+end
+
+-- 给单位设置成"只拥有 sWant 这一个接收能力"（sWant 可为 nil = 全部摘掉）
+-- 返回：sWant 施加上之后的实际 count（用于诊断"能力到底有没有挂上"）
+local function CCB_SetReceiveAbility(pUnit, sWant)
+	local pAbility = pUnit:GetAbility();
+	if pAbility == nil then
+		return nil, "no ability component";
+	end
+	for _, sAbility in pairs(CCB_SPOTTER_RECEIVE) do
+		local iCount = pAbility:GetAbilityCount(sAbility) or 0;
+		if sAbility == sWant then
+			if iCount <= 0 then
+				pAbility:ChangeAbilityCount(sAbility, 1);
+			end
+		elseif iCount > 0 then
+			pAbility:ChangeAbilityCount(sAbility, -iCount);
+		end
+	end
+	if sWant == nil then
+		return 0;
+	end
+	return (pAbility:GetAbilityCount(sWant) or 0);
+end
+
+local function CCB_IsSiegeUnit(pUnit)
+	local pInfo = GameInfo.Units[pUnit:GetType()];
+	return pInfo ~= nil and pInfo.PromotionClass == "PROMOTION_CLASS_SIEGE";
+end
+
+local function CCB_IsAirUnit(pUnit)
+	local pInfo = GameInfo.Units[pUnit:GetType()];
+	if pInfo == nil then
+		return false;
+	end
+	local sPC = pInfo.PromotionClass;
+	return sPC == "PROMOTION_CLASS_AIR_FIGHTER" or sPC == "PROMOTION_CLASS_AIR_BOMBER";
+end
+
+-- 重算某个玩家的全部光环（每次单位移动 / 回合开始 / 执行侦查 都会调用）
+-- 2026-12-14 加了诊断日志：spotters 数量、每个候选单位的距离与决策、施放后回读的 count
+function CCB_RecomputeSpotterAuras(iPlayer)
+	local pPlayer = Players[iPlayer];
+	if pPlayer == nil then
+		return;
+	end
+	local pUnits = pPlayer:GetUnits();
+	if pUnits == nil then
+		return;
+	end
+
+	-- ① 收集"已侦查且没动过"的观察者；动过的顺手清掉标记（= 引导失效，需重新侦查）
+	local tSpotters = {};
+	for _, pUnit in pUnits:Members() do
+		local bOk, sErr = pcall(function()
+			local sMarker = pUnit:GetProperty(CCB_SPOTTER_MARKER);
+			if sMarker == nil then
+				return;
+			end
+			local iX = pUnit:GetProperty(CCB_SPOTTER_X);
+			local iY = pUnit:GetProperty(CCB_SPOTTER_Y);
+			if iX == nil or iY == nil or iX ~= pUnit:GetX() or iY ~= pUnit:GetY() then
+				pUnit:SetProperty(CCB_SPOTTER_MARKER, nil);
+				pUnit:SetProperty(CCB_SPOTTER_X, nil);
+				pUnit:SetProperty(CCB_SPOTTER_Y, nil);
+				print("[CCB] aura: spotter moved, mark cleared");
+				return;
+			end
+			if CCB_SPOTTER_RECEIVE[sMarker] ~= nil then
+				table.insert(tSpotters, {
+					x = iX,
+					y = iY,
+					radius = CCB_SPOTTER_RADIUS[sMarker] or 0,
+					receive = CCB_SPOTTER_RECEIVE[sMarker],
+				});
+			end
+		end);
+		if not bOk then
+			print("[CCB] aura: spotter scan error " .. tostring(sErr));
+		end
+	end
+
+	if #tSpotters > 0 then
+		print("[CCB] aura p=" .. tostring(iPlayer) .. " spotters=" .. tostring(#tSpotters)
+			.. " dist_fn=" .. tostring(type(Map.GetPlotDistance)));
+	end
+
+	-- ② 逐单位决定该不该有加成：先算 +3（特种部队），再算 +2（游骑兵）⇒ 重叠只取最大
+	for _, pUnit in pUnits:Members() do
+		local bOk, sErr = pcall(function()
+			local bSiege = CCB_IsSiegeUnit(pUnit);
+			local bAir = CCB_IsAirUnit(pUnit);
+			if not (bSiege or bAir) then
+				return;	-- 非候选单位直接跳过，避免刷日志
+			end
+
+			local sWant = nil;
+			local sWhy = "none";
+			if #tSpotters > 0 then
+				local iUx = pUnit:GetX();
+				local iUy = pUnit:GetY();
+				-- 先看 +3
+				for _, t in ipairs(tSpotters) do
+					if t.receive == CCB_SPOTTER_RECEIVE.R4 then
+						local iD = Map.GetPlotDistance(iUx, iUy, t.x, t.y);
+						if iD <= t.radius then
+							sWant = t.receive;
+							sWhy = "R4 d=" .. tostring(iD);
+							break;
+						end
+					end
+				end
+				-- 没有 +3 时才看 +2（且只有攻城单位吃）
+				if sWant == nil and bSiege then
+					for _, t in ipairs(tSpotters) do
+						if t.receive == CCB_SPOTTER_RECEIVE.R3 then
+							local iD = Map.GetPlotDistance(iUx, iUy, t.x, t.y);
+							if iD <= t.radius then
+								sWant = t.receive;
+								sWhy = "R3 d=" .. tostring(iD);
+								break;
+							end
+						end
+					end
+				end
+			end
+
+			local iAfter, sApplyErr = CCB_SetReceiveAbility(pUnit, sWant);
+			if sWant ~= nil then
+				print("[CCB] aura unit=" .. tostring(GameInfo.Units[pUnit:GetType()].UnitType)
+					.. " id=" .. tostring(pUnit:GetID())
+					.. " " .. sWhy
+					.. " want=" .. tostring(sWant)
+					.. " countAfter=" .. tostring(iAfter)
+					.. (sApplyErr and (" applyErr=" .. tostring(sApplyErr)) or ""));
+			end
+		end);
+		if not bOk then
+			print("[CCB] aura: unit error " .. tostring(sErr));
+		end
+	end
+end
+
+function CCB_RecomputeAllSpotters()
+	for _, iPlayer in ipairs(PlayerManager.GetAliveIDs()) do
+		pcall(CCB_RecomputeSpotterAuras, iPlayer);
+	end
+end
+
+-- ── 执行「侦查」动作 ──────────────────────────────────────────────────────────
+function OnCCBReconSpotCommand(eOwner, iUnitID, kParameters)
+	local bOk, sErr = pcall(function()
+		local pPlayer = Players[eOwner];
+		if pPlayer == nil then
+			print("[CCB] recon-spot: player nil");
+			return;
+		end
+		local pUnit = pPlayer:GetUnits():FindID(iUnitID);
+		if pUnit == nil then
+			print("[CCB] recon-spot: unit nil");
+			return;
+		end
+		local pUnitInfo = GameInfo.Units[pUnit:GetType()];
+		if pUnitInfo == nil then
+			print("[CCB] recon-spot: unit info nil");
+			return;
+		end
+		local sMarker = CCB_RECON_UNIT_MARKER[pUnitInfo.UnitType];
+		if sMarker == nil then
+			print("[CCB] recon-spot: not a spotter -> " .. tostring(pUnitInfo.UnitType));
+			return;
+		end
+
+		pUnit:SetProperty(CCB_SPOTTER_MARKER, sMarker);
+		pUnit:SetProperty(CCB_SPOTTER_X, pUnit:GetX());
+		pUnit:SetProperty(CCB_SPOTTER_Y, pUnit:GetY());
+
+		-- 结束该单位本回合（gameplay 侧只有 ChangeMovesRemaining）
+		local iMoves = pUnit:GetMovesRemaining() or 0;
+		if iMoves > 0 then
+			pUnit:ChangeMovesRemaining(-iMoves);
+		end
+
+		CCB_RecomputeSpotterAuras(eOwner);
+
+		-- 场上飘字（可选，失败不影响功能）
+		pcall(function()
+			local kMessage = {
+				MessageType = 0,
+				MessageText = Locale.Lookup("LOC_CCB_UNITCOMMAND_RECONSPOT_NAME"),
+				PlotX = pUnit:GetX(),
+				PlotY = pUnit:GetY(),
+			};
+			if RevealedState ~= nil and RevealedState.VISIBLE ~= nil then
+				kMessage.Visibility = RevealedState.VISIBLE;
+			end
+			Game.AddWorldViewText(kMessage);
+		end);
+
+		print("[CCB] recon-spot " .. sMarker .. " -> " .. tostring(pUnitInfo.UnitType)
+			.. " @(" .. tostring(pUnit:GetX()) .. "," .. tostring(pUnit:GetY()) .. ")"
+			.. " readback=(" .. tostring(pUnit:GetProperty(CCB_SPOTTER_MARKER))
+			.. "," .. tostring(pUnit:GetProperty(CCB_SPOTTER_X))
+			.. "," .. tostring(pUnit:GetProperty(CCB_SPOTTER_Y)) .. ")");
+	end);
+	if not bOk then
+		print("[CCB] recon-spot handler error: " .. tostring(sErr));
+	end
+	return bOk;
+end
+GameEvents.CCB_Command_ReconSpot.Add(OnCCBReconSpotCommand);
+
+-- ── 触发重算的时机 ────────────────────────────────────────────────────────────
+-- ① 任何单位移动：观察者走开要撤掉加成、攻城单位走进范围要立刻拿到加成
+GameEvents.OnUnitMoved.Add(function(iPlayerID, iUnitID)
+	pcall(CCB_RecomputeSpotterAuras, iPlayerID);
+end);
+
+-- ② 每回合开始：全员重算一次（兜底，也为 AI 生效）
+GameEvents.OnGameTurnStarted.Add(function()
+	pcall(CCB_RecomputeAllSpotters);
+end);
