@@ -25,7 +25,17 @@ local g_mutateState  = {};  -- 记录 P5 用的城邦城与观察轮数
 -- ===========================================================================
 
 local function Log(code, msg)
-    print(TAG .. " " .. code .. " " .. tostring(msg));
+    if msg == nil then
+        print(TAG .. " " .. tostring(code));
+    else
+        print(TAG .. " " .. tostring(code) .. " " .. tostring(msg));
+    end
+end
+
+-- gameplay 侧没有 Game.GetTurn()（那是 UI 侧），回合数用 Game.GetCurrentGameTurn()
+local function SafeTurn()
+    local ok, t = pcall(function() return Game.GetCurrentGameTurn(); end);
+    return ok and t or "?"
 end
 
 -- 方法是否存在（pcall 取成员）
@@ -259,10 +269,10 @@ local function ProbeUnits(playerID)
     end);
 end
 
-local function ProbeReadOnly()
+local function ProbeReadOnlyInner()
     Log("=== 只读探针开始 ===");
     Log("SEED", "Game.GetLocalPlayer()=" .. tostring(Game.GetLocalPlayer()) ..
-        " 当前回合=" .. tostring(Game.GetTurn()));
+        " 当前回合=" .. tostring(SafeTurn()));
 
     ProbeWorldBuilder();
     ProbePlayerManagerAPIs();
@@ -278,20 +288,23 @@ local function ProbeReadOnly()
         return;
     end
 
-    ProbePlayer(localID);
+    local okP, errP = pcall(ProbePlayer, localID);
+    if not okP then Log("ERR", "ProbePlayer(本地) 出错: " .. tostring(errP)); end
 
     -- 本地玩家首都（CityBuildQueue / 建筑 / 区域 方法探针）
     local okCities, cities = pcall(function() return Players[localID]:GetCities(); end);
     if okCities and cities ~= nil then
         local cap = cities:GetCapitalCity();
         if cap ~= nil then
-            ProbeCity(localID, cap, "P2CITY-LOCAL");
+            local okC, errC = pcall(ProbeCity, localID, cap, "P2CITY-LOCAL");
+            if not okC then Log("ERR", "ProbeCity(本地首都) 出错: " .. tostring(errC)); end
         else
             Log("P2CITY-LOCAL", "本地玩家没有首都");
         end
     end
 
-    ProbeUnits(localID);
+    local okU, errU = pcall(ProbeUnits, localID);
+    if not okU then Log("ERR", "ProbeUnits 出错: " .. tostring(errU)); end
 
     -- 所有城邦：宗主国 / 类型 / 可造清单
     local minorIDs = nil;
@@ -324,12 +337,14 @@ local function ProbeReadOnly()
             local pCS = Players[csID];
             if pCS ~= nil then
                 Log("P13", "---- 城邦 playerID=" .. tostring(csID) .. " ----");
-                ProbePlayer(csID);
+                local okP2, errP2 = pcall(ProbePlayer, csID);
+                if not okP2 then Log("ERR", "ProbePlayer(" .. tostring(csID) .. ") 出错: " .. tostring(errP2)); end
                 local okC, csCities = pcall(function() return pCS:GetCities(); end);
                 if okC and csCities ~= nil then
                     local csCap = csCities:GetCapitalCity();
                     if csCap ~= nil then
-                        ProbeCity(csID, csCap, "P6CITY-CS" .. tostring(csID));
+                        local okC2, errC2 = pcall(ProbeCity, csID, csCap, "P6CITY-CS" .. tostring(csID));
+                        if not okC2 then Log("ERR", "ProbeCity(" .. tostring(csID) .. ") 出错: " .. tostring(errC2)); end
                     else
                         Log("P6CITY-CS" .. tostring(csID), "该城邦没有首都（可能已被占领/未建城）");
                     end
@@ -339,6 +354,14 @@ local function ProbeReadOnly()
     end
 
     Log("=== 只读探针结束 ===");
+end
+
+-- 外层保护：任何一段出错都不影响已打印的内容，且把错误写进日志
+local function ProbeReadOnly()
+    local ok, err = pcall(ProbeReadOnlyInner);
+    if not ok then
+        Log("ERR", "只读探针被中断: " .. tostring(err));
+    end
 end
 
 -- ===========================================================================
@@ -441,7 +464,8 @@ local function OnTurnStarted(playerID)
         g_turnLogged = g_turnLogged + 1;
         if g_turnLogged <= 6 then
             Log("MUT", "第 " .. tostring(g_turnLogged) .. " 次 mutation 轮次");
-            MutateProbes();
+            local okM, errM = pcall(MutateProbes);
+            if not okM then Log("ERR", "MutateProbes 出错: " .. tostring(errM)); end
         end
     end
 end
