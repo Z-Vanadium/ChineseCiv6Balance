@@ -134,23 +134,41 @@ end
 -- ===========================================================================
 -- 每帧（节流）盯城邦界面
 -- ===========================================================================
+local m_lastFingerprint = nil;   -- 状态指纹：只在变化时打印，避免刷日志
+
+local function CCB_Fingerprint(s)
+	if s == m_lastFingerprint then
+		return;
+	end
+	m_lastFingerprint = s;
+	print(CCB_CS_TAG .. " [诊断] " .. tostring(s));
+end
+
 local function CCB_Tick()
 	local pSingle = ContextPtr:LookUpControl("/InGame/CityStates/SingleCityState");
 	local pName   = ContextPtr:LookUpControl("/InGame/CityStates/CityStateName");
 
 	if pSingle == nil or pName == nil then
-		-- 城邦界面还没建（或本局没有 PartialScreen）→ 保持隐藏
+		-- 诊断：两条候选路径都试一下，看看哪条能取到控件
+		local pAlt  = ContextPtr:LookUpControl("/InGame/PartialScreens/CityStates/SingleCityState");
+		local pRoot = ContextPtr:LookUpControl("/InGame/CityStates");
+		CCB_Fingerprint(string.format("详情控件=nil pSingle=%s pName=%s 备用路径=%s 根=%s",
+			tostring(pSingle ~= nil), tostring(pName ~= nil), tostring(pAlt ~= nil), tostring(pRoot ~= nil)));
 		CCB_HidePanel();
 		return;
 	end
 
 	local detailShown = not pSingle:IsHidden();
 	if not detailShown then
+		CCB_Fingerprint("详情页未打开（SingleCityState 隐藏中）");
 		CCB_HidePanel();
 		return;
 	end
 
-	local csID = CCB_FindCityStateByName(pName:GetText());
+	local nameText = pName:GetText();
+	local csID = CCB_FindCityStateByName(nameText);
+	CCB_Fingerprint(string.format("详情页已打开 名称=[%s] 反查城邦=%d", tostring(nameText), csID));
+
 	if csID < 0 then
 		CCB_HidePanel();
 		return;
@@ -166,6 +184,9 @@ end
 
 local function CCB_OnUpdate()
 	m_frameCount = m_frameCount + 1;
+	if m_frameCount == 1 then
+		print(CCB_CS_TAG .. " [诊断] OnUpdate 首次被调用（SetUpdate 生效）");
+	end
 	if (m_frameCount % CCB_FRAME_THROTTLE) ~= 0 then
 		return;
 	end
@@ -187,5 +208,10 @@ else
 end
 
 ContextPtr:SetUpdate(CCB_OnUpdate);
+
+-- 诊断：这个上下文加载后默认是否隐藏（若隐藏，Update 可能不会跑）
+local okH, isHidden = pcall(function() return ContextPtr:IsHidden(); end );
+print(string.format("%s [诊断] 上下文 IsHidden=%s SetUpdate=%s",
+	CCB_CS_TAG, tostring(okH and isHidden or "?"), tostring(ContextPtr.SetUpdate ~= nil)));
 
 print(CCB_CS_TAG .. " 城邦外交干预面板（S1 第二版：轮询城邦界面，不碰原版文件）已加载");
