@@ -4755,5 +4755,26 @@
 		<Replace Tag="LOC_CCB_MOD_ADV_GUIDANCE_CS_PREVIEW" Language="en_US">
 			<Text>Advanced Guidance: +3 [ICON_Strength] Combat Strength</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_CS_DEFENSE_BUTTON" Language="en_US">
+			<Text>Fortify Defenses</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_DEFENSE_TOOLTIP" Language="en_US">
+			<Text>Diplomatic intervention: order this city-state to build or upgrade its walls (costs Diplomatic Favor). Suzerain only.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_DISTRICT_BUTTON" Language="en_US">
+			<Text>Develop District</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_DISTRICT_TOOLTIP" Language="en_US">
+			<Text>Diplomatic intervention: order this city-state to develop a district (costs Diplomatic Favor). Suzerain only.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_ARMY_BUTTON" Language="en_US">
+			<Text>Raise an Army</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_ARMY_TOOLTIP" Language="en_US">
+			<Text>Diplomatic intervention: order this city-state to raise military units (costs Diplomatic Favor). Suzerain only.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_NOT_SUZERAIN" Language="en_US">
+			<Text>Only this city-state's Suzerain may intervene diplomatically.</Text>
+		</Replace>
 </LocalizedText>
 </GameData>

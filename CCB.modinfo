@@ -388,6 +388,16 @@
 			<File>scripts/ccb_mobilesam_guard.lua</File>
 		</AddGameplayScripts>
 
+		<!-- 2026-12-16 城邦外交干预（宗主国干预城邦：巩固防线/发展区域/组建军队）探针 S0
+		     默认**只读**（CCB_CS_PROBE_MUTATE=false）；会改状态的 P4/P5/P10 只在单人测试存档里开。
+		     ⚠ 测完删除本块、<Files> 登记与 scripts/ccb_cs_probe.lua。 -->
+		<AddGameplayScripts id="CCB_CSProbe_Scripts">
+			<Properties>
+				<LoadOrder>16022</LoadOrder>
+			</Properties>
+			<File>scripts/ccb_cs_probe.lua</File>
+		</AddGameplayScripts>
+
 		<!-- 2026-09-19 撤销：泰姬陵「额外选择一个时代着力点」的 ReplaceUIScript（DedicationPopup 覆盖）已移除。
 		     原因：UI 多选可行、但引擎按时代硬算容量（黄金/黑暗=1、英雄=2），第 2 条 COMMEMORATE 被静默拒绝 → 实际只有 1 个生效（docs/Civ6开发排坑实录.md §十.5）。
 		     替代方案（完成奇观弹窗三选一 + PLAYER_HAS_GOLDEN_AGE 需求驱动开关）已在探针中全项验证，源码归档 tools/archive/HGProbe_v0.1/，待用户设计三选项数值后再并入。
@@ -1482,6 +1492,32 @@
 			</Properties>
 			<File>ui/replacements/ProductionPanel.xml</File>
 		</ImportFiles>
+
+		<!-- 2026-12-16 用户需求：城邦详情页「外交干预」三按钮（S1：按钮 + 宗主国判定 + 通道）
+		     ⚠ 两次失败记录（别再走回头路）：
+		       ① 同名覆盖 ui/replacements/CityStates.xml + ImportFiles → 压不过 DLC 的替换版，还弄坏原版界面；
+		       ② ReplaceUIScript 覆盖 CityStates 的 **Lua 上下文** → 与工坊 3830792693（CCB2/MPT 的
+		          IG_BCS_CityStates，用 BetterCityStates/CityStates_MPT.lua + 自带 CityStates.xml，
+		          其中 QuestIcon 被注释掉）冲突 → 原版 Lua 配 MPT 的 XML → CityStates.lua:877
+		          `kInst.QuestIcon nil`，城邦列表/使者功能全废。
+		     ⇒ 最终做法：**一个原版文件都不碰**。三个按钮放在我们自己的 UI 上下文
+		        `CCB_CSPanel_UI`（照泰姬陵弹窗那套 AddUserInterfaces），
+		        由 ui/ccb_cs_panel.lua 自己轮询 `/InGame/CityStates/SingleCityState` 判断是否显示，
+		        并用 UIManager:QueuePopup 显示在弹窗层（必盖在城邦面板上方）。 -->
+		<AddUserInterfaces id="CCB_CSPanel_UI">
+			<Properties>
+				<Context>InGame</Context>
+				<LoadOrder>16025</LoadOrder>
+			</Properties>
+			<File>ui/ccb_cs_panel.xml</File>
+			<File>ui/ccb_cs_panel.lua</File>
+		</AddUserInterfaces>
+		<AddGameplayScripts id="CCB_CSCmd_Scripts">
+			<Properties>
+				<LoadOrder>16023</LoadOrder>
+			</Properties>
+			<File>scripts/ccb_cs_intervention.lua</File>
+		</AddGameplayScripts>
 		<!-- 2026-10-15：科技树「工程」栏不显示堡垒 —— 走**官方挂载点**修，不做整份 UI 替换。
 		     原版 `Base\Assets\UI\TechAndCivicUnlockables.lua` 末尾有一句
 		         include("TechAndCivicUnlockables_", true);
@@ -1925,5 +1961,11 @@
 		<File>ui/ccb_nuke_lens.xml</File>
 		<File>ui/ccb_nuke_lens.lua</File>
 		<File>scripts/ccb_mobilesam_guard.lua</File>
+		<!-- 2026-12-16 城邦外交干预 探针（S0，默认只读；测完删除） -->
+		<File>scripts/ccb_cs_probe.lua</File>
+		<!-- 2026-12-16 城邦外交干预 S1：三按钮面板（独立 UI 上下文，不碰原版文件）+ 玩法层接收端 -->
+		<File>scripts/ccb_cs_intervention.lua</File>
+		<File>ui/ccb_cs_panel.xml</File>
+		<File>ui/ccb_cs_panel.lua</File>
 	</Files>
 </Mod>

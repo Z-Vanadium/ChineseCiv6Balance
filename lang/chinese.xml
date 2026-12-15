@@ -9236,5 +9236,26 @@
 		<Replace Tag="LOC_CCB_MOD_ADV_GUIDANCE_CS_PREVIEW" Language="zh_Hans_CN">
 			<Text>高级制导：+3 [ICON_Strength] 战斗力</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_CS_DEFENSE_BUTTON" Language="zh_Hans_CN">
+			<Text>巩固防线</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_DEFENSE_TOOLTIP" Language="zh_Hans_CN">
+			<Text>外交干预：令该城邦修筑 / 升级城墙（消耗外交支持）。仅有宗主国可用。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_DISTRICT_BUTTON" Language="zh_Hans_CN">
+			<Text>发展区域</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_DISTRICT_TOOLTIP" Language="zh_Hans_CN">
+			<Text>外交干预：令该城邦发展区域（消耗外交支持）。仅有宗主国可用。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_ARMY_BUTTON" Language="zh_Hans_CN">
+			<Text>组建军队</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_ARMY_TOOLTIP" Language="zh_Hans_CN">
+			<Text>外交干预：令该城邦组建军事单位（消耗外交支持）。仅有宗主国可用。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_NOT_SUZERAIN" Language="zh_Hans_CN">
+			<Text>只有该城邦的宗主国才能进行外交干预。</Text>
+		</Replace>
 </LocalizedText>
 </GameData>
