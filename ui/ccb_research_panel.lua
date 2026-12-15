@@ -25,6 +25,9 @@ local BUILDING_ADV  = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE';	-- 只用来问价
 local PREREQ_TECHS  = { 'TECH_LASERS', 'TECH_GUIDANCE_SYSTEMS', 'TECH_ROCKETRY' };
 
 local m_isOpen = false;		-- 窗口当前是否打开（LaunchBar 按钮是开关）
+-- 乐观标记：玩家已点「立项」且 UI 侧校验通过，但 gameplay 尚未把属性写回来。
+-- 作用 = 让按钮**立刻**置灰（用户 2026-12-15 要的成功提示）；权威状态（st.founded）一到就被清掉。
+local m_pendingFound = false;
 
 local m_building = nil;
 do
@@ -139,9 +142,19 @@ local function RefreshLabels(st)
 	Controls.CCBResCost:SetText(costTxt);
 
 	-- 状态行 + 立项按钮
-	local canFound = (st.charges >= 1) and st.techsOk and (not st.founded) and st.affordable;
-	local statusText;
+	-- ★ 2026-12-15 用户要求：点「立项」且请求被受理后，按钮**马上置灰**当作成功提示。
+	--   但立项的权威结算在 gameplay（异步），属性要下一帧才回来 —— 所以用"乐观置灰"
+	--   m_pendingFound：玩家点了且 UI 侧校验通过就先把按钮灰掉 + 显示「已立项」，
+	--   等 gameplay 的属性回来（st.founded）再以真实状态为准；
+	--   若整整一个回合都没被确认（请求被拒/丢失），OnTurnBegin 会把按钮恢复可点并记日志。
 	if st.founded then
+		m_pendingFound = false;		-- 权威状态已确认 → 撤掉乐观标记
+	end;
+	local foundedNow = (st.founded or m_pendingFound);
+
+	local canFound = (st.charges >= 1) and st.techsOk and (not foundedNow) and st.affordable;
+	local statusText;
+	if foundedNow then
 		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_FOUNDED');
 	elseif st.charges < 1 then
 		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_CHARGE');
@@ -211,19 +224,30 @@ local function OnFound()
 	kParameters.gold        = st.cost;		-- 金价由引擎报价给出（受折价影响），gameplay 只做区间校验
 	UI.RequestPlayerOperation(st.playerID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
 	UI.PlaySound('Purchase_With_Gold');
-	Log(string.format('已发立项请求：player=%s 金价=%s（金币与次数由 gameplay 侧结算）',
+
+	-- ★ 立刻置灰（乐观）：请求已发出且 UI 侧校验通过 → 先把按钮灰掉并显示「已立项」，
+	--   给玩家明确反馈；gameplay 那边写回属性后再以真实状态为准（见 RefreshLabels 的
+	--   m_pendingFound 逻辑与 OnTurnBegin 的兜底回退）。
+	m_pendingFound = true;
+	Log(string.format('已发立项请求：player=%s 金价=%s（金币与次数由 gameplay 侧结算）；按钮已置灰等待确认',
 		tostring(st.playerID), tostring(st.cost)));
 
-	-- 不关窗口：让玩家看到状态变化；gameplay 那边的属性是异步写回来的，
-	-- 本回合内可能还显示旧状态，下回合开始（或重新开关一次窗口）就会刷新成「已立项」。
+	-- 不关窗口：让玩家看到按钮变灰 + 状态行变化
 	RefreshLabels(GetState());
 end;
 
 -- ---------------------------------------------------------------- 触发
 -- 窗口开着时，每回合开始刷新一次（金价 / 科技进度 / 立项状态都会变）
 local function OnTurnBegin()
+	local st = GetState();
+	-- 兜底回退：乐观置灰后整整一个回合都没等到 gameplay 的确认（请求被拒/丢失）
+	-- → 把按钮恢复可点并记一笔，免得玩家以为已经立项了却看不到项目
+	if m_pendingFound and st ~= nil and not st.founded then
+		m_pendingFound = false;
+		Log('⚠ 立项请求 1 回合内未被 gameplay 确认 → 按钮恢复可点（请查 [CCB-Res] 日志）');
+	end;
 	if m_isOpen then
-		RefreshLabels(GetState());
+		RefreshLabels(st);
 	end;
 end;
 
