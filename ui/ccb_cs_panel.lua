@@ -75,6 +75,52 @@ local function CCB_SendCommand(command:string)
 end
 
 -- ===========================================================================
+-- 定位：把按钮栈放在「原版 征兵 按钮正下方」的绝对屏幕坐标
+--   原版布局（Base / Expansion2 / MPT 三份 CityStates.xml 的详情页几何一致）：
+--     SlideAnim 右缘 = 屏幕右缘-1，顶 = 顶+27；Grid Offset=3,70；SingleViewStack Offset=1,80
+--     → SubMenu(和平战争/征兵) 顶 y = 177；两按钮 41 高、StackPadding -8 → 占到 y=251
+--   ⚠ 实测：用 Anchor="R,T" 时本上下文根尺寸不可靠，按钮被算到屏幕外 → 改用绝对坐标
+-- ===========================================================================
+local CCB_PANEL_OFFSET_RIGHT = 508;   -- 距屏幕右缘（对齐原版按钮左缘）
+local CCB_PANEL_OFFSET_TOP   = 251;   -- 接在「征兵」按钮下方
+
+local function CCB_PositionPanel()
+	if Controls == nil or Controls.CCB_CSButtonStack == nil then
+		return 0, 0;
+	end
+	local screenX, screenY = 0, 0;
+	local okSize, a, b = pcall(function()
+		local x, y = UIManager:GetScreenSizeVal();
+		return x, y;
+	end );
+	if okSize then
+		screenX, screenY = a or 0, b or 0;
+	end
+	local posX = screenX - CCB_PANEL_OFFSET_RIGHT;
+	local posY = CCB_PANEL_OFFSET_TOP;
+	pcall(function()
+		Controls.CCB_CSButtonStack:SetOffsetX(posX);
+		Controls.CCB_CSButtonStack:SetOffsetY(posY);
+	end );
+	return posX, posY;
+end
+
+-- 诊断用：打印按钮栈的几何信息（看它到底在不在屏幕上）
+local function CCB_GeometryDebug(tag:string)
+	if Controls == nil or Controls.CCB_CSButtonStack == nil then
+		return;
+	end
+	local ok, msg = pcall(function()
+		local st = Controls.CCB_CSButtonStack;
+		return string.format("size=%sx%s offset=%s,%s hidden=%s",
+			tostring(st:GetSizeX()), tostring(st:GetSizeY()),
+			tostring(st:GetOffsetX()), tostring(st:GetOffsetY()),
+			tostring(st:IsHidden()));
+	end );
+	print(string.format("%s [几何] %s %s", CCB_CS_TAG, tag, tostring(ok and msg or ("ERR:" .. tostring(msg)))));
+end
+
+-- ===========================================================================
 -- 显示 / 隐藏
 -- ===========================================================================
 local function CCB_ShowPanel(csPlayerID:number)
@@ -108,6 +154,10 @@ local function CCB_ShowPanel(csPlayerID:number)
 	Controls.CCB_CSDefenseButton:SetToolTipString(tipDefense);
 	Controls.CCB_CSDistrictButton:SetToolTipString(tipDistrict);
 	Controls.CCB_CSArmyButton:SetToolTipString(tipArmy);
+
+	-- 绝对定位（屏幕尺寸 - 508, 251）
+	local px, py = CCB_PositionPanel();
+	CCB_GeometryDebug(string.format("显示时 目标=(%s,%s)", tostring(px), tostring(py)));
 
 	-- 弹窗层：保证盖在城邦面板上方（照 ui/ccb_tajmahal_popup.lua 的显示方式）
 	ContextPtr:SetHide(false);
@@ -220,5 +270,15 @@ ContextPtr:SetUpdate(CCB_OnUpdate);
 
 print(string.format("%s [诊断] 上下文加载时 IsHidden=%s（已强制 SetHide(false)）SetUpdate=%s",
 	CCB_CS_TAG, tostring(okH and wasHidden or "?"), tostring(ContextPtr.SetUpdate ~= nil)));
+
+-- 诊断：载入时的屏幕尺寸与按钮栈几何
+do
+	local okS, ssx, ssy = pcall(function()
+		local a, b = UIManager:GetScreenSizeVal();
+		return a, b;
+	end );
+	print(string.format("%s [几何] 载入时 屏幕=%s x %s", CCB_CS_TAG, tostring(ssx), tostring(ssy)));
+	CCB_GeometryDebug("载入时");
+end
 
 print(CCB_CS_TAG .. " 城邦外交干预面板（S1 第二版：轮询城邦界面，不碰原版文件）已加载");

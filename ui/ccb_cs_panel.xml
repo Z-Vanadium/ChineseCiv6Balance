@@ -3,21 +3,19 @@
      三个按钮：巩固防线 / 发展区域 / 组建军队，浮在城邦详情页上（对应原版 SubMenu 里
      「和平战争 / 征兵」两个按钮的正下方）。
 
-     为什么不改原版 CityStates.xml：
-       CityStates.xml 在 Base / Expansion1 / Expansion2 里各有一份，模组的同名覆盖压不过 DLC 的替换版，
-       而且会弄坏原版城邦界面（实测：`Controls 上没有 CCB_CS*` + 原版 CityStates.lua:877 kInst.QuestIcon nil）。
-       ⇒ 改用**独立上下文**这套（与 ui/ccb_tajmahal_popup.xml 同款），由 citystates_ccb.lua
-         通过 LuaEvents.CCB_CSPanel_Show / _Hide 控制显隐。
+     为什么不改原版 CityStates.xml / 不抢 CityStates 的 Lua 上下文：
+       · Base / Expansion1 / Expansion2 各有一份 CityStates.xml，模组同名覆盖压不过 DLC 替换版；
+       · 玩家自己的 MPT 工具箱（工坊 3830792693）还换了这个上下文的 Lua + XML（QuestIcon 被注释），
+         我们去抢同一上下文会变成「原版 Lua 配 MPT 的 XML」→ 原版城邦列表每行抛错。
+       ⇒ 本文件是**独立上下文**（modinfo AddUserInterfaces id=CCB_CSPanel_UI），
+         ui/ccb_cs_panel.lua 自己轮询城邦界面状态并用 UIManager:QueuePopup 显示。
 
-     坐标推导（原版 DLC\Expansion2\UI\Replacements\CityStates.xml）：
-       SlideAnim  Anchor=R,T End=-1,27  Size=514,parent   → 面板右缘 = 屏幕右缘-1，顶 = 顶+27
-       Grid       Offset=3,70  Size=parent-55,parent-70     → 顶 = 27+70 = 97
-       SingleViewStack Offset=1,80                          → 顶 = 97+80 = 177
-       SubMenu（和平战争/征兵） Offset=1,0，按钮 41 高、StackPadding=-8 → 两个按钮占到 y=251
-       ⇒ 我们的 Stack 放 Offset=-508,251：正好接在征兵按钮下面、同宽 455、同款 Style
-     ⚠ 若别的模组挪动了原版布局，这三个按钮可能错位（不影响功能，报我调偏移）。 -->
+     ⚠ 坐标：不用 Anchor="R,T"（本上下文根控件尺寸不可靠，实测按钮跑到屏幕外看不见），
+       改成 Anchor="L,T" + 由 Lua 用 UIManager:GetScreenSizeVal() 算出绝对坐标
+       （见 ui/ccb_cs_panel.lua 的 CCB_PositionPanel）。
+     ⚠ 不能套 Style="FullScreenVignetteConsumer" 当底板：那个样式带 ConsumeMouse="1"，会把鼠标吃掉。 -->
 <Context>
-	<Stack ID="CCB_CSButtonStack" Anchor="R,T" Offset="-508,251" StackGrowth="Bottom" StackPadding="-8" Hidden="1">
+	<Stack ID="CCB_CSButtonStack" Anchor="L,T" Offset="0,0" StackGrowth="Bottom" StackPadding="-8" Hidden="1">
 		<GridButton ID="CCB_CSDefenseButton"  Size="455,41" Style="CityStateSubMenuButton" String="LOC_CCB_CS_DEFENSE_BUTTON"/>
 		<GridButton ID="CCB_CSDistrictButton" Size="455,41" Style="CityStateSubMenuButton" String="LOC_CCB_CS_DISTRICT_BUTTON"/>
 		<GridButton ID="CCB_CSArmyButton"     Size="455,41" Style="CityStateSubMenuButton" String="LOC_CCB_CS_ARMY_BUTTON"/>
