@@ -1,105 +1,411 @@
 --==============================================================================================
--- CCB 1.9：城邦外交干预 —— 玩法层（gameplay）接收端 · S1 阶段
+-- CCB 1.9：城邦外交干预 —— 玩法层（gameplay）· S2
 --
--- 链路（照 CCB 泰姬陵三选一的已验证写法）：
---   UI（城邦详情页三个按钮）
---     → UI.RequestPlayerOperation(本地玩家, PlayerOperations.EXECUTE_SCRIPT,
---           { OnStart='OnPlayerCommandSetObjectState', ccbCSCommand=…, csPlayerID=…, playerID=… })
---     → 本文件 GameEvents.OnPlayerCommandSetObjectState
+-- 用户 2026-12-16 定稿规则（S2 实现到「巩固防线」+「组建军队」；「发展区域」在 S3）：
+--   ① 三个按钮只在城邦详情页出现、只有宗主国可点（UI 侧已做；本文件再复核一次宗主国）
+--   ② 货币 = 外交支持，每次干预扣 1（COST_FAVOR，后续会加大；用修正器 CCB_MOD_CS_FAVOR_COST 实现）
+--   ③ 巩固防线：冷却 10 回合；城墙立刻出现；
+--        时代门控（用**玩家**时代 + **城邦**科技两道门槛）：
+--          古典(≥1)   → BUILDING_WALLS     (需 TECH_MASONRY)
+--          中世纪(≥2) → BUILDING_CASTLE    (需 TECH_CASTLES)
+--          文艺复兴(≥3)→ BUILDING_STAR_FORT (需 TECH_SIEGE_TACTICS)
+--        「钢铁城墙」= 科技 STEEL 给的城市防御（不是新建筑）：
+--        宗主国完成 TECH_STEEL 且城邦已有星形要塞 → 立刻把 CCB_MOD_CS_URBAN_DEFENSES
+--        挂到城邦玩家身上（照抄 STEEL_UNLOCK_URBAN_DEFENSES 的效果，DefenseValue=300）
+--   ④ 组建军队：冷却 10 回合；按**玩家**时代给 2 个近战单位（见 ARMY_BY_ERA）；
+--        我方赠送的单位不占城邦维护金 → 单位打 CCB_CS_GIFT 标记，每回合把维护金补给城邦
 --
--- S1 阶段只做「校验 + 打日志」，**不改任何游戏状态**。
--- 命令：'DEFENSE'（巩固防线）/ 'DISTRICT'（发展区域）/ 'ARMY'（组建军队）
---
--- 校验顺序（S2 起会在此基础上加扣费与执行）：
---   1. 参数完整（ccbCSCommand / csPlayerID）
---   2. 发起者 == params.playerID（防止伪造）
---   3. 目标确实是城邦玩家、城邦有城市
---   4. **请求者必须是该城邦的宗主国**（Players[cs]:GetInfluence():GetSuzerain() == ePlayer）
---      —— S0 探针已实测该 API 在 gameplay 侧可读
+-- 探针 S0 已实测可用的 API：GetInfluence():GetSuzerain() / Player:GetEra() / GetTechs():HasTech()
+-- GetTreasury():ChangeGoldBalance() / GetBuildQueue():CreateBuilding()+FinishProgress() /
+-- GetBuildings():HasBuilding() / Player:GetUnits():FindID() / unit:SetProperty() /
+-- Player:AttachModifierByID() / WorldBuilder.UnitManager():Create() / PlayerManager.GetAliveMinorIDs()
+-- 不可用（UI 专用）：Player:GetFavor()（⇒ 外交支持只由 UI 侧读取显示）、GetBuildQueue():CanProduce()
 --==============================================================================================
 
 local CCB_CS_TAG = "[CCB-CS]";
 
--- 城邦是否拥有城市 / 首都（S2 起会用到的公共小工具）
-local function CCB_GetCityStateCapital(csPlayerID)
-	local ok, pCS = pcall(function() return Players[csPlayerID]; end );
-	if not ok or pCS == nil then
-		return nil, nil;
-	end
-	local okC, pCities = pcall(function() return pCS:GetCities(); end );
-	if not okC or pCities == nil then
-		return pCS, nil;
-	end
-	local okCap, cap = pcall(function() return pCities:GetCapitalCity(); end );
-	if not okCap then
-		return pCS, nil;
-	end
-	return pCS, cap;
+local COST_FAVOR      = 1;    -- 每次干预扣多少外交支持（用户：暂定 1，后续加大）
+local WALL_COOLDOWN   = 10;   -- 「巩固防线」冷却回合
+local ARMY_COOLDOWN   = 10;   -- 「组建军队」冷却回合
+
+local PROP_WALL_TURN  = "CCB_CS_WALL_TURN";    -- 记在**城邦玩家**身上
+local PROP_ARMY_TURN  = "CCB_CS_ARMY_TURN";
+local PROP_GIFT_UNIT  = "CCB_CS_GIFT";         -- 记在**单位**身上（免维护费标记）
+local PROP_URBAN_DEF  = "CCB_CS_URBAN_DEF";    -- 记在城邦玩家身上（钢铁城墙已给过）
+
+-- 城墙三段：building / 需要的城邦科技 / 需要的玩家时代（0=远古 1=古典 2=中世纪 3=文艺复兴 …）
+local WALL_TIERS = {
+	{ building = "BUILDING_WALLS",     tech = "TECH_MASONRY",       era = 1 },
+	{ building = "BUILDING_CASTLE",    tech = "TECH_CASTLES",       era = 2 },
+	{ building = "BUILDING_STAR_FORT", tech = "TECH_SIEGE_TACTICS", era = 3 },
+};
+
+-- 按**玩家**时代给 2 个近战单位（索引 = Player:GetEra() 的值；S0 探针实测：远古=0、中世纪=2）
+local ARMY_BY_ERA = {
+	[0] = { "UNIT_WARRIOR",             "UNIT_WARRIOR" },              -- 远古：2 勇士
+	[1] = { "UNIT_SWORDSMAN",           "UNIT_WARRIOR" },              -- 古典：1 剑客 + 1 勇士
+	[2] = { "UNIT_MAN_AT_ARMS",         "UNIT_MAN_AT_ARMS" },          -- 中世纪：2 披甲战士
+	[3] = { "UNIT_MUSKETMAN",           "UNIT_MUSKETMAN" },            -- 文艺复兴：2 火枪手
+	[4] = { "UNIT_LINE_INFANTRY",       "UNIT_LINE_INFANTRY" },        -- 工业：2 线列步兵
+	[5] = { "UNIT_INFANTRY",            "UNIT_INFANTRY" },             -- 现代：2 步兵
+	[6] = { "UNIT_MECHANIZED_INFANTRY", "UNIT_MECHANIZED_INFANTRY" },  -- 原子能：2 机械化步兵
+	[7] = { "UNIT_MECHANIZED_INFANTRY", "UNIT_MECHANIZED_INFANTRY" },  -- 信息：同上
+	[8] = { "UNIT_MECHANIZED_INFANTRY", "UNIT_MECHANIZED_INFANTRY" },  -- 未来：同上
+};
+
+local function Log(s)
+	print(CCB_CS_TAG .. " " .. tostring(s));
 end
 
-local function CCB_GetSuzerain(csPlayerID)
+-- ===========================================================================
+-- 小工具
+-- ===========================================================================
+local function GetTurn()
+	local ok, t = pcall(function() return Game.GetCurrentGameTurn(); end );
+	return ok and t or 0;
+end
+
+local function GetSuzerain(csPlayerID)
 	local ok, pCS = pcall(function() return Players[csPlayerID]; end );
-	if not ok or pCS == nil then
-		return nil;
-	end
+	if not ok or pCS == nil then return nil end
 	local okS, suz = pcall(function() return pCS:GetInfluence():GetSuzerain(); end );
-	if not okS then
-		return nil;
-	end
+	if not okS then return nil end
 	return suz;
 end
 
+local function GetEra(playerID)
+	local ok, p = pcall(function() return Players[playerID]:GetEra(); end );
+	if ok and p ~= nil then return p end
+	return 0;
+end
+
+local function HasTech(playerID, techType)
+	local row = GameInfo.Technologies[techType];
+	if row == nil then return false end
+	local ok, res = pcall(function()
+		return Players[playerID]:GetTechs():HasTech(row.Index);
+	end );
+	return ok and res == true;
+end
+
+local function GetCapital(csPlayerID)
+	local ok, pCS = pcall(function() return Players[csPlayerID]; end );
+	if not ok or pCS == nil then return nil, nil end
+	local okC, cities = pcall(function() return pCS:GetCities(); end );
+	if not okC or cities == nil then return pCS, nil end
+	local okCap, cap = pcall(function() return cities:GetCapitalCity(); end );
+	if not okCap then return pCS, nil end
+	return pCS, cap;
+end
+
+local function HasBuilding(city, buildingType)
+	local row = GameInfo.Buildings[buildingType];
+	if row == nil or city == nil then return false end
+	local ok, res = pcall(function() return city:GetBuildings():HasBuilding(row.Index); end );
+	return ok and res == true;
+end
+
+local function GetPropInt(player, prop)
+	local ok, v = pcall(function() return player:GetProperty(prop); end );
+	if ok and type(v) == "number" then return v end
+	return nil;
+end
+
+local function SetPropInt(player, prop, value)
+	pcall(function() player:SetProperty(prop, value); end );
+end
+
+-- 扣外交支持：挂一次 CCB_MOD_CS_FAVOR_COST（Amount = -1）
+local function ChargeFavor(playerID)
+	local ok, err = pcall(function()
+		Players[playerID]:AttachModifierByID("CCB_MOD_CS_FAVOR_COST");
+	end );
+	if ok then
+		Log(string.format("已扣外交支持 %d（玩家=%d）", COST_FAVOR, playerID));
+		return true;
+	end
+	Log(string.format("⚠ 扣外交支持失败（玩家=%d）: %s", playerID, tostring(err)));
+	return false;
+end
+
+-- ===========================================================================
+-- 巩固防线：立刻建成下一段城墙
+-- ===========================================================================
+local function GrantBuilding(city, row)
+	if city == nil or row == nil then return false end
+
+	-- 主方案：进队列 + 立刻完工（探针 S0 已验证这两个 API 在 gameplay 可用）
+	local queue = nil;
+	pcall(function() queue = city:GetBuildQueue(); end );
+	if queue ~= nil then
+		pcall(function() queue:CreateBuilding(row.Index); end );
+		pcall(function() queue:FinishProgress(); end );
+		if HasBuilding(city, row.BuildingType) then
+			Log("城墙已建成（CreateBuilding + FinishProgress）: " .. row.BuildingType);
+			return true;
+		end
+	end
+
+	-- 兜底 1：CreateIncompleteBuilding(hash, plotIndex, 100)
+	local plotIndex = -1;
+	pcall(function()
+		local plot = Map.GetPlot(city:GetX(), city:GetY());
+		if plot ~= nil then plotIndex = plot:GetIndex(); end
+	end );
+	if queue ~= nil and plotIndex >= 0 then
+		pcall(function() queue:CreateIncompleteBuilding(row.Hash, plotIndex, 100); end );
+		if HasBuilding(city, row.BuildingType) then
+			Log("城墙已建成（CreateIncompleteBuilding）: " .. row.BuildingType);
+			return true;
+		end
+	end
+
+	-- 兜底 2：WorldBuilder 直接造（游戏实时库/编辑器脚本里用的那一套）
+	local okWb, wbRes = pcall(function()
+		local cm = WorldBuilder.CityManager();
+		local wbCity = cm:GetCity(city:GetOwner(), city:GetID());
+		if wbCity == nil then return "GetCity=nil" end
+		cm:CreateBuilding(wbCity, row.BuildingType, 100, plotIndex);
+		return "ok";
+	end );
+	if HasBuilding(city, row.BuildingType) then
+		Log("城墙已建成（WorldBuilder）: " .. row.BuildingType);
+		return true;
+	end
+	Log(string.format("⚠ 城墙未能建成：%s（WorldBuilder 返回 %s）", row.BuildingType, tostring(wbRes)));
+	return false;
+end
+
+local function DoDefense(ePlayer, csPlayerID, cap)
+	local turn = GetTurn();
+	local pCS = Players[csPlayerID];
+
+	-- 冷却
+	local lastTurn = GetPropInt(pCS, PROP_WALL_TURN);
+	if lastTurn ~= nil and (turn - lastTurn) < WALL_COOLDOWN then
+		Log(string.format("拒绝「巩固防线」：冷却中（剩余 %d 回合）", WALL_COOLDOWN - (turn - lastTurn)));
+		return false;
+	end
+
+	-- 找「下一段」城墙
+	local target, why = nil, nil;
+	local playerEra = GetEra(ePlayer);
+	for _, tier in ipairs(WALL_TIERS) do
+		local row = GameInfo.Buildings[tier.building];
+		if row ~= nil and not HasBuilding(cap, tier.building) then
+			if playerEra >= tier.era and HasTech(csPlayerID, tier.tech) then
+				target = row;
+			else
+				why = string.format("%s 需要 玩家时代≥%d（当前 %d）且城邦掌握 %s（当前 %s）",
+					tier.building, tier.era, playerEra, tier.tech, tostring(HasTech(csPlayerID, tier.tech)));
+			end
+			break   -- 只看第一个缺失的那一段
+		end
+	end
+
+	if target == nil then
+		Log("拒绝「巩固防线」：" .. tostring(why or "该城邦防线已完备（已到星形要塞，再等钢铁城墙）"));
+		return false;
+	end
+
+	-- 扣费 + 冷却 + 执行
+	ChargeFavor(ePlayer);
+	SetPropInt(pCS, PROP_WALL_TURN, turn);
+	local okBuild = GrantBuilding(cap, target);
+	Log(string.format("「巩固防线」%s：城邦=%d 目标=%s 回合=%d",
+		okBuild and "完成" or "失败", csPlayerID, target.BuildingType, turn));
+	return okBuild;
+end
+
+-- ===========================================================================
+-- 组建军队：按玩家时代送 2 个近战单位（不占城邦维护金）
+-- ===========================================================================
+-- 找一个能放单位的格子：先市中心，再四邻（尽量选城邦自己的地）
+local function PickSpawnPlot(cap, attempt)
+	local cx, cy = cap:GetX(), cap:GetY();
+	local offsets = {
+		{0, 0},
+		{0, -1}, {1, 0}, {0, 1}, {-1, 0},
+		{1, -1}, {1, 1}, {-1, 1}, {-1, -1},
+	};
+	local pick = offsets[((attempt - 1) % #offsets) + 1];
+	local ok, plot = pcall(function() return Map.GetPlot(cx + pick[1], cy + pick[2]); end );
+	if ok and plot ~= nil then
+		return plot;
+	end
+	return nil;
+end
+
+local function DoArmy(ePlayer, csPlayerID, cap)
+	local turn = GetTurn();
+	local pCS = Players[csPlayerID];
+
+	local lastTurn = GetPropInt(pCS, PROP_ARMY_TURN);
+	if lastTurn ~= nil and (turn - lastTurn) < ARMY_COOLDOWN then
+		Log(string.format("拒绝「组建军队」：冷却中（剩余 %d 回合）", ARMY_COOLDOWN - (turn - lastTurn)));
+		return false;
+	end
+
+	local era = GetEra(ePlayer);
+	local unitNames = ARMY_BY_ERA[era] or ARMY_BY_ERA[8];
+
+	ChargeFavor(ePlayer);
+	SetPropInt(pCS, PROP_ARMY_TURN, turn);
+
+	local spawned, failed = 0, 0;
+	for i, unitName in ipairs(unitNames) do
+		local row = GameInfo.Units[unitName];
+		if row == nil then
+			Log("⚠ 单位类型不存在: " .. tostring(unitName));
+			failed = failed + 1;
+		else
+			local plot = PickSpawnPlot(cap, i);
+			local okWb, p1, unitID = pcall(function()
+				return WorldBuilder.UnitManager():Create(row.Index, csPlayerID, plot);
+			end );
+			local unit = nil;
+			if okWb and unitID ~= nil then
+				local okF, u = pcall(function() return pCS:GetUnits():FindID(unitID); end );
+				if okF then unit = u end
+			end
+			if unit == nil then
+				-- 兜底：Player:GetUnits():Create
+				pcall(function()
+					local created = pCS:GetUnits():Create(row.Index, plot);
+					unit = created;
+				end );
+			end
+			if unit ~= nil then
+				pcall(function() unit:SetProperty(PROP_GIFT_UNIT, 1); end );
+				spawned = spawned + 1;
+			else
+				failed = failed + 1;
+				Log(string.format("⚠ 出兵失败: %s（WorldBuilder 返回 unitID=%s）", unitName, tostring(unitID)));
+			end
+		end
+	end
+
+	Log(string.format("「组建军队」完成：城邦=%d 时代=%d 成功=%d 失败=%d 回合=%d",
+		csPlayerID, era, spawned, failed, turn));
+	return spawned > 0;
+end
+
+-- ===========================================================================
+-- 命令入口（UI: UI.RequestPlayerOperation(EXECUTE_SCRIPT) → 这里）
+-- ===========================================================================
 local function OnCCBCSCommand(ePlayer, params)
 	if params == nil or params.ccbCSCommand == nil then
-		return;   -- 不是我们的命令（OnPlayerCommandSetObjectState 是共用事件）
+		return;   -- 共用事件，不是我们的命令
 	end
 
-	local command  = params.ccbCSCommand;
+	local command    = params.ccbCSCommand;
 	local csPlayerID = params.csPlayerID;
-	local turn = "?";
-	pcall(function() turn = Game.GetCurrentGameTurn(); end );
+	local turn       = GetTurn();
 
 	if csPlayerID == nil then
-		print(string.format("%s 拒绝：缺少 csPlayerID（命令=%s 发起者=%s 回合=%s）",
-			CCB_CS_TAG, tostring(command), tostring(ePlayer), tostring(turn)));
+		Log(string.format("拒绝：缺少 csPlayerID（命令=%s 发起者=%s 回合=%s）",
+			tostring(command), tostring(ePlayer), tostring(turn)));
 		return;
 	end
-
-	-- 2. 发起者校验
 	if params.playerID ~= nil and params.playerID ~= ePlayer then
-		print(string.format("%s 拒绝：playerID 不匹配（ePlayer=%s params.playerID=%s 命令=%s）",
-			CCB_CS_TAG, tostring(ePlayer), tostring(params.playerID), tostring(command)));
+		Log(string.format("拒绝：playerID 不匹配（ePlayer=%s params.playerID=%s）",
+			tostring(ePlayer), tostring(params.playerID)));
 		return;
 	end
 
-	-- 3. 目标校验
-	local pCS, cap = CCB_GetCityStateCapital(csPlayerID);
+	local pCS, cap = GetCapital(csPlayerID);
 	if pCS == nil then
-		print(string.format("%s 拒绝：城邦玩家不存在 cs=%s 命令=%s",
-			CCB_CS_TAG, tostring(csPlayerID), tostring(command)));
+		Log("拒绝：城邦玩家不存在 cs=" .. tostring(csPlayerID));
+		return;
+	end
+	if cap == nil then
+		Log("拒绝：城邦没有首都 cs=" .. tostring(csPlayerID));
 		return;
 	end
 
-	-- 4. 宗主国校验（服务端权威）
-	local suz = CCB_GetSuzerain(csPlayerID);
+	-- 宗主国复核（服务端权威，S0 探针已验证该 API 在 gameplay 可读）
+	local suz = GetSuzerain(csPlayerID);
 	local isSuzerain = (suz ~= nil and suz == ePlayer);
-
-	print(string.format("%s 收到命令 %s | 城邦=%s 城市=%s 宗主=%s 请求者=%s 是否宗主国=%s 回合=%s",
-		CCB_CS_TAG, tostring(command), tostring(csPlayerID),
-		tostring(cap ~= nil and cap:GetName() or "无首都"),
+	Log(string.format("收到命令 %s | 城邦=%s 城市=%s 宗主=%s 请求者=%s 是否宗主国=%s 回合=%s",
+		tostring(command), tostring(csPlayerID), tostring(cap:GetName()),
 		tostring(suz), tostring(ePlayer), tostring(isSuzerain), tostring(turn)));
-
 	if not isSuzerain then
-		print(string.format("%s 拒绝：请求者不是该城邦的宗主国（命令=%s 城邦=%s）",
-			CCB_CS_TAG, tostring(command), tostring(csPlayerID)));
+		Log("拒绝：请求者不是该城邦的宗主国");
 		return;
 	end
 
-	-- S1：校验通过，只记录，不执行
-	print(string.format("%s ✅ 校验通过（S1 阶段只记录不执行）命令=%s 城邦=%s",
-		CCB_CS_TAG, tostring(command), tostring(csPlayerID)));
+	if command == 'DEFENSE' then
+		DoDefense(ePlayer, csPlayerID, cap);
+	elseif command == 'ARMY' then
+		DoArmy(ePlayer, csPlayerID, cap);
+	elseif command == 'DISTRICT' then
+		Log("「发展区域」尚未实装（S3）—— 本次只记录，不做任何改动");
+	else
+		Log("未知命令: " .. tostring(command));
+	end
 end
 
 GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBCSCommand);
 
-print(CCB_CS_TAG .. " 城邦外交干预（S1：校验 + 日志）已注册 OnPlayerCommandSetObjectState");
+-- ===========================================================================
+-- 每回合维护：① 钢铁城墙（自动化）② 赠送单位军费补偿
+-- ===========================================================================
+local function DoUrbanDefensesFor(csPlayerID, pCS, cap)
+	local suz = GetSuzerain(csPlayerID);
+	if suz == nil or suz < 0 then return end
+	if GetPropInt(pCS, PROP_URBAN_DEF) ~= nil then return end            -- 已经给过
+	if not HasBuilding(cap, "BUILDING_STAR_FORT") then return end       -- 需要文艺复兴城墙
+	if not HasTech(suz, "TECH_STEEL") then return end                   -- 需要宗主国的钢铁科技
+
+	local ok = pcall(function() pCS:AttachModifierByID("CCB_MOD_CS_URBAN_DEFENSES"); end );
+	if ok then
+		SetPropInt(pCS, PROP_URBAN_DEF, 1);
+		Log(string.format("钢铁城墙：城邦=%d 已获得城市防御（宗主=%d 完成钢铁）", csPlayerID, suz));
+	else
+		Log(string.format("⚠ 钢铁城墙挂载失败：城邦=%d", csPlayerID));
+	end
+end
+
+local function DoGiftUnitCompensation(csPlayerID, pCS)
+	local okU, units = pcall(function() return pCS:GetUnits(); end );
+	if not okU or units == nil then return end
+
+	local total, count = 0, 0;
+	for _, unit in units:Members() do
+		local marked = false;
+		pcall(function() marked = (unit:GetProperty(PROP_GIFT_UNIT) == 1); end );
+		if marked then
+			local okT, typeIndex = pcall(function() return unit:GetType(); end );
+			local row = (okT and typeIndex ~= nil) and GameInfo.Units[typeIndex] or nil;
+			local m = (row ~= nil) and row.Maintenance or nil;
+			if type(m) == "number" and m > 0 then
+				total = total + m;
+			end
+			count = count + 1;
+		end
+	end
+
+	if total > 0 then
+		local okG = pcall(function() pCS:GetTreasury():ChangeGoldBalance(total); end );
+		if okG then
+			Log(string.format("军费补偿：城邦=%d 单位=%d 补 %d 金", csPlayerID, count, total));
+		end
+	end
+end
+
+local function OnTurnStarted()
+	local okIds, ids = pcall(function() return PlayerManager.GetAliveMinorIDs(); end );
+	if not okIds or ids == nil then return end
+
+	for _, csPlayerID in ipairs(ids) do
+		local pCS, cap = GetCapital(csPlayerID);
+		if pCS ~= nil then
+			pcall(DoUrbanDefensesFor, csPlayerID, pCS, cap);
+			pcall(DoGiftUnitCompensation, csPlayerID, pCS);
+		end
+	end
+end
+
+GameEvents.OnGameTurnStarted.Add(OnTurnStarted);
+
+Log("城邦外交干预（S2：巩固防线 + 组建军队 + 外交支持扣费 + 钢铁城墙 + 军费补偿）已注册");

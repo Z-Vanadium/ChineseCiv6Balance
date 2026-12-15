@@ -60,6 +60,12 @@ local function CCB_SendCommand(command:string)
 
 	UI.RequestPlayerOperation(localID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
 	CCB_Log(string.format("发送命令 %s → 城邦=%d（发起者=%d）", tostring(command), m_shownCS, localID));
+
+	-- 诊断：外交支持只有 UI 侧能读（gameplay 侧没有 Player:GetFavor）→ 在这里打一下，便于验证扣费
+	pcall(function()
+		local f = Players[localID]:GetFavor();
+		CCB_Log(string.format("点击时 外交支持=%s", tostring(f)));
+	end );
 end
 
 -- ===========================================================================
