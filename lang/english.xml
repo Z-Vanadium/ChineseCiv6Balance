@@ -4774,19 +4774,21 @@
 			<Text>Diplomatic intervention: order this city-state to raise military units (costs Diplomatic Favor). Suzerain only.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_NOT_SUZERAIN" Language="en_US">
-		</Replace>
 			<Text>Only this city-state's Suzerain may intervene diplomatically.</Text>
+		</Replace>
 		<!-- CCB Poplar Forest (2026-12-16): a desert woodland feature (desert / desert hills only) -->
 		<Replace Tag="LOC_FEATURE_CCB_POPLAR_NAME" Language="en_US">
 			<Text>Poplar Forest</Text>
 		</Replace>
-		<!-- CCB Poplar Wood (2026-12-16): luxury resource growing on Poplar Forest -->
-		<Replace Tag="LOC_RESOURCE_CCB_POPLAR_WOOD_NAME" Language="en_US">
-			<Text>Poplar Wood</Text>
+		<Replace Tag="LOC_CCB_CS_CHOOSER_TITLE" Language="en_US">
+			<Text>Which district should this city-state develop?</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_CHOOSER_CLOSE" Language="en_US">
+			<Text>Cancel</Text>
+		</Replace>
 		<!-- CCB 生漆（2026-12-16）：新树种奢侈资源 -->
 		<Replace Tag="LOC_RESOURCE_CCB_LACQUER_NAME" Language="en_US">
 			<Text>Lacquer</Text>
-		</Replace>
 		</Replace>
 </LocalizedText>
 </GameData>

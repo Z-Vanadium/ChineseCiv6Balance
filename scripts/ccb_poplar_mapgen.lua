@@ -15,18 +15,16 @@
 --     所以别的 MOD 也不可能把它放到草原上；这里再挡一次保证不误伤。
 --==============================================================================================
 local PROP_DONE = "CCB_Poplar_Spawned_v2"
--- ⚠ 标记名带版本号：上一版（只有胡杨林、没有资源那步）已经把 CCB_Poplar_Spawned 写进存档了，
---   不换名字的话旧存档读进来会直接 return、根本走不到「补种胡杨木资源」那一步。
---   重跑是安全的：摆特征前查 GetFeatureType()==-1、摆资源前查 GetResourceType()==-1。
+-- ⚠ 标记名带版本号：上一版把 CCB_Poplar_Spawned 写进存档了；不改名的话旧存档读进来会直接 return。
+--   重跑是安全的：摆特征前会查 GetFeatureType()==-1。
+--   （2026-12-16：胡杨木资源已按用户要求删除，脚本里那一步也一起去掉了。）
 
 -- 可调旋钮 -------------------------------------------------------------------------------------
 local POPLAR_PERCENT = 35      -- 沙漠地块里被胡杨林覆盖的比例（%）
-local RESOURCE_PERCENT = 35    -- 胡杨林地块里长出「胡杨木」奢侈资源（RESOURCE_CCB_POPLAR_WOOD）的比例（%）
 -- ----------------------------------------------------------------------------------------------
 
 local g_POPLAR = nil
 local g_DESERT, g_DESERT_HILLS = nil, nil
-local g_RESOURCE = nil          -- RESOURCE_CCB_POPLAR_WOOD 的 Index（没装就该资源时为 nil）
 
 local function InitIndexes()
 	if g_POPLAR == nil then
@@ -39,10 +37,6 @@ local function InitIndexes()
 		local t2 = GameInfo.Terrains["TERRAIN_DESERT_HILLS"]
 		if t1 == nil or t2 == nil then return false end
 		g_DESERT, g_DESERT_HILLS = t1.Index, t2.Index
-	end
-	if g_RESOURCE == nil then
-		local rrow = GameInfo.Resources["RESOURCE_CCB_POPLAR_WOOD"]
-		if rrow ~= nil then g_RESOURCE = rrow.Index end
 	end
 	return true
 end
@@ -62,15 +56,6 @@ local function AdjacentPoplarCount(plot)
 	local ok, n = pcall(function() return TerrainBuilder.GetAdjacentFeatureCount(plot, g_POPLAR) end)
 	if ok and type(n) == "number" then return n end
 	return 0
-end
-
--- 放资源：先试 ResourceBuilder（地图脚本上下文的写法，见 knowledge\Mangrove 的 Suk_ResourceGenerator），
--- 没有就试 plot:SetResource（GameCore 的写法）。两边都包 pcall —— 失败只是种不上，不影响胡杨林。
-local function SetResourceSafe(plot, resIdx)
-	local ok1, r1 = pcall(function() ResourceBuilder.SetResourceType(plot, resIdx, 1) end)
-	if ok1 and r1 ~= false then return true end
-	local ok2 = pcall(function() plot:SetResource(resIdx, 1) end)
-	return ok2
 end
 
 local function PlacePoplarForest()
@@ -104,7 +89,6 @@ local function PlacePoplarForest()
 
 	-- 3) 放置：邻接加权（成片成林，而不是棋盘格）+ 比例封顶
 	local placed = 0
-	local placedPlots = {}
 	for k = 1, nCand do
 		if (placed * 100) / nCand >= POPLAR_PERCENT then break end
 		local plot = candidates[k]
@@ -124,7 +108,6 @@ local function PlacePoplarForest()
 				local ok, done = pcall(function() return TerrainBuilder.SetFeatureType(plot, g_POPLAR) end)
 				if ok and done then
 					placed = placed + 1
-					placedPlots[#placedPlots + 1] = plot
 				end
 			end
 		end
@@ -133,22 +116,6 @@ local function PlacePoplarForest()
 	print(string.format("[CCB-Poplar] 沙漠候选 %d 块 → 种下胡杨林 %d 块（%.1f%%）",
 		nCand, placed, (placed * 100.0) / nCand))
 
-	-- 4) 「胡杨木」奢侈资源（RESOURCE_CCB_POPLAR_WOOD）：只在刚种好的胡杨林地块上补种一部分
-	--    （原版资源是地图生成期摆的，那会儿还没有胡杨林 → 只能这里种）
-	if g_RESOURCE ~= nil and placed > 0 then
-		local nRes = 0
-		for k = 1, #placedPlots do
-			if (nRes * 100) / placed >= RESOURCE_PERCENT then break end
-			local plot = placedPlots[k]
-			if plot:GetResourceType() == -1 then
-				if SetResourceSafe(plot, g_RESOURCE) then
-					nRes = nRes + 1
-				end
-			end
-		end
-		print(string.format("[CCB-Poplar] 胡杨木资源：%d / %d 块胡杨林（%.1f%%）",
-			nRes, placed, (nRes * 100.0) / math.max(placed, 1)))
-	end
 	return true
 end
 

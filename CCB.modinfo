@@ -1267,22 +1267,7 @@
 			</Properties>
 			<File>scripts/ccb_poplar_mapgen.lua</File>
 		</AddGameplayScripts>
-		<!-- CCB 胡杨木（2026-12-16 · 奢侈资源 RESOURCE_CCB_POPLAR_WOOD）
-		     结构照抄 knowledge\C的资源扩展（HDResourceExpansion2）的 Base.sql：
-		       Types → TypeTags → Resources(奢侈/宜居4/频率2) → **只写 Resource_ValidFeatures（挂在
-		       FEATURE_CCB_POPLAR 上、不写地形行 → 只在胡杨林地块生成）** → Resource_YieldChanges
-		       → Improvement_ValidResources(林场，不砍树) → Resource_Harvests
-		     摆放：由 scripts/ccb_poplar_mapgen.lua 在种完胡杨林之后补种（原版生成器那时还看不到胡杨林）
-		     美术：ArtDefs/Resources.artdef（新）→ Clutter XrefName=CLUTTER_CCB_POPLAR_WOOD
-		           ArtDefs/Clutter.artdef 里的 CLUTTER_CCB_POPLAR_WOOD（复用 CCB_Poplar_01）
-		     图标：data/ccb_poplar_icons.xml + data/icons/CCB_RESOURCE_PoplarWood@*.dds -->
-		<UpdateDatabase id="CCB_PoplarResource">
-			<Properties>
-				<LoadOrder>11631</LoadOrder>
-			</Properties>
-			<File>sql/Base/CCB_Resource_Poplar.sql</File>
-		</UpdateDatabase>
-		<!-- CCB 生漆（2026-12-16 · 奢侈资源 RESOURCE_CCB_LACQUER）
+				<!-- CCB 生漆（2026-12-16 · 奢侈资源 RESOURCE_CCB_LACQUER）
 		     结构照 CCB 胡杨木那条：Types → TypeTags → Resources(奢侈/宜居4/频率3)
 		       → **只写 Resource_ValidTerrains（草原/平原/草原丘陵/平原丘陵，不挂特征）**
 		       → Resource_YieldChanges(金+2 锤+1) → Improvement_ValidResources(种植园) → Resource_Harvests
@@ -1467,12 +1452,7 @@
 		<File>data/icons/CCB_UnitCommand_ReconSpot@80.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 	</ImportFiles>
-	<!-- CCB 胡杨木奢侈资源图标（2026-12-16）—— 生成器 tools\icons\gen_poplar_wood_icon.py
-	     口径照 knowledge\C的资源扩展：每个资源要两条 IconDefinitions（ICON_RESOURCE_XXX + XXX） -->
-	<UpdateIcons id="CCB_PoplarIcons">
-		<File>data/ccb_poplar_icons.xml</File>
-	</UpdateIcons>
-	<!-- CCB 生漆资源图标（2026-12-16）—— 生成器 tools\icons\gen_lacquer_icon.py -->
+		<!-- CCB 生漆资源图标（2026-12-16）—— 生成器 tools\icons\gen_lacquer_icon.py -->
 	<UpdateIcons id="CCB_LacquerIcons">
 		<File>data/ccb_lacquer_icons.xml</File>
 	</UpdateIcons>
@@ -1484,15 +1464,7 @@
 		<File>data/icons/CCB_RESOURCE_Lacquer@80.dds</File>
 		<File>data/icons/CCB_RESOURCE_Lacquer@256.dds</File>
 	</ImportFiles>
-	<ImportFiles id="CCB_PoplarIconFiles">
-		<File>data/icons/CCB_RESOURCE_PoplarWood@38.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@40.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@50.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@52.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@80.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@256.dds</File>
-	</ImportFiles>
-		<!-- -->
+			<!-- -->
 		<ReplaceUIScript id="bbg_worldranking">
 			<Properties>
 			<LoadOrder>19998</LoadOrder>
@@ -2047,7 +2019,6 @@
 		<File>sql/Base/CCB_PlantedForest.sql</File>
 		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>sql/Base/CCB_Poplar.sql</File>
-		<File>sql/Base/CCB_Resource_Poplar.sql</File>
 		<File>scripts/ccb_legacycards.lua</File>
 		<File>scripts/ccb_planted_forest.lua</File>
 		<File>scripts/ccb_poplar_mapgen.lua</File>
@@ -2057,13 +2028,6 @@
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>ArtDefs/Landmarks.artdef</File>
-		<File>data/ccb_poplar_icons.xml</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@38.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@40.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@50.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@52.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@80.dds</File>
-		<File>data/icons/CCB_RESOURCE_PoplarWood@256.dds</File>
 		<File>sql/Base/CCB_Resource_Lacquer.sql</File>
 		<File>data/ccb_lacquer_icons.xml</File>
 		<File>data/icons/CCB_RESOURCE_Lacquer@38.dds</File>
