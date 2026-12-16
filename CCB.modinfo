@@ -1246,8 +1246,8 @@
 			<Properties>
 				<LoadOrder>100200</LoadOrder>
 			</Properties>
-		</UpdateDatabase>
 			<File>sql/Base/CCB_PlantedForestRules.sql</File>
+		</UpdateDatabase>
 		<!-- CCB 胡杨林（2026-12-16）：新特征 FEATURE_CCB_POPLAR → 沙漠里的树林
 		     · 规则整表复制 FEATURE_FOREST，**可放置地形只有 TERRAIN_DESERT / TERRAIN_DESERT_HILLS**
 		     · 摆放由 scripts/ccb_poplar_mapgen.lua 在开局做（仿 knowledge\Mangrove 的生成器结构，
@@ -1282,6 +1282,18 @@
 			</Properties>
 			<File>sql/Base/CCB_Resource_Poplar.sql</File>
 		</UpdateDatabase>
+		<!-- CCB 生漆（2026-12-16 · 奢侈资源 RESOURCE_CCB_LACQUER）
+		     结构照 CCB 胡杨木那条：Types → TypeTags → Resources(奢侈/宜居4/频率3)
+		       → **只写 Resource_ValidTerrains（草原/平原/草原丘陵/平原丘陵，不挂特征）**
+		       → Resource_YieldChanges(金+2 锤+1) → Improvement_ValidResources(种植园) → Resource_Harvests
+		     美术：ArtDefs/Clutter.artdef 的 CLUTTER_CCB_LACQUER（植株 = CCB_Lacquer_01，见 art\lacquer\）
+		           + ArtDefs/Resources.artdef 的 RESOURCE_CCB_LACQUER（Clutter XrefName）
+		     图标：data/ccb_lacquer_icons.xml + data/icons/CCB_RESOURCE_Lacquer@*.dds -->
+		<UpdateDatabase id="CCB_ResourceLacquer">
+			<Properties>
+				<LoadOrder>11632</LoadOrder>
+			</Properties>
+			<File>sql/Base/CCB_Resource_Lacquer.sql</File>
 		</UpdateDatabase>
 
 		<UpdateDatabase id="BBG_XP2_SecretSocieties">
@@ -1452,14 +1464,26 @@
 		<File>data/icons/CCB_UnitCommand_ReconSpot@40.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@50.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@52.dds</File>
-		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@80.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 	</ImportFiles>
 	<!-- CCB 胡杨木奢侈资源图标（2026-12-16）—— 生成器 tools\icons\gen_poplar_wood_icon.py
 	     口径照 knowledge\C的资源扩展：每个资源要两条 IconDefinitions（ICON_RESOURCE_XXX + XXX） -->
 	<UpdateIcons id="CCB_PoplarIcons">
 		<File>data/ccb_poplar_icons.xml</File>
 	</UpdateIcons>
+	<!-- CCB 生漆资源图标（2026-12-16）—— 生成器 tools\icons\gen_lacquer_icon.py -->
+	<UpdateIcons id="CCB_LacquerIcons">
+		<File>data/ccb_lacquer_icons.xml</File>
+	</UpdateIcons>
+	<ImportFiles id="CCB_LacquerIconFiles">
+		<File>data/icons/CCB_RESOURCE_Lacquer@38.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@40.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@50.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@52.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@80.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@256.dds</File>
+	</ImportFiles>
 	<ImportFiles id="CCB_PoplarIconFiles">
 		<File>data/icons/CCB_RESOURCE_PoplarWood@38.dds</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@40.dds</File>
@@ -1467,7 +1491,6 @@
 		<File>data/icons/CCB_RESOURCE_PoplarWood@52.dds</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@80.dds</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@256.dds</File>
-		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 	</ImportFiles>
 		<!-- -->
 		<ReplaceUIScript id="bbg_worldranking">
@@ -1556,10 +1579,24 @@
 		<AddUserInterfaces id="CCB_CSPanel_UI">
 			<Properties>
 				<Context>InGame</Context>
-				<LoadOrder>16025</LoadOrder>
+				<!-- LoadOrder 拉高：让本上下文晚于其它 InGame UI 注册，绘制顺序排在城邦 PartialScreen 之上
+				     （不能靠 QueuePopup —— 实测它会关掉 PartialScreen） -->
+				<LoadOrder>1000000</LoadOrder>
 			</Properties>
 			<File>ui/ccb_cs_panel.xml</File>
 			<File>ui/ccb_cs_panel.lua</File>
+		</AddUserInterfaces>
+		<!-- 2026-12-16 城邦外交干预 S3b：专业化区域建完后「自定义选择区域」的面板。
+		     打开方式仿 knowledge\城邦任务协商 的 Open()：
+		     QueuePopup(Low + RenderAtCurrentParent/InputAtCurrentParent/AlwaysVisibleInQueue) + ChangeParent 到 /InGame/Screens
+		     —— 不会把城邦 PartialScreen 关掉（不带参数的 QueuePopup(High) 会，S1 实测过）。 -->
+		<AddUserInterfaces id="CCB_CSChooser_UI">
+			<Properties>
+				<Context>InGame</Context>
+				<LoadOrder>1000001</LoadOrder>
+			</Properties>
+			<File>ui/ccb_cs_chooser.xml</File>
+			<File>ui/ccb_cs_chooser.lua</File>
 		</AddUserInterfaces>
 		<AddGameplayScripts id="CCB_CSCmd_Scripts">
 			<Properties>
@@ -1567,6 +1604,15 @@
 			</Properties>
 			<File>scripts/ccb_cs_intervention.lua</File>
 		</AddGameplayScripts>
+		<!-- 2026-12-16 城邦外交干预 S2 的数据层：两个「运行期由 Lua 挂到玩家身上」的修正器
+		     · CCB_MOD_CS_FAVOR_COST    扣外交支持（MODIFIER_PLAYER_ADD_FAVOR, Amount=-1）
+		     · CCB_MOD_CS_URBAN_DEFENSES 钢铁城墙＝STEEL 科技给的城市防御（DefenseValue=300） -->
+		<UpdateDatabase id="CCB_CSIntervention_DB">
+			<Properties>
+				<LoadOrder>16010</LoadOrder>
+			</Properties>
+			<File>sql/CCB_CityStateIntervention.sql</File>
+		</UpdateDatabase>
 		<!-- 2026-10-15：科技树「工程」栏不显示堡垒 —— 走**官方挂载点**修，不做整份 UI 替换。
 		     原版 `Base\Assets\UI\TechAndCivicUnlockables.lua` 末尾有一句
 		         include("TechAndCivicUnlockables_", true);
@@ -1998,22 +2044,19 @@
 		<File>sql/Base/CCB_ReinforcedFort.sql</File>
 		<File>sql/Base/CCB_MobileSam.sql</File>
 		<File>sql/Base/CCB_CarrierSupplyAura.sql</File>
-		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>sql/Base/CCB_PlantedForest.sql</File>
+		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>sql/Base/CCB_Poplar.sql</File>
 		<File>sql/Base/CCB_Resource_Poplar.sql</File>
-		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>scripts/ccb_legacycards.lua</File>
-		<File>scripts/ccb_poplar_mapgen.lua</File>
-		<File>scripts/ccb_poplar_mapgen.lua</File>
 		<File>scripts/ccb_planted_forest.lua</File>
+		<File>scripts/ccb_poplar_mapgen.lua</File>
 		<File>ArtDefs/Clutter.artdef</File>
-		<File>ArtDefs/Resources.artdef</File>
-		<File>ArtDefs/Resources.artdef</File>
 		<File>ArtDefs/Features.artdef</File>
+		<File>ArtDefs/Resources.artdef</File>
+		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>ArtDefs/Landmarks.artdef</File>
-		<File>ArtDefs/StrategicView.artdef</File>
 		<File>data/ccb_poplar_icons.xml</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@38.dds</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@40.dds</File>
@@ -2021,18 +2064,26 @@
 		<File>data/icons/CCB_RESOURCE_PoplarWood@52.dds</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@80.dds</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@256.dds</File>
-		<File>ArtDefs/Improvements.artdef</File>
+		<File>sql/Base/CCB_Resource_Lacquer.sql</File>
+		<File>data/ccb_lacquer_icons.xml</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@38.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@40.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@50.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@52.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@80.dds</File>
+		<File>data/icons/CCB_RESOURCE_Lacquer@256.dds</File>
 		<File>CCB_PlantedForestArt.dep</File>
 		<File>ui/ccb_nuke_lens.xml</File>
 		<File>ui/ccb_nuke_lens.lua</File>
 		<File>scripts/ccb_mobilesam_guard.lua</File>
 		<!-- 2026-12-16 城邦外交干预 探针（S0，默认只读；测完删除） -->
 		<File>scripts/ccb_cs_probe.lua</File>
-		<!-- 2026-12-16 城邦外交干预 S1：三按钮面板（独立 UI 上下文，不碰原版文件）+ 玩法层接收端 -->
-		<File>sql/CCB_CityStateIntervention.sql</File>
-		<File>sql/CCB_CityStateIntervention.sql</File>
+		<!-- 2026-12-16 城邦外交干预 S1/S2：三按钮面板（独立 UI 上下文，不碰原版文件）+ 玩法层 + 数据层 -->
 		<File>scripts/ccb_cs_intervention.lua</File>
+		<File>sql/CCB_CityStateIntervention.sql</File>
 		<File>ui/ccb_cs_panel.xml</File>
 		<File>ui/ccb_cs_panel.lua</File>
+		<File>ui/ccb_cs_chooser.xml</File>
+		<File>ui/ccb_cs_chooser.lua</File>
 	</Files>
 </Mod>

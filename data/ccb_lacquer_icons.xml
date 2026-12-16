@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameInfo>
+	<!-- CCB 生漆（奢侈资源 RESOURCE_CCB_LACQUER）图标 —— 2026-12-16
+	     生成器：tools\icons\gen_lacquer_icon.py（Pillow 画"一滴漆 + 底部割痕" → 未压缩 RGBA DDS）
+	     文件：data\icons\CCB_RESOURCE_Lacquer@<size>.dds（由 modinfo 的 ImportFiles 带进游戏）
+	     口径照 knowledge\C的资源扩展 的 Icon.xml：**每个资源两条** IconDefinitions
+	       —— 带 ICON_ 前缀的（图标名）+ 不带前缀的（资源名本身就是图标键）。 -->
+	<IconTextureAtlases>
+		<Row Name="ICON_ATLAS_CCB_LACQUER" IconSize="38"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_RESOURCE_Lacquer@38.dds"/>
+		<Row Name="ICON_ATLAS_CCB_LACQUER" IconSize="40"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_RESOURCE_Lacquer@40.dds"/>
+		<Row Name="ICON_ATLAS_CCB_LACQUER" IconSize="50"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_RESOURCE_Lacquer@50.dds"/>
+		<Row Name="ICON_ATLAS_CCB_LACQUER" IconSize="52"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_RESOURCE_Lacquer@52.dds"/>
+		<Row Name="ICON_ATLAS_CCB_LACQUER" IconSize="80"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_RESOURCE_Lacquer@80.dds"/>
+		<Row Name="ICON_ATLAS_CCB_LACQUER" IconSize="256" IconsPerRow="1" IconsPerColumn="1" Filename="CCB_RESOURCE_Lacquer@256.dds"/>
+	</IconTextureAtlases>
+	<IconDefinitions>
+		<Row Name="ICON_RESOURCE_CCB_LACQUER" Atlas="ICON_ATLAS_CCB_LACQUER" Index="0"/>
+		<Row Name="RESOURCE_CCB_LACQUER"      Atlas="ICON_ATLAS_CCB_LACQUER" Index="0"/>
+	</IconDefinitions>
+</GameInfo>
