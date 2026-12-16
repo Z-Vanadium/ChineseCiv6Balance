@@ -164,7 +164,7 @@
 			     → 结论：胡杨林上的林场用**原版伐木场**的外观，但走的是"胡杨林专属"这条规则。
 			     ⏳ 待做：专属「胡杨林场」模型（原木堆 + 树桩 + 木料架）—— 那是新 tilebase 资产，
 			        要新建 xlp/ast + Cook 到 `landmarks/…` 包，下一批做。做完只要把下面这个
-			        `<m_ElementName text="LM_LUMBER_MILL"/>` 换成新 landmark 名即可。
+			        `<m_ElementName text="LM_CCB_POPLAR_MILL"/>` 换成新 landmark 名即可。
 			     ==================================================================================================== -->
 			<Element>
 				<m_Fields>
@@ -186,7 +186,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="LM_LUMBER_MILL"/>
+										<m_ElementName text="LM_CCB_POPLAR_MILL"/>
 										<m_RootCollectionName text="Landmarks"/>
 										<m_ArtDefPath text="Landmarks.artdef"/>
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>

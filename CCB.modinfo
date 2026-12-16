@@ -1246,6 +1246,7 @@
 			<Properties>
 				<LoadOrder>100200</LoadOrder>
 			</Properties>
+		</UpdateDatabase>
 			<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<!-- CCB 胡杨林（2026-12-16）：新特征 FEATURE_CCB_POPLAR → 沙漠里的树林
 		     · 规则整表复制 FEATURE_FOREST，**可放置地形只有 TERRAIN_DESERT / TERRAIN_DESERT_HILLS**
@@ -1451,6 +1452,7 @@
 		<File>data/icons/CCB_UnitCommand_ReconSpot@40.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@50.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@52.dds</File>
+		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@80.dds</File>
 	</ImportFiles>
 	<!-- CCB 胡杨木奢侈资源图标（2026-12-16）—— 生成器 tools\icons\gen_poplar_wood_icon.py
@@ -1996,16 +1998,21 @@
 		<File>sql/Base/CCB_ReinforcedFort.sql</File>
 		<File>sql/Base/CCB_MobileSam.sql</File>
 		<File>sql/Base/CCB_CarrierSupplyAura.sql</File>
+		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>sql/Base/CCB_PlantedForest.sql</File>
 		<File>sql/Base/CCB_Poplar.sql</File>
 		<File>sql/Base/CCB_Resource_Poplar.sql</File>
 		<File>sql/Base/CCB_PlantedForestRules.sql</File>
 		<File>scripts/ccb_legacycards.lua</File>
 		<File>scripts/ccb_poplar_mapgen.lua</File>
+		<File>scripts/ccb_poplar_mapgen.lua</File>
 		<File>scripts/ccb_planted_forest.lua</File>
 		<File>ArtDefs/Clutter.artdef</File>
 		<File>ArtDefs/Resources.artdef</File>
+		<File>ArtDefs/Resources.artdef</File>
 		<File>ArtDefs/Features.artdef</File>
+		<File>ArtDefs/Improvements.artdef</File>
+		<File>ArtDefs/Landmarks.artdef</File>
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>data/ccb_poplar_icons.xml</File>
 		<File>data/icons/CCB_RESOURCE_PoplarWood@38.dds</File>
@@ -2022,6 +2029,7 @@
 		<!-- 2026-12-16 城邦外交干预 探针（S0，默认只读；测完删除） -->
 		<File>scripts/ccb_cs_probe.lua</File>
 		<!-- 2026-12-16 城邦外交干预 S1：三按钮面板（独立 UI 上下文，不碰原版文件）+ 玩法层接收端 -->
+		<File>sql/CCB_CityStateIntervention.sql</File>
 		<File>sql/CCB_CityStateIntervention.sql</File>
 		<File>scripts/ccb_cs_intervention.lua</File>
 		<File>ui/ccb_cs_panel.xml</File>

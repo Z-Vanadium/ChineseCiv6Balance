@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- ==========================================================================================
+     CCB 胡杨林场（LM_CCB_POPLAR_MILL）—— 2026-12-16
+
+     需求：胡杨林上的「林场」要有**我们自己的** 3D 改良模型（原来是借原版 LM_LUMBER_MILL）。
+     模型资产：`art\poplar_mill\`（程序化低模 404 三角：原木堆 3+2+1 + 树桩×2 + 木板堆 + 锯木架；
+               图集 512² 借 HDResourceExpansion2 的树皮/地面贴图改色重绘）
+       → Cook 产物 `Platforms\Windows\BLPs\landmarks\tilebases.blp`（**沿用原版包名**，按名合并）
+       → xlp 类 `TileBase`、条目名 `CCB_PoplarMill`
+
+     结构照 `knowledge\Savannah\ArtDefs\Landmarks.artdef`（他们给 IMPROVEMENT_PASTURE 加沙漠版
+     landmark 那套）与原版 `Base\ArtDefs\Landmarks.artdef` 的 LM_LUMBER_MILL：
+       · 根集合 Landmarks 里一条 `LM_CCB_POPLAR_MILL`
+       · 字段：FlattenTerrain=false、RotationType=ONLY_FIRST_60（照 Savannah，不压平地形、每格只用前 60° 朝向）
+       · 子集合 Eras → 一条 DEFAULT 时代条目（全时代通用），Asset = BLPEntryValue：
+           m_XLPClass=TileBase / m_XLPPath=CCB_PoplarMill.xlp / m_BLPPackage=landmarks/tilebases / m_LibraryName=TileBase
+
+     谁用它：`ArtDefs\Improvements.artdef` 里 `IMPROVEMENT_LUMBER_MILL` 的 `Lumbermill_Poplar` 条目
+             （SelectionRule = [FEATURE:FEATURE_CCB_POPLAR]，SelectionPriority = 100）→ Xref 指本 landmark。
+     ========================================================================================== -->
+<AssetObjects..ArtDefSet>
+	<m_Version>
+		<major>4</major>
+		<minor>0</minor>
+		<build>419</build>
+		<revision>755</revision>
+	</m_Version>
+	<m_TemplateName text="Landmarks"/>
+	<m_RootCollections>
+		<Element>
+			<m_CollectionName text="Districts"/>
+			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+		</Element>
+		<Element>
+			<m_CollectionName text="Landmarks"/>
+			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+			<Element>
+				<m_Fields>
+					<m_Values>
+						<Element class="AssetObjects..BoolValue">
+							<m_bValue>false</m_bValue>
+							<m_ParamName text="FlattenTerrain"/>
+						</Element>
+						<Element class="AssetObjects..StringValue">
+							<m_Value text="ONLY_FIRST_60"/>
+							<m_ParamName text="RotationType"/>
+						</Element>
+					</m_Values>
+				</m_Fields>
+				<m_ChildCollections>
+					<Element>
+						<m_CollectionName text="Eras"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="DEFAULT"/>
+										<m_RootCollectionName text="ArtEra"/>
+										<m_ArtDefPath text="Eras.artdef"/>
+										<m_CollectionIsLocked>false</m_CollectionIsLocked>
+										<m_TemplateName text=""/>
+										<m_ParamName text="Tag_Era"/>
+									</Element>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_PoplarMill"/>
+										<m_XLPClass text="TileBase"/>
+										<m_XLPPath text="CCB_PoplarMill.xlp"/>
+										<m_BLPPackage text="landmarks/tilebases"/>
+										<m_LibraryName text="TileBase"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="DEFAULT"/>
+										<m_RootCollectionName text="Culture"/>
+										<m_ArtDefPath text="Cultures.artdef"/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text=""/>
+										<m_ParamName text="Tag_Culture"/>
+									</Element>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="ANY"/>
+										<m_RootCollectionName text="AppealTags"/>
+										<m_ArtDefPath text="Appeal.artdef"/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text=""/>
+										<m_ParamName text="Tag_Appeal"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text=""/>
+										<m_ParamName text="SelectionRule"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.000000</m_fValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="Eras001"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+					</Element>
+				</m_ChildCollections>
+				<m_Name text="LM_CCB_POPLAR_MILL"/>
+				<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+			</Element>
+		</Element>
+		<Element>
+			<m_CollectionName text="ResourceTags"/>
+			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+		</Element>
+		<Element>
+			<m_CollectionName text="Globals"/>
+			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+		</Element>
+		<Element>
+			<m_CollectionName text="TerrainTags"/>
+			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+		</Element>
+	</m_RootCollections>
+</AssetObjects..ArtDefSet>
