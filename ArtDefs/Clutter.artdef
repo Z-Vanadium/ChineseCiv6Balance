@@ -403,7 +403,7 @@
 										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.42</m_fValue>
+										<m_fValue>0.075</m_fValue>
 										<m_ParamName text="Scale"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -456,7 +456,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..BLPEntryValue">
-										<m_EntryName text="CCB_Poplar_01"/>
+										<m_EntryName text="CCB_Poplar_02"/>
 										<m_XLPClass text="Landmark"/>
 										<m_XLPPath text="clutter.xlp"/>
 										<m_BLPPackage text="environment/clutter"/>
@@ -464,7 +464,7 @@
 										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.445</m_fValue>
+										<m_fValue>0.070</m_fValue>
 										<m_ParamName text="Scale"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -517,7 +517,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..BLPEntryValue">
-										<m_EntryName text="CCB_Poplar_01"/>
+										<m_EntryName text="CCB_Poplar_03"/>
 										<m_XLPClass text="Landmark"/>
 										<m_XLPPath text="clutter.xlp"/>
 										<m_BLPPackage text="environment/clutter"/>
@@ -525,7 +525,7 @@
 										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.395</m_fValue>
+										<m_fValue>0.077</m_fValue>
 										<m_ParamName text="Scale"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
@@ -1416,7 +1416,7 @@
 										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.350000</m_fValue>
+										<m_fValue>0.075</m_fValue>
 										<m_ParamName text="Scale"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
