@@ -1,20 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- ==========================================================================================
-     CCB 胡杨林场（LM_CCB_POPLAR_MILL）—— 2026-12-16（**逐字段照原版 LM_LUMBER_MILL 的 Era 条目抄**）
-
-     ⚠ 2026-12-16 用户实测「林场建好但模型看不见」。逐字段比对后改了三处**与原版/HDResourceExpansion2 不一致**的地方：
-        ① Eras 条目的 Tag_Era 引用：`m_TemplateName` 必须写 **Eras**（原来抄 Savannah 写成了 ""）、
-           `m_CollectionIsLocked` 要 **true** → 没有模板名很可能解析不到 Eras.artdef 的条
-        ② 字段 `FlattenTerrain` 原版/HD 都是 **true**（原来写 false）
-        ③ Era 条目 `Priority` 原版/HD 都是 **0.0**（原来写 1.0）
-        （另外 Asset 的 m_XLPPath 改回原版口径 `tilebases.xlp`；包名仍是 landmarks/tilebases）
-     对照物：`Base\ArtDefs\Landmarks.artdef` 的 LM_LUMBER_MILL、以及
-             knowledge\C的资源扩展\ArtDefs\Landmarks.artdef 的 LM_QUARRY_HDR2_KAOLINITE。
-
-     模型：art\hy\ 的 HY_Sawmill_HD（5,842 三角）→ landmarks/tilebases.blp（条目 CCB_PoplarMill）
-     谁用它：ArtDefs\Improvements.artdef 的 `IMPROVEMENT_LUMBER_MILL` → `Lumbermill_Poplar`
-             （SelectionRule=[FEATURE:FEATURE_CCB_POPLAR]，SelectionPriority=100）
-     ========================================================================================== -->
+<!-- 2026-12-16 胡杨林场。Lumbermill_Poplar → LM_CCB_POPLAR_MILL → CCB_PoplarMill。
+     HY_Sawmill_HD 静态模型，所有时代共用。三个筛选引用使用各自的模板。 -->
 <AssetObjects..ArtDefSet>
 	<m_Version>
 		<major>4</major>
@@ -64,7 +50,7 @@
 										<m_RootCollectionName text="Culture"/>
 										<m_ArtDefPath text="Cultures.artdef"/>
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
-										<m_TemplateName text=""/>
+										<m_TemplateName text="Cultures"/>
 										<m_ParamName text="Tag_Culture"/>
 									</Element>
 									<Element class="AssetObjects..ArtDefReferenceValue">
@@ -72,7 +58,7 @@
 										<m_RootCollectionName text="AppealTags"/>
 										<m_ArtDefPath text="Appeal.artdef"/>
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
-										<m_TemplateName text=""/>
+										<m_TemplateName text="Appeal"/>
 										<m_ParamName text="Tag_Appeal"/>
 									</Element>
 									<Element class="AssetObjects..BLPEntryValue">

@@ -149,25 +149,10 @@
 				<m_Name text="CCB_IMPROVEMENT_REINFORCED_FORT"/>
 				<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 			</Element>
-			<!-- CCB-POPLAR-IMPROVEMENT:BEGIN ==========================================================================
-			     胡杨林 · 改良设施形态（2026-12-16）
-
-			     需求：改良建好之后（胡杨林上的**林场** IMPROVEMENT_LUMBER_MILL）要有对应的 3D 形态。
-			     做法：往原版 `IMPROVEMENT_LUMBER_MILL` 的 `Landmark` 子集合里**追加一条专属选择项**
-			           （合并语义：m_ReplaceMergedCollectionElements=false → 只加子元素，不动原版那两条
-			           `Lumbermill` / `Lumbermill_Jungle`）。写法照 knowledge\Savannah\ArtDefs\Improvements.artdef
-			           （他们给 IMPROVEMENT_PASTURE 追加沙漠版 LM_PASTURE_DESERT 就是这套）。
-
-			     · Xref → 原版 `Landmarks.artdef` 的 **LM_LUMBER_MILL**（原版伐木场模型，**不新增美术**）
-			     · SelectionRule = `[FEATURE:FEATURE_CCB_POPLAR]`（原版那条是 `[FEATURE:FEATURE_JUNGLE]`，
-			       默认那条 SelectionRule 为空 = 兜底；我们靠 SelectionPriority=100 压过兜底那条）
-			     → 结论：胡杨林上的林场用**原版伐木场**的外观，但走的是"胡杨林专属"这条规则。
-			     ✅ 2026-12-16：专属「胡杨林场」模型已做（art\hy\ 的 HY_Sawmill_HD，5,842 三角），
-			        Xref 已指向我们自己的 LM_CCB_POPLAR_MILL（ArtDefs\Landmarks.artdef）。
-			     ⚠ 若林场仍不显示：把下面这个 Xref 的 m_ElementName 改回 LM_LUMBER_MILL（原版林场模型），
-			        纯 artdef 改动 —— 只重启游戏、不用重 Cook，用来判断是 landmark 链还是 tilebase 资产的问题。
-			        `<m_ElementName text="LM_CCB_POPLAR_MILL"/>` 换成新 landmark 名即可。` 换成新 landmark 名即可。
-			     ==================================================================================================== -->
+			<!-- CCB-POPLAR-IMPROVEMENT:BEGIN
+                 2026-12-16 新增胡杨林专用分支，按原版 Lumbermill_Jungle 的特征筛选方式合并。
+                 保留默认及雨林林场。Xref 仅在 FEATURE_CCB_POPLAR 指向 HY 锯木场。
+            -->
 			<Element>
 				<m_Fields>
 					<m_Values/>
@@ -200,7 +185,7 @@
 										<m_ParamName text="SuppressResource"/>
 									</Element>
 									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text="NONE"/>
+										<m_ElementName text=""/>
 										<m_RootCollectionName text=""/>
 										<m_ArtDefPath text=""/>
 										<m_CollectionIsLocked>true</m_CollectionIsLocked>
@@ -208,7 +193,7 @@
 										<m_ParamName text="Fence"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
-										<m_nValue>100</m_nValue>
+										<m_nValue>0</m_nValue>
 										<m_ParamName text="SelectionPriority"/>
 									</Element>
 									<Element class="AssetObjects..StringValue">
