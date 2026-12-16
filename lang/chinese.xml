@@ -9267,9 +9267,5 @@
 		<Replace Tag="LOC_CCB_CS_CHOOSER_CLOSE" Language="zh_Hans_CN">
 			<Text>取消</Text>
 		</Replace>
-		<!-- CCB 生漆（2026-12-16）：新树种奢侈资源 -->
-		<Replace Tag="LOC_RESOURCE_CCB_LACQUER_NAME" Language="zh_Hans_CN">
-			<Text>生漆</Text>
-		</Replace>
 </LocalizedText>
 </GameData>

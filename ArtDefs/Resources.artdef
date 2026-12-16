@@ -17,65 +17,6 @@
 		<Element>
 			<m_CollectionName text="Resource"/>
 			<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
-<!-- CCB-LACQUER-RES:BEGIN ======================================================
-     CCB 生漆：Resources.artdef 条目 -> Clutter.XrefName = CLUTTER_CCB_LACQUER
-     （资源这边 XrefName 是 StringValue，Xref 只填 ArtDefPath=Clutter.artdef）
-     ============================================================================ -->
-<Element>
-				<m_Fields>
-					<m_Values/>
-				</m_Fields>
-				<m_ChildCollections>
-					<Element>
-						<m_CollectionName text="Clutter"/>
-						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
-						<Element>
-							<m_Fields>
-								<m_Values>
-									<Element class="AssetObjects..StringValue">
-										<m_Value text="CLUTTER_CCB_LACQUER"/>
-										<m_ParamName text="XrefName"/>
-									</Element>
-									<Element class="AssetObjects..ArtDefReferenceValue">
-										<m_ElementName text=""/>
-										<m_RootCollectionName text=""/>
-										<m_ArtDefPath text="Clutter.artdef"/>
-										<m_CollectionIsLocked>true</m_CollectionIsLocked>
-										<m_TemplateName text=""/>
-										<m_ParamName text="Xref"/>
-									</Element>
-									<Element class="AssetObjects..StringValue">
-										<m_Value text=""/>
-										<m_ParamName text="SelectionRule"/>
-									</Element>
-									<Element class="AssetObjects..IntValue">
-										<m_nValue>0</m_nValue>
-										<m_ParamName text="SelectionPriority"/>
-									</Element>
-								</m_Values>
-							</m_Fields>
-							<m_ChildCollections/>
-							<m_Name text="CCB_Lacquer_Resource_Clutter"/>
-							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
-						</Element>
-					</Element>
-					<Element>
-						<m_CollectionName text="Landmark"/>
-						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
-					</Element>
-					<Element>
-						<m_CollectionName text="Audio"/>
-						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
-					</Element>
-					<Element>
-						<m_CollectionName text="ClutterVariants"/>
-						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
-					</Element>
-				</m_ChildCollections>
-				<m_Name text="RESOURCE_CCB_LACQUER"/>
-				<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
-			</Element>
-<!-- CCB-LACQUER-RES:END -->
 		</Element>
 	</m_RootCollections>
 </AssetObjects..ArtDefSet>

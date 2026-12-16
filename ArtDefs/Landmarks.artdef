@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!-- ==========================================================================================
-     CCB 胡杨林场（LM_CCB_POPLAR_MILL）—— 2026-12-16
+     CCB 胡杨林场（LM_CCB_POPLAR_MILL）—— 2026-12-16（**逐字段照原版 LM_LUMBER_MILL 的 Era 条目抄**）
 
-     需求：胡杨林上的「林场」要有**我们自己的** 3D 改良模型（原来是借原版 LM_LUMBER_MILL）。
-     模型资产：`art\poplar_mill\`（程序化低模 404 三角：原木堆 3+2+1 + 树桩×2 + 木板堆 + 锯木架；
-               图集 512² 借 HDResourceExpansion2 的树皮/地面贴图改色重绘）
-       → Cook 产物 `Platforms\Windows\BLPs\landmarks\tilebases.blp`（**沿用原版包名**，按名合并）
-       → xlp 类 `TileBase`、条目名 `CCB_PoplarMill`
+     ⚠ 2026-12-16 用户实测「林场建好但模型看不见」。逐字段比对后改了三处**与原版/HDResourceExpansion2 不一致**的地方：
+        ① Eras 条目的 Tag_Era 引用：`m_TemplateName` 必须写 **Eras**（原来抄 Savannah 写成了 ""）、
+           `m_CollectionIsLocked` 要 **true** → 没有模板名很可能解析不到 Eras.artdef 的条
+        ② 字段 `FlattenTerrain` 原版/HD 都是 **true**（原来写 false）
+        ③ Era 条目 `Priority` 原版/HD 都是 **0.0**（原来写 1.0）
+        （另外 Asset 的 m_XLPPath 改回原版口径 `tilebases.xlp`；包名仍是 landmarks/tilebases）
+     对照物：`Base\ArtDefs\Landmarks.artdef` 的 LM_LUMBER_MILL、以及
+             knowledge\C的资源扩展\ArtDefs\Landmarks.artdef 的 LM_QUARRY_HDR2_KAOLINITE。
 
-     结构照 `knowledge\Savannah\ArtDefs\Landmarks.artdef`（他们给 IMPROVEMENT_PASTURE 加沙漠版
-     landmark 那套）与原版 `Base\ArtDefs\Landmarks.artdef` 的 LM_LUMBER_MILL：
-       · 根集合 Landmarks 里一条 `LM_CCB_POPLAR_MILL`
-       · 字段：FlattenTerrain=false、RotationType=ONLY_FIRST_60（照 Savannah，不压平地形、每格只用前 60° 朝向）
-       · 子集合 Eras → 一条 DEFAULT 时代条目（全时代通用），Asset = BLPEntryValue：
-           m_XLPClass=TileBase / m_XLPPath=CCB_PoplarMill.xlp / m_BLPPackage=landmarks/tilebases / m_LibraryName=TileBase
-
-     谁用它：`ArtDefs\Improvements.artdef` 里 `IMPROVEMENT_LUMBER_MILL` 的 `Lumbermill_Poplar` 条目
-             （SelectionRule = [FEATURE:FEATURE_CCB_POPLAR]，SelectionPriority = 100）→ Xref 指本 landmark。
+     模型：art\hy\ 的 HY_Sawmill_HD（5,842 三角）→ landmarks/tilebases.blp（条目 CCB_PoplarMill）
+     谁用它：ArtDefs\Improvements.artdef 的 `IMPROVEMENT_LUMBER_MILL` → `Lumbermill_Poplar`
+             （SelectionRule=[FEATURE:FEATURE_CCB_POPLAR]，SelectionPriority=100）
      ========================================================================================== -->
 <AssetObjects..ArtDefSet>
 	<m_Version>
@@ -38,7 +35,7 @@
 				<m_Fields>
 					<m_Values>
 						<Element class="AssetObjects..BoolValue">
-							<m_bValue>false</m_bValue>
+							<m_bValue>true</m_bValue>
 							<m_ParamName text="FlattenTerrain"/>
 						</Element>
 						<Element class="AssetObjects..StringValue">
@@ -58,17 +55,9 @@
 										<m_ElementName text="DEFAULT"/>
 										<m_RootCollectionName text="ArtEra"/>
 										<m_ArtDefPath text="Eras.artdef"/>
-										<m_CollectionIsLocked>false</m_CollectionIsLocked>
-										<m_TemplateName text=""/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text="Eras"/>
 										<m_ParamName text="Tag_Era"/>
-									</Element>
-									<Element class="AssetObjects..BLPEntryValue">
-										<m_EntryName text="CCB_PoplarMill"/>
-										<m_XLPClass text="TileBase"/>
-										<m_XLPPath text="CCB_PoplarMill.xlp"/>
-										<m_BLPPackage text="landmarks/tilebases"/>
-										<m_LibraryName text="TileBase"/>
-										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..ArtDefReferenceValue">
 										<m_ElementName text="DEFAULT"/>
@@ -86,12 +75,20 @@
 										<m_TemplateName text=""/>
 										<m_ParamName text="Tag_Appeal"/>
 									</Element>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_PoplarMill"/>
+										<m_XLPClass text="TileBase"/>
+										<m_XLPPath text="tilebases.xlp"/>
+										<m_BLPPackage text="landmarks/tilebases"/>
+										<m_LibraryName text="TileBase"/>
+										<m_ParamName text="Asset"/>
+									</Element>
 									<Element class="AssetObjects..StringValue">
 										<m_Value text=""/>
 										<m_ParamName text="SelectionRule"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>1.000000</m_fValue>
+										<m_fValue>0.000000</m_fValue>
 										<m_ParamName text="Priority"/>
 									</Element>
 								</m_Values>

@@ -1267,21 +1267,7 @@
 			</Properties>
 			<File>scripts/ccb_poplar_mapgen.lua</File>
 		</AddGameplayScripts>
-				<!-- CCB 生漆（2026-12-16 · 奢侈资源 RESOURCE_CCB_LACQUER）
-		     结构照 CCB 胡杨木那条：Types → TypeTags → Resources(奢侈/宜居4/频率3)
-		       → **只写 Resource_ValidTerrains（草原/平原/草原丘陵/平原丘陵，不挂特征）**
-		       → Resource_YieldChanges(金+2 锤+1) → Improvement_ValidResources(种植园) → Resource_Harvests
-		     美术：ArtDefs/Clutter.artdef 的 CLUTTER_CCB_LACQUER（植株 = CCB_Lacquer_01，见 art\lacquer\）
-		           + ArtDefs/Resources.artdef 的 RESOURCE_CCB_LACQUER（Clutter XrefName）
-		     图标：data/ccb_lacquer_icons.xml + data/icons/CCB_RESOURCE_Lacquer@*.dds -->
-		<UpdateDatabase id="CCB_ResourceLacquer">
-			<Properties>
-				<LoadOrder>11632</LoadOrder>
-			</Properties>
-			<File>sql/Base/CCB_Resource_Lacquer.sql</File>
-		</UpdateDatabase>
-
-		<UpdateDatabase id="BBG_XP2_SecretSocieties">
+						<UpdateDatabase id="BBG_XP2_SecretSocieties">
 			<Properties>
 				<LoadOrder>11670</LoadOrder>
 			</Properties>
@@ -1452,19 +1438,7 @@
 		<File>data/icons/CCB_UnitCommand_ReconSpot@80.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@256.dds</File>
 	</ImportFiles>
-		<!-- CCB 生漆资源图标（2026-12-16）—— 生成器 tools\icons\gen_lacquer_icon.py -->
-	<UpdateIcons id="CCB_LacquerIcons">
-		<File>data/ccb_lacquer_icons.xml</File>
-	</UpdateIcons>
-	<ImportFiles id="CCB_LacquerIconFiles">
-		<File>data/icons/CCB_RESOURCE_Lacquer@38.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@40.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@50.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@52.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@80.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@256.dds</File>
-	</ImportFiles>
-			<!-- -->
+						<!-- -->
 		<ReplaceUIScript id="bbg_worldranking">
 			<Properties>
 			<LoadOrder>19998</LoadOrder>
@@ -2028,14 +2002,6 @@
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>ArtDefs/Landmarks.artdef</File>
-		<File>sql/Base/CCB_Resource_Lacquer.sql</File>
-		<File>data/ccb_lacquer_icons.xml</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@38.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@40.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@50.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@52.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@80.dds</File>
-		<File>data/icons/CCB_RESOURCE_Lacquer@256.dds</File>
 		<File>CCB_PlantedForestArt.dep</File>
 		<File>ui/ccb_nuke_lens.xml</File>
 		<File>ui/ccb_nuke_lens.lua</File>
