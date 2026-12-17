@@ -530,6 +530,19 @@
 	    </UpdateColors>
 
 		<!-- -->
+		<!-- 2026-12-17 新增南瓜、土豆。先登记资源供 11600 的加成资源条件扫描，再挂农场市政加成。 -->
+		<UpdateDatabase id="CCB_Crops">
+			<Properties><LoadOrder>11599</LoadOrder></Properties>
+			<File>sql/Base/CCB_Crops.sql</File>
+		</UpdateDatabase>
+		<UpdateDatabase id="CCB_CropFarms">
+			<Properties><LoadOrder>11664</LoadOrder></Properties>
+			<File>sql/Base/CCB_CropFarms.sql</File>
+		</UpdateDatabase>
+		<AddGameplayScripts id="CCB_CropPlacement">
+			<Properties><LoadOrder>11631</LoadOrder></Properties>
+			<File>scripts/ccb_crops.lua</File>
+		</AddGameplayScripts>
 		<UpdateDatabase id="bbg_preload_db_updated">
 			<Properties>
 				<LoadOrder>11600</LoadOrder>
@@ -1425,6 +1438,18 @@
 		</UpdateDatabase>
 
 		<!-- -->
+		<UpdateIcons id="CCB_CropIcons">
+			<File>data/CCB_CropIcons.xml</File>
+		</UpdateIcons>
+		<ImportFiles id="CCB_CropTextures">
+			<File>data/icons/CCB_Crops_22.dds</File>
+			<File>data/icons/CCB_Crops_32.dds</File>
+			<File>data/icons/CCB_Crops_38.dds</File>
+			<File>data/icons/CCB_Crops_50.dds</File>
+			<File>data/icons/CCB_Crops_64.dds</File>
+			<File>data/icons/CCB_Crops_256.dds</File>
+			<File>data/icons/CCB_Crops_FOW_256.dds</File>
+		</ImportFiles>
 		<UpdateIcons id="bbg_Icons">
 			<File>data/new_bbg_icons.xml</File>
 		</UpdateIcons>
@@ -1999,6 +2024,18 @@
 		<File>ArtDefs/Clutter.artdef</File>
 		<File>ArtDefs/Features.artdef</File>
 		<File>ArtDefs/Resources.artdef</File>
+		<File>ArtDefs/Farms.artdef</File>
+		<File>sql/Base/CCB_Crops.sql</File>
+		<File>sql/Base/CCB_CropFarms.sql</File>
+		<File>scripts/ccb_crops.lua</File>
+		<File>data/CCB_CropIcons.xml</File>
+		<File>data/icons/CCB_Crops_22.dds</File>
+		<File>data/icons/CCB_Crops_32.dds</File>
+		<File>data/icons/CCB_Crops_38.dds</File>
+		<File>data/icons/CCB_Crops_50.dds</File>
+		<File>data/icons/CCB_Crops_64.dds</File>
+		<File>data/icons/CCB_Crops_256.dds</File>
+		<File>data/icons/CCB_Crops_FOW_256.dds</File>
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
 		<File>ArtDefs/Landmarks.artdef</File>

@@ -47,6 +47,8 @@
 		<Element>
 			<ConsumerName text="Farms"/>
 			<ArtDefDependencyPaths>
+				<Element text="Farms.artdef"/>
+				<Element text="Resources.artdef"/>
 				<Element text="Improvements.artdef"/>
 				<Element text="Landmarks.artdef"/>
 			</ArtDefDependencyPaths>
@@ -411,6 +413,14 @@
 	</SystemDependencies>
 	<ArtDefDependencies>
 		<Element>
+			<ArtDefPath text="Farms.artdef"/>
+			<ArtDefDependencyPaths>
+				<Element text="Farms.artdef"/>
+				<Element text="Resources.artdef"/>
+				<Element text="Improvements.artdef"/>
+			</ArtDefDependencyPaths>
+		</Element>
+		<Element>
 			<ArtDefPath text="Clutter.artdef"/>
 			<ArtDefDependencyPaths>
 				<Element text="Clutter.artdef"/>
@@ -548,6 +558,7 @@
 			<LibraryName text="TileBase"/>
 			<PackageDependencies>
 				<Element text="landmarks/tilebases.blp"/>
+				<Element text="landmarks/ccb_farmbase.blp"/>
 			</PackageDependencies>
 		</Element>
 		<Element>

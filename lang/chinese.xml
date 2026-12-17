@@ -9267,5 +9267,18 @@
 		<Replace Tag="LOC_CCB_CS_CHOOSER_CLOSE" Language="zh_Hans_CN">
 			<Text>取消</Text>
 		</Replace>
+		<!-- 2026-12-17 CCB 加成资源 -->
+		<Replace Tag="LOC_RESOURCE_CCB_PUMPKIN_NAME" Language="zh_Hans_CN">
+			<Text>南瓜</Text>
+		</Replace>
+		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_PUMPKIN_CHAPTER_HISTORY_PARA_1" Language="zh_Hans_CN">
+			<Text>南瓜生长在中高纬度的无林丘陵上，雪地除外。提供+1 [ICON_Food] 粮食。可直接修建农场。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_CCB_POTATO_NAME" Language="zh_Hans_CN">
+			<Text>土豆</Text>
+		</Replace>
+		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_POTATO_CHAPTER_HISTORY_PARA_1" Language="zh_Hans_CN">
+			<Text>土豆生长在中高纬度的开阔平原上，避开林地和泛滥平原。提供+1 [ICON_Food] 粮食。可直接修建农场。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
+		</Replace>
 </LocalizedText>
 </GameData>

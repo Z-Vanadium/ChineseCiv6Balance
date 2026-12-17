@@ -4786,5 +4786,18 @@
 		<Replace Tag="LOC_CCB_CS_CHOOSER_CLOSE" Language="en_US">
 			<Text>Cancel</Text>
 		</Replace>
+		<!-- 2026-12-17 CCB 加成资源 -->
+		<Replace Tag="LOC_RESOURCE_CCB_PUMPKIN_NAME" Language="en_US">
+			<Text>Pumpkins</Text>
+		</Replace>
+		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_PUMPKIN_CHAPTER_HISTORY_PARA_1" Language="en_US">
+			<Text>Pumpkins grow on open hills at middle and high latitudes, except on Snow. Grants +1 [ICON_Food] Food. A Farm can be built here from the start and gains an extra +1 [ICON_Food] Food with Feudalism. After researching Pottery, Builders can harvest this resource for Food.</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_CCB_POTATO_NAME" Language="en_US">
+			<Text>Potatoes</Text>
+		</Replace>
+		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_POTATO_CHAPTER_HISTORY_PARA_1" Language="en_US">
+			<Text>Potatoes grow on open, flat Plains at middle and high latitudes, outside Woods and Floodplains. Grants +1 [ICON_Food] Food. A Farm can be built here from the start and gains an extra +1 [ICON_Food] Food with Feudalism. After researching Pottery, Builders can harvest this resource for Food.</Text>
+		</Replace>
 </LocalizedText>
 </GameData>
