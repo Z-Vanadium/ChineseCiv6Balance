@@ -461,10 +461,10 @@
 		</Replace>
 		<!-- = unique improvement = -->
 		<Replace Tag="LOC_IMPROVEMENT_SPHINX_DESCRIPTION" Language="en_US">
-			<Text>Egyptian unique builder improvement unlocked with Craftsmanship. Cannot be built next to another Sphinx. Cannot be built on Snow tiles.[NEWLINE][NEWLINE]+1 [ICON_CULTURE] Culture and +2 [ICON_FAITH] Faith.[NEWLINE]+1 [ICON_CULTURE] Culture if built on Floodplains.[NEWLINE]+1 [ICON_CULTURE] Culture with Diplomatic Service.[NEWLINE]+1 [ICON_FAITH] Faith and +1 [ICON_CULTURE] Culture if built next to a wonder.[NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_PRODUCTION] Production if built on Desert (not Floodplains) or Desert Hills.+1 [ICON_PRODUCTION] Production if built on Grassland or Grassland Hills, and +1 [ICON_FOOD] Food if built on Plains or Plains Hills (requires the Feudalism civic).[NEWLINE]+2 Appeal to adjacent tiles.[NEWLINE][NEWLINE]Provides [ICON_TOURISM] Tourism after researching Flight.</Text>
+			<Text>Egyptian unique builder improvement unlocked with Craftsmanship. Cannot be built next to another Sphinx. Cannot be built on Snow tiles.[NEWLINE][NEWLINE]+1 [ICON_CULTURE] Culture and +2 [ICON_FAITH] Faith.[NEWLINE]+1 [ICON_CULTURE] Culture if built on Floodplains.[NEWLINE]+1 [ICON_CULTURE] Culture with Diplomatic Service.[NEWLINE]+1 [ICON_FAITH] Faith and +1 [ICON_CULTURE] Culture if built next to a wonder.[NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_PRODUCTION] Production if built on Desert (not Floodplains) or Desert Hills.+1 [ICON_PRODUCTION] Production if built on Grassland or Grassland Hills, +1 [ICON_FOOD] Food if built on Plains or Plains Hills, and +1 [ICON_PRODUCTION] Production if built on Desert Floodplains (requires the Feudalism civic).[NEWLINE]+2 Appeal to adjacent tiles.[NEWLINE][NEWLINE]Provides [ICON_TOURISM] Tourism after researching Flight.</Text>
 		</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_SPHINX_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>Egyptian unique builder improvement unlocked with Craftsmanship. Cannot be built next to another Sphinx. Cannot be built on Snow tiles.[NEWLINE][NEWLINE]+1 [ICON_CULTURE] Culture and +2 [ICON_FAITH] Faith.[NEWLINE]+1 [ICON_CULTURE] Culture if built on Floodplains.[NEWLINE]+1 [ICON_CULTURE] Culture with Diplomatic Service.[NEWLINE]+1 [ICON_FAITH] Faith and +1 [ICON_CULTURE] Culture if built next to a wonder.[NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_PRODUCTION] Production if built on Desert (not Floodplains) or Desert Hills.+1 [ICON_PRODUCTION] Production if built on Grassland or Grassland Hills, and +1 [ICON_FOOD] Food if built on Plains or Plains Hills (requires the Feudalism civic).[NEWLINE]+2 Appeal to adjacent tiles.[NEWLINE][NEWLINE]Provides [ICON_TOURISM] Tourism after researching Flight.</Text>
+			<Text>Egyptian unique builder improvement unlocked with Craftsmanship. Cannot be built next to another Sphinx. Cannot be built on Snow tiles.[NEWLINE][NEWLINE]+1 [ICON_CULTURE] Culture and +2 [ICON_FAITH] Faith.[NEWLINE]+1 [ICON_CULTURE] Culture if built on Floodplains.[NEWLINE]+1 [ICON_CULTURE] Culture with Diplomatic Service.[NEWLINE]+1 [ICON_FAITH] Faith and +1 [ICON_CULTURE] Culture if built next to a wonder.[NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_PRODUCTION] Production if built on Desert (not Floodplains) or Desert Hills.+1 [ICON_PRODUCTION] Production if built on Grassland or Grassland Hills, +1 [ICON_FOOD] Food if built on Plains or Plains Hills, and +1 [ICON_PRODUCTION] Production if built on Desert Floodplains (requires the Feudalism civic).[NEWLINE]+2 Appeal to adjacent tiles.[NEWLINE][NEWLINE]Provides [ICON_TOURISM] Tourism after researching Flight.</Text>
 		</Replace>
 
 		<!-- == ELEANOR (LEADER) == -->
@@ -4791,13 +4791,13 @@
 			<Text>Pumpkins</Text>
 		</Replace>
 		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_PUMPKIN_CHAPTER_HISTORY_PARA_1" Language="en_US">
-			<Text>Pumpkins grow on open hills at middle and high latitudes, except on Snow. Grants +1 [ICON_Food] Food. A Farm can be built here from the start and gains an extra +1 [ICON_Food] Food with Feudalism. After researching Pottery, Builders can harvest this resource for Food.</Text>
+			<Text>Pumpkins grow on open hills at middle and high latitudes, except on Snow. Grants +1 [ICON_Food] Food. A Farm can be built here from the start; like any other Farm it provides 0.5 [ICON_Housing] Housing. With Feudalism, the Farm on this resource gains an extra +1 [ICON_Food] Food. After researching Pottery, Builders can harvest this resource for Food.</Text>
 		</Replace>
 		<Replace Tag="LOC_RESOURCE_CCB_POTATO_NAME" Language="en_US">
 			<Text>Potatoes</Text>
 		</Replace>
 		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_POTATO_CHAPTER_HISTORY_PARA_1" Language="en_US">
-			<Text>Potatoes grow on open, flat Plains at middle and high latitudes, outside Woods and Floodplains. Grants +1 [ICON_Food] Food. A Farm can be built here from the start and gains an extra +1 [ICON_Food] Food with Feudalism. After researching Pottery, Builders can harvest this resource for Food.</Text>
+			<Text>Potatoes grow on open, flat Plains at middle and high latitudes, outside Woods and Floodplains. Grants +1 [ICON_Food] Food. A Farm can be built here from the start; like any other Farm it provides 0.5 [ICON_Housing] Housing. With Feudalism, the Farm on this resource gains an extra +1 [ICON_Food] Food. After researching Pottery, Builders can harvest this resource for Food.</Text>
 		</Replace>
 </LocalizedText>
 </GameData>

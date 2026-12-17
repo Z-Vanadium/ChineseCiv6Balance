@@ -473,7 +473,7 @@
 		</Replace>
 		<!-- = unique improvement = -->
 		<Replace Tag="LOC_IMPROVEMENT_SPHINX_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>“技艺”市政解锁建造者建造埃及特色改良“狮身人面像”的能力。[NEWLINE][NEWLINE]提供 +2 [ICON_Faith] 信仰值，+1 [ICON_Culture] 文化值，向周围单元格提供+1魅力。[NEWLINE][NEWLINE]与奇观相邻则额外 +1 [ICON_Faith] 信仰值和 +1 [ICON_CULTURE] 文化值。[NEWLINE]若在沙漠或沙漠丘陵（非泛滥平原）上建造则提供 +1 [ICON_FOOD] 食物和 +1 [ICON_PRODUCTION] 生产力；在泛滥平原上建造则 +1 [ICON_CULTURE] 文化值。完成「封建主义」市政后，在草原或草原丘陵上额外 +1 [ICON_PRODUCTION] 生产力，在平原或平原丘陵上额外 +1 [ICON_FOOD] 食物。[NEWLINE]“外交部门”市政后 +1 [ICON_CULTURE] 文化值。[NEWLINE]研究“飞行”科技则提供 [ICON_TOURISM] 旅游业绩。[NEWLINE][NEWLINE]不能建在雪地，雪地丘陵或另一个狮身人面像旁。</Text>
+			<Text>“技艺”市政解锁建造者建造埃及特色改良“狮身人面像”的能力。[NEWLINE][NEWLINE]提供 +2 [ICON_Faith] 信仰值，+1 [ICON_Culture] 文化值，向周围单元格提供+1魅力。[NEWLINE][NEWLINE]与奇观相邻则额外 +1 [ICON_Faith] 信仰值和 +1 [ICON_CULTURE] 文化值。[NEWLINE]若在沙漠或沙漠丘陵（非泛滥平原）上建造则提供 +1 [ICON_FOOD] 食物和 +1 [ICON_PRODUCTION] 生产力；在泛滥平原上建造则 +1 [ICON_CULTURE] 文化值。完成「封建主义」市政后，在草原或草原丘陵上额外 +1 [ICON_PRODUCTION] 生产力，在平原或平原丘陵上额外 +1 [ICON_FOOD] 食物，在沙漠泛滥平原上额外 +1 [ICON_PRODUCTION] 生产力。[NEWLINE]“外交部门”市政后 +1 [ICON_CULTURE] 文化值。[NEWLINE]研究“飞行”科技则提供 [ICON_TOURISM] 旅游业绩。[NEWLINE][NEWLINE]不能建在雪地，雪地丘陵或另一个狮身人面像旁。</Text>
 		</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_SPHINX_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>{LOC_IMPROVEMENT_SPHINX_DESCRIPTION}</Text>
@@ -9272,13 +9272,13 @@
 			<Text>南瓜</Text>
 		</Replace>
 		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_PUMPKIN_CHAPTER_HISTORY_PARA_1" Language="zh_Hans_CN">
-			<Text>南瓜生长在中高纬度的无林丘陵上，雪地除外。提供+1 [ICON_Food] 粮食。可直接修建农场。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
+			<Text>南瓜生长在中高纬度的无林丘陵上，雪地除外。提供+1 [ICON_Food] 粮食。可直接修建农场，与普通农田一样提供 0.5 [ICON_Housing] 住房。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
 		</Replace>
 		<Replace Tag="LOC_RESOURCE_CCB_POTATO_NAME" Language="zh_Hans_CN">
 			<Text>土豆</Text>
 		</Replace>
 		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_POTATO_CHAPTER_HISTORY_PARA_1" Language="zh_Hans_CN">
-			<Text>土豆生长在中高纬度的开阔平原上，避开林地和泛滥平原。提供+1 [ICON_Food] 粮食。可直接修建农场。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
+			<Text>土豆生长在中高纬度的开阔平原上，避开林地和泛滥平原。提供+1 [ICON_Food] 粮食。可直接修建农场，与普通农田一样提供 0.5 [ICON_Housing] 住房。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
 		</Replace>
 </LocalizedText>
 </GameData>
