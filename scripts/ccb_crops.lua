@@ -16,7 +16,7 @@ local function relocate()
         {id=pumpkin.Index, label="Pumpkin", allowed={}, bad={}, vacant={}},
         {id=potato.Index,  label="Potato",  allowed={}, bad={}, vacant={}}
     }
-    for _, name in ipairs({"TERRAIN_PLAINS_HILLS","TERRAIN_GRASS_HILLS","TERRAIN_TUNDRA_HILLS","TERRAIN_DESERT_HILLS"}) do
+    for _, name in ipairs({"TERRAIN_PLAINS_HILLS","TERRAIN_GRASS_HILLS","TERRAIN_TUNDRA_HILLS"}) do
         rules[1].allowed[GameInfo.Terrains[name].Index] = true
     end
     rules[2].allowed[GameInfo.Terrains.TERRAIN_PLAINS.Index] = true
