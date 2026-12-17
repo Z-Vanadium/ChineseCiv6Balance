@@ -851,7 +851,7 @@
 				<m_Fields>
 					<m_Values>
 						<Element class="AssetObjects..FloatValue">
-							<m_fValue>0.050000</m_fValue>
+							<m_fValue>0.250000</m_fValue>
 							<m_ParamName text="EdgeFalloff"/>
 						</Element>
 						<Element class="AssetObjects..FloatValue">
@@ -912,7 +912,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..BLPEntryValue">
-										<m_EntryName text="CCB_PumpkinWild"/>
+										<m_EntryName text="CCB_PumpkinRunner"/>
 										<m_XLPClass text="Landmark"/>
 										<m_XLPPath text="clutter.xlp"/>
 										<m_BLPPackage text="environment/clutter"/>
@@ -920,15 +920,15 @@
 										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>1.000000</m_fValue>
+										<m_fValue>1.220000</m_fValue>
 										<m_ParamName text="Scale"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
-										<m_nValue>1</m_nValue>
+										<m_nValue>6</m_nValue>
 										<m_ParamName text="Count"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.000000</m_fValue>
+										<m_fValue>0.16</m_fValue>
 										<m_ParamName text="ScaleVariation"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
@@ -952,7 +952,7 @@
 										<m_ParamName text="RotateMode"/>
 									</Element>
 									<Element class="AssetObjects..BoolValue">
-										<m_bValue>true</m_bValue>
+										<m_bValue>false</m_bValue>
 										<m_ParamName text="IsCenterModel"/>
 									</Element>
 									<Element class="AssetObjects..BoolValue">
@@ -960,13 +960,221 @@
 										<m_ParamName text="AllowOverlap"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
-										<m_nValue>1</m_nValue>
+										<m_nValue>0</m_nValue>
 										<m_ParamName text="MinCount"/>
 									</Element>
 								</m_Values>
 							</m_Fields>
 							<m_ChildCollections/>
-							<m_Name text="CCB_Pumpkin_Patch"/>
+							<m_Name text="CCB_Pumpkin_PumpkinRunner"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_PumpkinFruit"/>
+										<m_XLPClass text="Landmark"/>
+										<m_XLPPath text="clutter.xlp"/>
+										<m_BLPPackage text="environment/clutter"/>
+										<m_LibraryName text="Landmark"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.160000</m_fValue>
+										<m_ParamName text="Scale"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>5</m_nValue>
+										<m_ParamName text="Count"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.16</m_fValue>
+										<m_ParamName text="ScaleVariation"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="LowendReduction"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="ShowDecal"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="Width"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="RotateZ"/>
+										<m_ParamName text="RotateMode"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="IsCenterModel"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="AllowOverlap"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>0</m_nValue>
+										<m_ParamName text="MinCount"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="CCB_Pumpkin_PumpkinFruit"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_CropStones"/>
+										<m_XLPClass text="Landmark"/>
+										<m_XLPPath text="clutter.xlp"/>
+										<m_BLPPackage text="environment/clutter"/>
+										<m_LibraryName text="Landmark"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.180000</m_fValue>
+										<m_ParamName text="Scale"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Count"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.16</m_fValue>
+										<m_ParamName text="ScaleVariation"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="LowendReduction"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="ShowDecal"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="Width"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="RotateZ"/>
+										<m_ParamName text="RotateMode"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="IsCenterModel"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="AllowOverlap"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>0</m_nValue>
+										<m_ParamName text="MinCount"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="CCB_Pumpkin_CropStones"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_CropGrass"/>
+										<m_XLPClass text="Landmark"/>
+										<m_XLPPath text="clutter.xlp"/>
+										<m_BLPPackage text="environment/clutter"/>
+										<m_LibraryName text="Landmark"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.180000</m_fValue>
+										<m_ParamName text="Scale"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>7</m_nValue>
+										<m_ParamName text="Count"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.16</m_fValue>
+										<m_ParamName text="ScaleVariation"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="LowendReduction"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="ShowDecal"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="Width"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="RotateZ"/>
+										<m_ParamName text="RotateMode"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="IsCenterModel"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="AllowOverlap"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>0</m_nValue>
+										<m_ParamName text="MinCount"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="CCB_Pumpkin_CropGrass"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+					</Element>
+					<Element>
+						<m_CollectionName text="Blends"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="CLUTTER_CCB_PUMPKIN"/>
+										<m_RootCollectionName text="ClutterSets"/>
+										<m_ArtDefPath text="Clutter.artdef"/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text="Clutter"/>
+										<m_ParamName text="Set"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="EnableBlend"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="Blends001"/>
 							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 						</Element>
 					</Element>
@@ -986,7 +1194,7 @@
 				<m_Fields>
 					<m_Values>
 						<Element class="AssetObjects..FloatValue">
-							<m_fValue>0.050000</m_fValue>
+							<m_fValue>0.250000</m_fValue>
 							<m_ParamName text="EdgeFalloff"/>
 						</Element>
 						<Element class="AssetObjects..FloatValue">
@@ -1047,7 +1255,7 @@
 							<m_Fields>
 								<m_Values>
 									<Element class="AssetObjects..BLPEntryValue">
-										<m_EntryName text="CCB_PotatoWild"/>
+										<m_EntryName text="CCB_PotatoBloom"/>
 										<m_XLPClass text="Landmark"/>
 										<m_XLPPath text="clutter.xlp"/>
 										<m_BLPPackage text="environment/clutter"/>
@@ -1055,15 +1263,15 @@
 										<m_ParamName text="Asset"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>1.000000</m_fValue>
+										<m_fValue>1.240000</m_fValue>
 										<m_ParamName text="Scale"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
-										<m_nValue>1</m_nValue>
+										<m_nValue>8</m_nValue>
 										<m_ParamName text="Count"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
-										<m_fValue>0.000000</m_fValue>
+										<m_fValue>0.16</m_fValue>
 										<m_ParamName text="ScaleVariation"/>
 									</Element>
 									<Element class="AssetObjects..FloatValue">
@@ -1087,7 +1295,7 @@
 										<m_ParamName text="RotateMode"/>
 									</Element>
 									<Element class="AssetObjects..BoolValue">
-										<m_bValue>true</m_bValue>
+										<m_bValue>false</m_bValue>
 										<m_ParamName text="IsCenterModel"/>
 									</Element>
 									<Element class="AssetObjects..BoolValue">
@@ -1095,13 +1303,221 @@
 										<m_ParamName text="AllowOverlap"/>
 									</Element>
 									<Element class="AssetObjects..IntValue">
-										<m_nValue>1</m_nValue>
+										<m_nValue>0</m_nValue>
 										<m_ParamName text="MinCount"/>
 									</Element>
 								</m_Values>
 							</m_Fields>
 							<m_ChildCollections/>
-							<m_Name text="CCB_Potato_Patch"/>
+							<m_Name text="CCB_Potato_PotatoBloom"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_PotatoLeaves"/>
+										<m_XLPClass text="Landmark"/>
+										<m_XLPPath text="clutter.xlp"/>
+										<m_BLPPackage text="environment/clutter"/>
+										<m_LibraryName text="Landmark"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.200000</m_fValue>
+										<m_ParamName text="Scale"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>6</m_nValue>
+										<m_ParamName text="Count"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.16</m_fValue>
+										<m_ParamName text="ScaleVariation"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="LowendReduction"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="ShowDecal"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="Width"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="RotateZ"/>
+										<m_ParamName text="RotateMode"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="IsCenterModel"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="AllowOverlap"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>0</m_nValue>
+										<m_ParamName text="MinCount"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="CCB_Potato_PotatoLeaves"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_CropStones"/>
+										<m_XLPClass text="Landmark"/>
+										<m_XLPPath text="clutter.xlp"/>
+										<m_BLPPackage text="environment/clutter"/>
+										<m_LibraryName text="Landmark"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.180000</m_fValue>
+										<m_ParamName text="Scale"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Count"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.16</m_fValue>
+										<m_ParamName text="ScaleVariation"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="LowendReduction"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="ShowDecal"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="Width"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="RotateZ"/>
+										<m_ParamName text="RotateMode"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="IsCenterModel"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="AllowOverlap"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>0</m_nValue>
+										<m_ParamName text="MinCount"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="CCB_Potato_CropStones"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..BLPEntryValue">
+										<m_EntryName text="CCB_CropGrass"/>
+										<m_XLPClass text="Landmark"/>
+										<m_XLPPath text="clutter.xlp"/>
+										<m_BLPPackage text="environment/clutter"/>
+										<m_LibraryName text="Landmark"/>
+										<m_ParamName text="Asset"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>1.180000</m_fValue>
+										<m_ParamName text="Scale"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>7</m_nValue>
+										<m_ParamName text="Count"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.16</m_fValue>
+										<m_ParamName text="ScaleVariation"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="LowendReduction"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="ShowDecal"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>4</m_nValue>
+										<m_ParamName text="Priority"/>
+									</Element>
+									<Element class="AssetObjects..FloatValue">
+										<m_fValue>0.000000</m_fValue>
+										<m_ParamName text="Width"/>
+									</Element>
+									<Element class="AssetObjects..StringValue">
+										<m_Value text="RotateZ"/>
+										<m_ParamName text="RotateMode"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>false</m_bValue>
+										<m_ParamName text="IsCenterModel"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="AllowOverlap"/>
+									</Element>
+									<Element class="AssetObjects..IntValue">
+										<m_nValue>0</m_nValue>
+										<m_ParamName text="MinCount"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="CCB_Potato_CropGrass"/>
+							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+						</Element>
+					</Element>
+					<Element>
+						<m_CollectionName text="Blends"/>
+						<m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+						<Element>
+							<m_Fields>
+								<m_Values>
+									<Element class="AssetObjects..ArtDefReferenceValue">
+										<m_ElementName text="CLUTTER_CCB_POTATO"/>
+										<m_RootCollectionName text="ClutterSets"/>
+										<m_ArtDefPath text="Clutter.artdef"/>
+										<m_CollectionIsLocked>true</m_CollectionIsLocked>
+										<m_TemplateName text="Clutter"/>
+										<m_ParamName text="Set"/>
+									</Element>
+									<Element class="AssetObjects..BoolValue">
+										<m_bValue>true</m_bValue>
+										<m_ParamName text="EnableBlend"/>
+									</Element>
+								</m_Values>
+							</m_Fields>
+							<m_ChildCollections/>
+							<m_Name text="Blends001"/>
 							<m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
 						</Element>
 					</Element>

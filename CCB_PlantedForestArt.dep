@@ -36,6 +36,8 @@
 			<ArtDefDependencyPaths>
 				<Element text="Improvements.artdef"/>
 				<Element text="Landmarks.artdef"/>
+				<Element text="Resources.artdef"/>
+				<Element text="Clutter.artdef"/>
 			</ArtDefDependencyPaths>
 			<LibraryDependencies>
 				<Element text="CityBuildings"/>
@@ -51,6 +53,7 @@
 				<Element text="Resources.artdef"/>
 				<Element text="Improvements.artdef"/>
 				<Element text="Landmarks.artdef"/>
+				<Element text="Clutter.artdef"/>
 			</ArtDefDependencyPaths>
 			<LibraryDependencies>
 				<Element text="TileBase"/>
@@ -280,6 +283,8 @@
 			<ArtDefDependencyPaths>
 				<Element text="Improvements.artdef"/>
 				<Element text="Landmarks.artdef"/>
+				<Element text="Resources.artdef"/>
+				<Element text="Clutter.artdef"/>
 			</ArtDefDependencyPaths>
 			<LibraryDependencies/>
 			<LoadsLibraries>false</LoadsLibraries>
