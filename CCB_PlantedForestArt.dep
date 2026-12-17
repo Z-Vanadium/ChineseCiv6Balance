@@ -572,7 +572,9 @@
 		</Element>
 		<Element>
 			<LibraryName text="UITexture"/>
-			<PackageDependencies/>
+			<PackageDependencies>
+				<Element text="UI/CCB_CropIcons.blp"/>
+			</PackageDependencies>
 		</Element>
 		<Element>
 			<LibraryName text="Unit"/>
