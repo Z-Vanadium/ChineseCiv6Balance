@@ -3,13 +3,11 @@ INSERT INTO Types (Type, Kind) VALUES
     ('RESOURCE_CCB_PUMPKIN', 'KIND_RESOURCE'),
     ('RESOURCE_CCB_POTATO',  'KIND_RESOURCE');
 
--- 频率是陆地资源池的权重，当前香蕉 4，南瓜 4，土豆 3。纬度由 ccb_crops.lua 校正。
-INSERT INTO Resources (ResourceType, Name, ResourceClassType, Frequency, SeaFrequency, LakeEligible)
-SELECT 'RESOURCE_CCB_PUMPKIN', 'LOC_RESOURCE_CCB_PUMPKIN_NAME', 'RESOURCECLASS_BONUS', Frequency, 0, 0
-FROM Resources WHERE ResourceType = 'RESOURCE_BANANAS'
-UNION ALL
-SELECT 'RESOURCE_CCB_POTATO', 'LOC_RESOURCE_CCB_POTATO_NAME', 'RESOURCECLASS_BONUS', (Frequency * 3 + 2) / 4, 0, 0
-FROM Resources WHERE ResourceType = 'RESOURCE_BANANAS';
+-- 2026-12-18 覆盖旧权重。南瓜、土豆固定为 8、6，不再跟随香蕉。
+-- 保留小麦全图 Frequency 10，ccb_crops.lua 按中高纬 3、低纬 7 分配现有小麦。
+INSERT INTO Resources (ResourceType, Name, ResourceClassType, Frequency, SeaFrequency, LakeEligible) VALUES
+    ('RESOURCE_CCB_PUMPKIN', 'LOC_RESOURCE_CCB_PUMPKIN_NAME', 'RESOURCECLASS_BONUS', 8, 0, 0),
+    ('RESOURCE_CCB_POTATO',  'LOC_RESOURCE_CCB_POTATO_NAME',  'RESOURCECLASS_BONUS', 6, 0, 0);
 
 INSERT INTO TypeTags (Type, Tag) VALUES
     ('RESOURCE_CCB_PUMPKIN', 'CLASS_FOOD'),
