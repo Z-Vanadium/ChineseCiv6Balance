@@ -7,6 +7,7 @@
 		<Row Name="ICON_ATLAS_CCB_CROPS" IconSize="50" IconsPerRow="2" IconsPerColumn="1" Filename="CCB_Crops_50.dds" />
 		<Row Name="ICON_ATLAS_CCB_CROPS" IconSize="64" IconsPerRow="2" IconsPerColumn="1" Filename="CCB_Crops_64.dds" />
 		<Row Name="ICON_ATLAS_CCB_CROPS" IconSize="256" IconsPerRow="2" IconsPerColumn="1" Filename="CCB_Crops_256.dds" />
+		<Row Name="ICON_ATLAS_CCB_CROPS_FOW" IconSize="64" IconsPerRow="2" IconsPerColumn="1" Filename="CCB_Crops_FOW_64.dds" />
 		<Row Name="ICON_ATLAS_CCB_CROPS_FOW" IconSize="256" IconsPerRow="2" IconsPerColumn="1" Filename="CCB_Crops_FOW_256.dds" />
 	</IconTextureAtlases>
 	<IconDefinitions>

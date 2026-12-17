@@ -1448,6 +1448,7 @@
 			<File>data/icons/CCB_Crops_50.dds</File>
 			<File>data/icons/CCB_Crops_64.dds</File>
 			<File>data/icons/CCB_Crops_256.dds</File>
+			<File>data/icons/CCB_Crops_FOW_64.dds</File>
 			<File>data/icons/CCB_Crops_FOW_256.dds</File>
 		</ImportFiles>
 		<UpdateIcons id="bbg_Icons">
@@ -2035,6 +2036,7 @@
 		<File>data/icons/CCB_Crops_50.dds</File>
 		<File>data/icons/CCB_Crops_64.dds</File>
 		<File>data/icons/CCB_Crops_256.dds</File>
+		<File>data/icons/CCB_Crops_FOW_64.dds</File>
 		<File>data/icons/CCB_Crops_FOW_256.dds</File>
 		<File>ArtDefs/StrategicView.artdef</File>
 		<File>ArtDefs/Improvements.artdef</File>
