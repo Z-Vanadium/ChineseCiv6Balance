@@ -659,6 +659,8 @@
 			<File>sql/Base/Spain.sql</File>
 			<File>sql/Base/Sumer.sql</File>
 			<File>sql/Base/LegacyCards.sql</File>
+			<!-- 2026-12-18 用户需求：海洋奢侈品「鲸鱼」的基础产出 +1 粮食 -->
+			<File>sql/Base/CCB_WhaleFood.sql</File>
 		</UpdateDatabase>
 		<UpdateDatabase id="City_States">
 			<Properties>
@@ -2010,6 +2012,8 @@
 		<File>sql/Base/Excluded_Adjacencies.sql</File>
 		<File>sql/XP1/CCB_AllianceTuning.sql</File>
 		<File>sql/Base/LegacyCards.sql</File>
+		<!-- 2026-12-18 鲸鱼基础产出 +1 粮食 -->
+		<File>sql/Base/CCB_WhaleFood.sql</File>
 		<File>sql/Base/CCB_LateGameRanged.sql</File>
 		<File>sql/Base/CCB_SteamPower.sql</File>
 		<File>sql/Base/CCB_StatueOfZeus.sql</File>

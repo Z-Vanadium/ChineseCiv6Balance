@@ -1,0 +1,21 @@
+--==============================================================================================
+-- CCB 1.9：海洋奢侈品「鲸鱼」的资源本体产出 +1 粮食（2026-12-18 用户需求）
+--
+-- 【改前实库核对】Resource_YieldChanges 里 RESOURCE_WHALES 只有两行：
+--     ('RESOURCE_WHALES', 'YIELD_GOLD', 1)
+--     ('RESOURCE_WHALES', 'YIELD_PRODUCTION', 1)
+--   ⇒ 没有粮食。
+--
+-- 【本次改动】新增 ('RESOURCE_WHALES', 'YIELD_FOOD', 1) ⇒ 鲸鱼本体 = +1 粮食 / +1 生产力 / +1 金币。
+--
+-- 【写法说明】
+--   · Resource_YieldChanges 主键是 (ResourceType, YieldType)，这是**新增一行**而不是 UPDATE；
+--     用 INSERT OR REPLACE 保证重载幂等（同仓 sql/Base/base.sql:115 的写法）。
+--   · 只动"资源本体"产出（用户口径：资源的基础产出）。渔船等改良的产出在 Improvement_YieldChanges，未动。
+--   · 原版鲸鱼只有 LOC_RESOURCE_WHALES_NAME（无写死数字的描述文本），资源面板产出由引擎按
+--     Resource_YieldChanges 实时显示 → 不需要改 lang。
+--   · 挂载：CCB.modinfo 的 BBG_Base UpdateDatabase（LoadOrder 11611）内追加本文件；
+--     11632~11637 虽空闲但无需新开 LoadOrder（先查过占用，见 AGENTS.md）。
+--==============================================================================================
+INSERT OR REPLACE INTO Resource_YieldChanges (ResourceType, YieldType, YieldChange) VALUES
+    ('RESOURCE_WHALES', 'YIELD_FOOD', 1);
