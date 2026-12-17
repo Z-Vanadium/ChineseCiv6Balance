@@ -157,6 +157,32 @@ INSERT INTO ImprovementModifiers (ImprovementType, ModifierId) VALUES
 	('IMPROVEMENT_SPHINX', 'CCB_SPHINX_FOOD_PLAINS'),
 	('IMPROVEMENT_SPHINX', 'CCB_SPHINX_FOOD_PLAINS_HILLS');
 
+-- 2026-12-18 用户需求：封建主义后的地形补正表里**新增「沙漠泛滥平原」**——其上建有狮身人面像额外 +1 生产力。
+--   · 「沙漠泛滥平原」在实库是**地貌**不是地形：Features 里 FEATURE_FLOODPLAINS 的名字正是
+--     LOC_FEATURE_FLOODPLAINS_DESERT_NAME（另有 FEATURE_FLOODPLAINS_GRASSLAND / _PLAINS 两个变体）
+--     ⇒ 需求类型用 REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES + FeatureType（不是 TERRAIN_TYPE_MATCHES）。
+--   · 原版沙漠补产的两个需求集（SPHINX_*_PLOT_HAS_DESERT_*，见本文件上方 77~83 行）都带
+--     REQUIRES_PLOT_HAS_NO_FLOODPLAINS → 泛滥平原上原本拿不到沙漠补产 ⇒ 这里单独开一条，不会重复。
+--   · 门槛/写法与上面 4 条完全一致：OwnerRequirementSetId = BBG_UTILS_PLAYER_HAS_CIVIC_FEUDALISM_REQSET；
+--     SubjectRequirementSetId = 地貌 + 该地块上有狮身人面像 + 已完成「封建主义」。
+INSERT INTO Requirements (RequirementId, RequirementType) VALUES
+	('CCB_SPHINX_TILE_IS_DESERT_FLOODPLAINS', 'REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES');
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
+	('CCB_SPHINX_TILE_IS_DESERT_FLOODPLAINS', 'FeatureType', 'FEATURE_FLOODPLAINS');
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
+	('CCB_SPHINX_DESERT_FLOODPLAINS_REQSET', 'REQUIREMENTSET_TEST_ALL');
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+	('CCB_SPHINX_DESERT_FLOODPLAINS_REQSET', 'CCB_SPHINX_TILE_IS_DESERT_FLOODPLAINS'),
+	('CCB_SPHINX_DESERT_FLOODPLAINS_REQSET', 'CCB_SPHINX_PLOT_HAS_SPHINX'),
+	('CCB_SPHINX_DESERT_FLOODPLAINS_REQSET', 'CCB_SPHINX_REQUIRES_CIVIC_FEUDALISM');
+INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly, OwnerRequirementSetId, SubjectRequirementSetId) VALUES
+	('CCB_SPHINX_PROD_DESERT_FLOODPLAINS', 'MODIFIER_SINGLE_PLOT_ADJUST_PLOT_YIELDS', 0, 0, 0, 'BBG_UTILS_PLAYER_HAS_CIVIC_FEUDALISM_REQSET', 'CCB_SPHINX_DESERT_FLOODPLAINS_REQSET');
+INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
+	('CCB_SPHINX_PROD_DESERT_FLOODPLAINS', 'YieldType', 'YIELD_PRODUCTION'),
+	('CCB_SPHINX_PROD_DESERT_FLOODPLAINS', 'Amount', '1');
+INSERT INTO ImprovementModifiers (ImprovementType, ModifierId) VALUES
+	('IMPROVEMENT_SPHINX', 'CCB_SPHINX_PROD_DESERT_FLOODPLAINS');
+
 --=============================================
 --=               CLEOPATRA                   =
 --=============================================
