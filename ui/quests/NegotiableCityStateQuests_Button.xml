@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NegotiableCityStateQuests_Button -->
+<!-- Author: Konomi -->
+<!-- DateCreated: 5/25/2025 13:14:16 -->
+<Context FontStyle="Stroke">
+
+  <Instance Name="ChoosableQuestsItem">
+	<Button ID="ChoosableQuestsButton" Anchor="L,C" Size="49,49" Texture="LaunchBar_Hook_GovernorsButton" Style="ButtonNormalText" StateOffsetIncrement="0,49" ToolTip="LOC_KNM_QUESTS_LAUNCH_NAME">
+	  <Image ID="ChoosableQuestsIcon" Size="35,35" Anchor="C,C" Offset="0,0" Texture="NegotiableCityStateQuests35.dds"/>
+	  <Label ID="QuestReduxAlertIndicator" String="[ICON_New]" Anchor="R,T" AnchorSide="O,O" Offset="-18,-18" ToolTip="LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE" Hidden="1"/>
+	</Button>
+  </Instance>
+
+  <Instance Name="ChoosableQuestsPinInstance">
+	<Image ID="PinInstance" Anchor="R,T" AnchorSide="O,I" Offset="-4,4" Size="7,7" Texture="LaunchBar_TrackPip" Color="255,255,255,200" Hidden="1"/>
+  </Instance>
+
+</Context>

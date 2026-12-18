@@ -9280,5 +9280,141 @@
 		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_POTATO_CHAPTER_HISTORY_PARA_1" Language="zh_Hans_CN">
 			<Text>土豆生长在中高纬度的开阔平原上，避开林地和泛滥平原。提供+1 [ICON_Food] 粮食。可直接修建农场，与普通农田一样提供 0.5 [ICON_Housing] 住房。完成封建主义市政后，该资源上的农场额外提供+1 [ICON_Food] 粮食。研究制陶术后，建造者可以收获该资源以获得粮食。</Text>
 		</Replace>
+		<!-- 2026-12-19 CCB / Negotiable City-State Quests / Konomi, PhantomJ_M -->
+		<Replace Tag="LOC_KNM_QUESTS_CANNOT_CHOOSE" Language="zh_Hans_CN">
+			<Text> [COLOR:Civ6Red]无法选择[ENDCOLOR]</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_CLEAR_BARBARIAN_CAMP_CANNOT_COMPLETED" Language="zh_Hans_CN">
+			<Text>附近无蛮族哨站</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_CONTENT_WITH_BOOST" Language="zh_Hans_CN">
+			<Text>{1_Str}（{2_Str}）</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_ALREADY_USED" Language="zh_Hans_CN">
+			<Text>本时代已选择</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_AT_WAR" Language="zh_Hans_CN">
+			<Text>与{1_Str}处于战争状态</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_COMPLETED" Language="zh_Hans_CN">
+			<Text>本时代已完成{1_Str}的任务</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_EMPTY" Language="zh_Hans_CN">
+			<Text>从左侧列表选择城邦。只有宗主国可以协商任务。[NEWLINE]点击 [ICON_Capital] 图标置顶城邦[NEWLINE]方向键上、下快速切换城邦</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_NOT_MET" Language="zh_Hans_CN">
+			<Text>尚未与该城邦接触</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_QUEST_ASSIGNED" Language="zh_Hans_CN">
+			<Text>任务已确认，请等待城邦更新任务状态</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_UNAVAILABLE" Language="zh_Hans_CN">
+			<Text>当前无法对{1_Str}发起任务协商，请刷新界面</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_WAIT_TURN" Language="zh_Hans_CN">
+			<Text>等待下回合更新任务状态</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FAVORITE_BUTTON_TOOLTIP" Language="zh_Hans_CN">
+			<Text>将该城邦置顶</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_ALL_RELATIONS" Language="zh_Hans_CN">
+			<Text>全部关系</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_ALL_STATUS" Language="zh_Hans_CN">
+			<Text>全部状态</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_ALL_TYPES" Language="zh_Hans_CN">
+			<Text>全部类型</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_BONUS_TYPES_COUNT" Language="zh_Hans_CN">
+			<Text>城邦类型 ({1_Num})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_IN_PROGRESS" Language="zh_Hans_CN">
+			<Text>进行中</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_IN_WAR" Language="zh_Hans_CN">
+			<Text>交战</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_MY_SUZERAIN" Language="zh_Hans_CN">
+			<Text>我方下辖</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_PEACE" Language="zh_Hans_CN">
+			<Text>和平</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_RELATIONS_COUNT" Language="zh_Hans_CN">
+			<Text>城邦关系 ({1_Num})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_RETIRED" Language="zh_Hans_CN">
+			<Text>退场</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_STATUS_COUNT" Language="zh_Hans_CN">
+			<Text>任务状态 ({1_Num})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_HAS_AMBASSADOR_TOOLTIP" Language="zh_Hans_CN">
+			<Text>您已将外交官派遣到此城邦。</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_INQUIRE_DESC" Language="zh_Hans_CN">
+			<Text>在先前的事务告一段落后，{1_CityName}似乎面临新的挑战。若我国愿意投入外交资源，他们将重新向我们说明当前最迫切的需求，并寻求进一步的合作与援助。</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LABEL_ALREADY_USED" Language="zh_Hans_CN">
+			<Text>已选择：{1_Str}</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LABEL_CANCEL" Language="zh_Hans_CN">
+			<Text>任务取消</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LABEL_COMPLETED" Language="zh_Hans_CN">
+			<Text>任务完成</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LAUNCH_NAME" Language="zh_Hans_CN">
+			<Text>城邦任务协商[NEWLINE][NEWLINE]只有您担任宗主国时，才能与该城邦协商本世界时代尚未完成的任务。最多可从四项中选择一项。刷新单个选项和确认任务分别消耗 [ICON_Favor] 外交支持。</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_OK_BUTTON" Language="zh_Hans_CN">
+			<Text>{LOC_OK} [ICON_Gold] {1_Num}</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_RENEGOTIATE_DESC" Language="zh_Hans_CN">
+			<Text>通过外交斡旋，我们或许能够引导{1_CityName}重新评估其当前的优先事务，并达成新的合作共识。</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_COST" Language="zh_Hans_CN">
+			<Text>剩余{1_Num}次</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_EXHAUSTED" Language="zh_Hans_CN">
+			<Text>已无其它可选任务，无法继续重选</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_NO_FAVOR" Language="zh_Hans_CN">
+			<Text>外交支持不足</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_TOOLTIP" Language="zh_Hans_CN">
+			<Text>刷新此候选任务，立即消耗外交支持</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_SEND_TRADE_ROUTE_CANNOT_COMPLETED" Language="zh_Hans_CN">
+			<Text>目前无法建立到该城邦的商路</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_SUZERAIN_EXTRA" Language="zh_Hans_CN">
+			<Text>宗主国额外选项</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TITLE" Language="zh_Hans_CN">
+			<Text>城邦任务协商</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TOTAL" Language="zh_Hans_CN">
+			<Text>已派遣 [ICON_Envoy] {1_Num}，下辖城邦 {2_Num}：</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_CIVIC_BOOST_CANNOT_COMPLETED_1" Language="zh_Hans_CN">
+			<Text>鼓舞已触发</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_CIVIC_BOOST_CANNOT_COMPLETED_2" Language="zh_Hans_CN">
+			<Text>市政已解锁</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_TECH_BOOST_CANNOT_COMPLETED_1" Language="zh_Hans_CN">
+			<Text>尤里卡已触发</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_TECH_BOOST_CANNOT_COMPLETED_2" Language="zh_Hans_CN">
+			<Text>科技已解锁</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CQR_SUZERAIN_ONLY" Language="zh_Hans_CN">
+			<Text>只有该城邦的宗主国才能与其协商任务。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CQR_EXTENSION_MISSING" Language="zh_Hans_CN">
+			<Text>城邦任务扩展未加载，暂时无法协商。请检查模组冲突并重启游戏。</Text>
+		</Replace>
 </LocalizedText>
 </GameData>

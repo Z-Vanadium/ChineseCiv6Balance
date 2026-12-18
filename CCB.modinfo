@@ -15,7 +15,7 @@
 		</Description>
 		<Teaser>中国特色平衡模组，面向联机与人机对战。</Teaser>
 		<Authors>github.com/Z-Vanadium/ChineseCiv6Balance</Authors>
-		<SpecialThanks>GLaYD, Violet, 千川白浪，Vanadium，煎包，猪脚，gDot，Alan, 小闹钟，以及bbg制作组以前的努力</SpecialThanks>
+		<SpecialThanks>GLaYD, Violet, 千川白浪，Vanadium，煎包，猪脚，gDot，Alan, 小闹钟，以及bbg制作组以前的努力，城邦任务协商原作者榊野木乃实（Konomi）、PhantomJ_M 及 UzukiShimamura卯月</SpecialThanks>
 		<CompatibleVersions>2.0</CompatibleVersions>
 	</Properties>
 	
@@ -23,6 +23,10 @@
 		<Mod id="1B28771A-C749-434B-9053-D1380C553DE9" title="Expansion: Rise and Fall"/>
 		<Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
 	</Dependencies>
+	<!-- 2026-12-19 城邦任务协商已并入。禁止同时加载独立版的 UI、事件及原生扩展。 -->
+	<Blocks>
+		<Mod id="737207e2-14b9-4a60-b1f1-0f03cb3f49aa" title="Negotiable City-State Quests (bundled)" />
+	</Blocks>
 
 	
 	<!-- <References>
@@ -33,6 +37,9 @@
 	
 	<!-- can load only select files based on these requirements, if applied -->
 	<ActionCriteria>
+		<Criteria id="CCB_Quest_GS">
+			<RuleSetInUse>RULESET_EXPANSION_2</RuleSetInUse>
+		</Criteria>
 		<Criteria id="XP1" any="1">
 			<GameCoreInUse>Expansion1</GameCoreInUse>
 			<RuleSetInUse>RULESET_EXPANSION_1,RULESET_EXPANSION_2</RuleSetInUse>
@@ -305,6 +312,11 @@
 	<!-- defines pre-game mods (e.g. menus, visual, text, etc..) -->
 	<!-- Needs high number for BBG expanded -->
 	<FrontEndActions>
+		<!-- 2026-12-19 CCB 城邦任务协商。切换 ModID 时同时核对下方配置的 PackageId。 -->
+		<UpdateDatabase id="CCB_QuestLoader">
+			<Properties><LoadOrder>11</LoadOrder></Properties>
+			<File>config/CCB_QuestLoader.sql</File>
+		</UpdateDatabase>
 		<UpdateText id="bbg_pregame_text_updates">
 			<Properties>
 				<LoadOrder>100000000</LoadOrder>
@@ -1709,6 +1721,33 @@
 			<File>MABC/UI/RUIVO_MODULAR_UI.xml</File>
 		</AddUserInterfaces>
 
+
+		<!-- 2026-12-19 CCB 城邦任务协商，沿用原版 GS 规则集范围和独立入口。 -->
+		<ImportFiles id="CCB_QuestImports">
+			<Criteria>CCB_Quest_GS</Criteria>
+			<File>Binaries/Win64/c6se/NegotiableCityStateQuests.dll</File>
+			<File>ui/quests/NegotiableCityStateQuests_QuestLogic.lua</File>
+			<File>ui/quests/NegotiableCityStateQuests35.dds</File>
+		</ImportFiles>
+		<UpdateDatabase id="CCB_QuestData">
+			<Properties><LoadOrder>20</LoadOrder></Properties>
+			<Criteria>CCB_Quest_GS</Criteria>
+			<File>sql/CityStates/CCB_QuestNegotiation.sql</File>
+		</UpdateDatabase>
+		<AddGameplayScripts id="CCB_QuestActions">
+			<Properties><LoadOrder>16024</LoadOrder></Properties>
+			<Criteria>CCB_Quest_GS</Criteria>
+			<File>scripts/ccb_cs_quests.lua</File>
+		</AddGameplayScripts>
+		<AddUserInterfaces id="CCB_QuestUI">
+			<Properties>
+				<Context>InGame</Context>
+				<LoadOrder>1000002</LoadOrder>
+			</Properties>
+			<Criteria>CCB_Quest_GS</Criteria>
+			<File>ui/quests/NegotiableCityStateQuests_Button.xml</File>
+			<File>ui/quests/NegotiableCityStateQuests.xml</File>
+		</AddUserInterfaces>
 	</InGameActions>
 
 	<!-- defines file dependencies -->
@@ -2058,5 +2097,18 @@
 		<File>ui/ccb_cs_panel.lua</File>
 		<File>ui/ccb_cs_chooser.xml</File>
 		<File>ui/ccb_cs_chooser.lua</File>
+		<!-- 2026-12-19 CCB / Negotiable City-State Quests -->
+		<File>Binaries/Win64/AddrLib.bin</File>
+		<File>Binaries/Win64/c6se/NegotiableCityStateQuests.dll</File>
+		<File>Binaries/Win64/GameCore_XP2_Loader_FinalRelease.dll</File>
+		<File>ui/quests/NegotiableCityStateQuests35.dds</File>
+		<File>ui/quests/NegotiableCityStateQuests_Button.xml</File>
+		<File>ui/quests/NegotiableCityStateQuests_Button.lua</File>
+		<File>config/CCB_QuestLoader.sql</File>
+		<File>sql/CityStates/CCB_QuestNegotiation.sql</File>
+		<File>ui/quests/NegotiableCityStateQuests_QuestLogic.lua</File>
+		<File>scripts/ccb_cs_quests.lua</File>
+		<File>ui/quests/NegotiableCityStateQuests.xml</File>
+		<File>ui/quests/NegotiableCityStateQuests.lua</File>
 	</Files>
 </Mod>

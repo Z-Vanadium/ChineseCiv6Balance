@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NegotiableCityStateQuests -->
+<!-- Author: Konomi -->
+<!-- DateCreated: 5/25/2025 13:20:18 -->
+<Context xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="..\..\..\..\..\CivTech\Libs\ForgeUI\ForgeUI_Assets\Controls.xsd">
+
+	<Container ID="Vignette" Style="FullScreenVignetteConsumer" />
+
+	<BoxButton ID="ScreenConsumer" Color="0,0,0,0" Size="parent,parent" ConsumeMouse="1"/>
+
+	<Container ID="PopupContainer" Anchor="C,C" Size="1404,768">
+		<Container ID="ModalRoot" Anchor="C,C" Size="parent,768">
+			<Grid Size="parent,40" Texture="Controls_SubHeader2" ConsumeMouse="1" SliceCorner="20,2" SliceTextureSize="40,40">
+				<Label ID="ModalScreenTitle" Anchor="C,C" Style="FontFlair24" FontStyle="glow" ColorSet="ShellHeader" SmallCaps="28" SmallCapsLeading="0" SmallCapsType="EveryWord"/>
+			</Grid>
+			<Grid Offset="-8,-8" Size="parent+16,parent+16" Style="ScreenFrame"/>
+
+			<Grid ID="YieldsContainer" Style="YieldContainerStyle"/>
+
+			<Grid Size="parent,40" Texture="Controls_SubHeader2" ConsumeMouse="1" SliceCorner="20,2" SliceTextureSize="40,40">
+				<Label Anchor="C,C" Style="FontFlair24" FontStyle="glow" ColorSet="ShellHeader" SmallCaps="28" SmallCapsLeading="0" SmallCapsType="EveryWord" String="LOC_KNM_QUESTS_TITLE"/>
+			</Grid>
+			<Button ID="ModalScreenClose" Anchor="R,T" Style="CloseButtonLarge" Offset="-8,-5"/>
+		</Container>
+
+		<Grid Style="DiplomacyInfoWindowGrid" Size="parent,parent-40" Offset="0,40" Texture="Diplomacy_Window" Padding="0,0" SliceCorner="24,24" SliceTextureSize="157,144">
+			<Container ID="MainContent" Size="parent-24,parent-24" Anchor="C,T" Offset="0,8">
+				<!-- Filter bar -->
+				<Grid ID="FilterBar" Size="parent,34" Anchor="L,T" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+					<Stack ID="FilterStack" Anchor="L,C" Offset="8,0" StackGrowth="Right" StackPadding="12">
+						<Container ID="BonusTypeFilterWrap" Size="220,28">
+							<GridButton ID="BonusTypeFilterButton" Size="parent,parent">
+								<GridData Texture="Controls_DropDownControl" StateOffsetIncrement="0,24" SliceCorner="10,12" SliceSize="1,1" SliceTextureSize="45,24"/>
+								<Label ID="BonusTypeFilterLabel" Anchor="C,C" Offset="0,0" Style="FontNormal14" FontStyle="glow" Color0="208,212,217,255" Color1="16,43,67,100" String="LOC_KNM_QUESTS_FILTER_ALL_TYPES"/>
+							</GridButton>
+						</Container>
+						<Container ID="QuestStatusFilterWrap" Size="220,28">
+							<GridButton ID="QuestStatusFilterButton" Size="parent,parent">
+								<GridData Texture="Controls_DropDownControl" StateOffsetIncrement="0,24" SliceCorner="10,12" SliceSize="1,1" SliceTextureSize="45,24"/>
+								<Label ID="QuestStatusFilterLabel" Anchor="C,C" Offset="0,0" Style="FontNormal14" FontStyle="glow" Color0="208,212,217,255" Color1="16,43,67,100" String="LOC_KNM_QUESTS_FILTER_ALL_STATUS"/>
+							</GridButton>
+						</Container>
+						<Container ID="RelationFilterWrap" Size="220,28">
+							<GridButton ID="RelationFilterButton" Size="parent,parent">
+								<GridData Texture="Controls_DropDownControl" StateOffsetIncrement="0,24" SliceCorner="10,12" SliceSize="1,1" SliceTextureSize="45,24"/>
+								<Label ID="RelationFilterLabel" Anchor="C,C" Offset="0,0" Style="FontNormal14" FontStyle="glow" Color0="208,212,217,255" Color1="16,43,67,100" String="LOC_KNM_QUESTS_FILTER_ALL_RELATIONS"/>
+							</GridButton>
+						</Container>
+					</Stack>
+				</Grid>
+
+				<Container ID="SplitPane" Size="parent,parent-48" Anchor="L,T" Offset="0,38">
+					<Grid ID="ListPane" Size="450,parent" Anchor="L,T" Style="SubContainer4" Color="60,62,64,255">
+						<ScrollPanel ID="CityStateListScroll" Offset="4,4" Size="parent-8,parent-20" Vertical="1" AutoScrollBar="1">
+							<Stack ID="CityStateListStack" Anchor="L,T" Offset="0,0" StackPadding="5" StackGrowth="Bottom"/>
+							<ScrollBar Anchor="R,C" Offset="0,0" AnchorSide="O,I" Style="ScrollVerticalBarAlt"/>
+						</ScrollPanel>
+					</Grid>
+
+					<Grid ID="DetailPane" Size="parent-462,parent" Anchor="L,T" Offset="462,0" Style="SubContainer4" Color="50,52,54,255">
+						<Label ID="DetailEmpty" Anchor="C,C" Offset="0,-70" Style="FontFlair22" Color0="140,150,160,255" WrapWidth="900" Align="Center" LeadingOffset="10" String="LOC_KNM_QUESTS_DETAIL_EMPTY"/>
+
+						<Stack ID="DetailContent" Size="parent,parent" Anchor="L,T" Offset="4,4" Hidden="1" StackGrowth="Bottom" StackPadding="32">
+							<Grid ID="DetailHeaderGrid" Size="parent-10,auto" Offset="0,10" AutoSizePadding="12,5" Texture="Controls_FrameDeco" SliceCorner="32,32" SliceSize="6,6" SliceTextureSize="70,70" MinSize="70,40">
+								<Stack ID="DetailHeaderStack"  Anchor="L,T" StackGrowth="Bottom" StackPadding="20">
+									<Label ID="SuzerainBonus" Size="parent,auto" Anchor="L,T" Offset="10,10" Align="Left" WrapWidth="parent-24" Style="FontNormal14" FontStyle="glow" Color0="175,185,195,255" Color1="25,35,50,160" String=""/>
+									<Label ID="CurrentQuest" Size="parent,auto" Offset="10,0" Anchor="L,T" Align="Left" WrapWidth="parent-24" Style="FontNormal14" FontStyle="glow" Color0="175,185,195,255" Color1="25,35,50,160" String="">
+										<Image ID="CurrentQuestCanComplete" Anchor="R,C" Offset="-30,0" Size="25,25" Icon="ICON_NOTIFICATION_CITYSTATE_QUEST_GIVEN" Hidden="1"/>
+									</Label>
+								</Stack>
+							</Grid>
+
+							<Label ID="ChooseDesc" Size="parent,auto" Offset="14,0" Anchor="L,T" Style="EventPopupDescription" WrapWidth="parent-24" Align="Left" String=""/>
+							<Container ID="ChooseContainer" Size="parent,parent">
+								<Label ID="EventDescription" Style="EventPopupDescription" Align="Center" WrapWidth="500" Anchor="C,C" Hidden="1" String=""/>
+								<ScrollPanel ID="ChooseScroll" Anchor="C,C" Size="parent,parent" Vertical="0" AutoScrollBar="1">
+									<Stack ID="ChooseStack" Anchor="C,T" StackGrowth="Right" StackPadding="22"/>
+									<ScrollBar Anchor="L,B" Offset="0,0" AnchorSide="I,I" Style="ScrollHorizontalBarAlt" Size="parent,3">
+										<Thumb Style="ScrollThumbHAlt"/>
+									</ScrollBar>
+								</ScrollPanel>
+							</Container>
+						</Stack>
+
+						<Stack ID="ButtonStack" Anchor="C,B" Offset="0,40" StackGrowth="Right" StackPadding="16">
+							<GridButton ID="ConfirmButton" Style="MainButton" Size="200,38" String="LOC_OK" Disabled="1"/>
+						</Stack>
+					</Grid>
+				</Container>
+
+				<BoxButton ID="BonusTypeFilterDismiss" Size="parent,parent" Anchor="L,T" Offset="0,0" Hidden="1" ConsumeMouse="1" Color="0,0,0,0"/>
+				<Container ID="BonusTypeFilterPanel" Size="48,48" Anchor="L,T" Offset="0,36" Hidden="1" ConsumeMouse="1">
+					<Grid Size="parent,parent" Texture="Controls_DropdownPanel" SliceCorner="10,10" SliceTextureSize="22,22" ConsumeMouse="1">
+						<ScrollPanel ID="BonusTypeFilterScroll" Offset="0,6" Size="parent-12,parent-12" Vertical="1" AutoScrollBar="1" ConsumeMouse="1">
+							<Stack ID="BonusTypeFilterStack" Anchor="C,T" StackGrowth="Bottom" StackPadding="4"/>
+							<ScrollBar Anchor="R,C" AnchorSide="O,I" Style="ScrollVerticalBarAlt"/>
+						</ScrollPanel>
+					</Grid>
+				</Container>
+				<Container ID="QuestStatusFilterPanel" Size="48,48" Anchor="L,T" Offset="0,36" Hidden="1" ConsumeMouse="1">
+					<Grid Size="parent,parent" Texture="Controls_DropdownPanel" SliceCorner="10,10" SliceTextureSize="22,22" ConsumeMouse="1">
+						<ScrollPanel ID="QuestStatusFilterScroll" Offset="0,6" Size="parent-12,parent-12" Vertical="1" AutoScrollBar="1" ConsumeMouse="1">
+							<Stack ID="QuestStatusFilterStack" Anchor="C,T" StackGrowth="Bottom" StackPadding="4"/>
+							<ScrollBar Anchor="R,C" AnchorSide="O,I" Style="ScrollVerticalBarAlt"/>
+						</ScrollPanel>
+					</Grid>
+				</Container>
+				<Container ID="RelationFilterPanel" Size="48,48" Anchor="L,T" Offset="0,36" Hidden="1" ConsumeMouse="1">
+					<Grid Size="parent,parent" Texture="Controls_DropdownPanel" SliceCorner="10,10" SliceTextureSize="22,22" ConsumeMouse="1">
+						<ScrollPanel ID="RelationFilterScroll" Offset="0,6" Size="parent-12,parent-12" Vertical="1" AutoScrollBar="1" ConsumeMouse="1">
+							<Stack ID="RelationFilterStack" Anchor="C,T" StackGrowth="Bottom" StackPadding="4"/>
+							<ScrollBar Anchor="R,C" AnchorSide="O,I" Style="ScrollVerticalBarAlt"/>
+						</ScrollPanel>
+					</Grid>
+				</Container>
+
+			</Container>
+
+		</Grid>
+
+
+
+		<Grid ID="TotalFrame" Anchor="C,B" Offset="0,0" Size="parent,40" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+			<Stack ID="TotalStack" Anchor="C,C" Offset="0,0" Size="auto,auto" StackGrowth="Right" StackPadding="5">
+				<Label ID="Total" Anchor="C,C" Offset="0,0" Size="parent,parent" Style="FontFlair16" Color0="170,176,180" String="" />
+				<Stack ID="SuzerainStack" Anchor="C,C" Offset="0,0" StackGrowth="Right" StackPadding="10"/>
+			</Stack>
+		</Grid>
+
+
+	</Container>
+
+
+
+	<!-- ================================================================== -->
+	<!-- Instances -->
+	<!-- ================================================================== -->
+
+	<Instance Name="BonusTypeFilterOption">
+		<Grid ID="Root" Size="188,22">
+			<CheckBox ID="Check" Offset="20,4" TextOffset="-5,0" Style="WhiteSemiBold14" ButtonTexture="Controls_Checkbox.dds" ButtonSize="17,17" CheckTexture="Controls_Checkbox.dds" CheckSize="17,17" CheckTextureOffset="0,17" Anchor="L,T" BoxOnLeft="1"/>
+		</Grid>
+	</Instance>
+
+	<Instance Name="CityStateListInstance">
+		<GridButton ID="Container" Size="parent,auto" Style="SubContainer4" Color="54,56,60,255">
+			<Label ID="AlertIndicator" String="[ICON_New]" Anchor="R,T" AnchorSide="O,O" Offset="-18,-18" ToolTip="LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE" Hidden="1"/>
+			<Stack ID="OuterStack" Anchor="L,T" Offset="0,5" StackPadding="8" StackGrowth="Bottom">
+				<Stack ID="RowStack" Anchor="L,C" Offset="0,0" StackGrowth="Right" StackPadding="4">
+					<Image ID="BonusIcon" Anchor="L,C" Size="22,22" Texture="EnvoyBonuses22"/>
+
+					<GridButton ID="IconButton" Size="40,40" Color="0,0,0,0">
+						<Image ID="Icon" Anchor="C,C" Size="36,36" Texture="CivSymbols36"/>
+						<Image ID="DiplomacyPip" Anchor="L,B" Offset="-4,-2" Size="23,23" Texture="Diplomacy_RelationshipPips"/>
+					</GridButton>
+
+					<GridButton ID="NameButton" Offset="0,0" Anchor="L,C" Size="126,33" Texture="Controls_CityBannerSmall" SliceCorner="14,9" SliceSize="5,4" SliceTextureSize="33,28" Color="50,50,50,255">
+						<Label ID="NameLabel" Anchor="C,C" Offset="0,-2" Style="FontFlair14" SmallCaps="16" SmallCapsStyle="EveryWord" String="Name"/>
+					</GridButton>
+
+					<Image ID="Envoy" Anchor="L,C" Size="40,40" Texture="Controls_CircleRim40">
+						<Label ID="EnvoyCount" Anchor="C,C" Offset="-1,1" String="0" Style="FontFlairLua" Color="160,160,160,240"/>
+					</Image>
+
+					<Container Anchor="L,C" Offset="10,0" Size="80,auto">
+						<Label ID="BonusTextSuzerain" Anchor="L,C" Offset="60,-10" Style="FontNormal12" String="4" />
+						<Label ID="SuzerainLabel" Anchor="L,C" Offset="0,-10" Style="FontNormal12" String="LOC_CITY_STATES_SUZERAIN" />
+						<Label ID="Suzerain" Anchor="L,C" Offset="0,10" Style="FontNormal12" String="LOC_CITY_STATES_NONE" WrapWidth="140"/>
+					</Container>
+
+					<Button ID="AmbassadorButton" Anchor="L,C" Offset="10,0" Size="32,32" Texture="XP1_GovernorsCityBannerFill32" TextureOffset="96,0" StateOffsetIncrement="0,0" ToolTip="LOC_KNM_QUESTS_HAS_AMBASSADOR_TOOLTIP"/>
+				</Stack>
+
+				<Label ID="QuestLabel" Anchor="L,C" Offset="22,0" String="" Style="FontNormal12" WrapWidth="parent-50">
+					<Image ID="CurrentQuestCanComplete" Anchor="R,C" Offset="-30,0" Size="25,25" Icon="ICON_NOTIFICATION_CITYSTATE_QUEST_GIVEN" Hidden="1"/>
+				</Label>
+				<Box Size="parent,2" Color="0,0,0,0" />
+
+			</Stack>
+			<BoxButton ID="FavoriteButton" Anchor="R,C" Offset="0,0" Size="40,40" Color="0,0,0,0" ToolTip="LOC_KNM_QUESTS_FAVORITE_BUTTON_TOOLTIP">
+				<Image ID="FavoriteIcon" Size="38,38" Offset="-5,0" Anchor="C,C" Style="FontFlair20" String="" Texture="UnlockFrames" TextureOffset="494,0"/>
+			</BoxButton>
+		</GridButton>
+	</Instance>
+
+
+
+	<Instance Name="QuestChoiceInstance">
+		<Container ID="Top" Anchor="C,T" Size="200,286">
+			<Container ID="CardSlot" Anchor="C,T" Offset="0,0" Size="parent-10,parent-10">
+				<Container ID="CardSelectZone" Anchor="C,T" Size="parent,parent-30">
+					<Grid ID="SelectionOutline" Anchor="C,C" Size="parent,parent" Style="EventPopupTitleBar" Hidden="1" Color="178,165,115,255"/>
+					<Grid ID="CardBody" Anchor="C,C" Size="parent-6,parent-6" Style="EventPopupTitleBar" AutoSizePadding="0,0">
+						<Image ID="CardBG" Anchor="C,C" Size="parent-6,parent-6" Texture="Controls_Gradient" Color="18,32,52,210"/>
+						<Image ID="CardBGShine" Anchor="C,C" Size="parent-6,parent-6" Texture="Controls_Gradient_HalfRadial" Color="60,90,130,35"/>
+						<Label ID="SlotLabel" Anchor="L,T" Offset="12,8" Style="FontFlair14" Color0="140,155,175,255" String="I"/>
+						<Label ID="QuestTitle" Anchor="C,T" Offset="0,66" Align="Center" WrapWidth="176" Style="FontFlair16" SmallCaps="18" SmallCapsType="EveryWord" Color0="235,240,245,255" String=""/>
+						<Label ID="QuestDetail" Anchor="C,T" Offset="0,112" Align="Center" WrapWidth="176" Style="FontNormal14" FontStyle="glow" Color0="175,185,195,255" Color1="25,35,50,160" Hidden="1" String=""/>
+						<Label ID="QuestBoostTarget" Anchor="C,T" Offset="0,144" Align="Center" WrapWidth="176" Style="FontNormal13" FontStyle="glow" Color0="160,175,190,255" Color1="25,35,50,160" Hidden="1" String=""/>
+						<Image ID="QuestCanComplete"	Anchor="C,B"	Offset="0,10"	Size="25,25"	Icon="ICON_NOTIFICATION_CITYSTATE_QUEST_GIVEN" Hidden="0" />
+					</Grid>
+					<BoxButton ID="CardButton" Anchor="C,C" Size="parent,parent" Color="0,0,0,0"/>
+				</Container>
+			</Container>
+
+			<Stack ID="RerollRow" Anchor="C,B" Offset="0,0" StackGrowth="Right" StackPadding="8" StackPivot="Center">
+				<BoxButton ID="RerollButton" Size="35,35" Color="0,0,0,0">
+					<Image Anchor="C,C" Size="35,35" Texture="Controls_CircleBacking28" Offset="0,2"/>
+					<Image ID="RerollIcon" Anchor="C,C" Size="25,25" Icon="ICON_UNIT_TRADER"/>
+				</BoxButton>
+				<Label ID="RerollCost" Anchor="L,C" Style="FontNormal14" FontStyle="glow" Color0="190,200,210,255" Color1="30,45,65,200" String="[ICON_Favor] 50"/>
+			</Stack>
+		</Container>
+	</Instance>
+
+	<Instance Name="SuzerainLabelInstance">
+		<Container ID="Top" Anchor="L,T" Size="30,26">
+			<Image ID="SuzerainImage" Size="26,26" Texture="EnvoyBonuses26" TextureOffset="104,0">
+				<Label ID="SuzerainNumber" Style="FontFlair16" Offset="26,6" String="0"/>
+			</Image>
+		</Container>
+	</Instance>
+</Context>

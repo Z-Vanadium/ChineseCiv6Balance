@@ -4799,5 +4799,141 @@
 		<Replace Tag="LOC_PEDIA_RESOURCES_PAGE_RESOURCE_CCB_POTATO_CHAPTER_HISTORY_PARA_1" Language="en_US">
 			<Text>Potatoes grow on open, flat Plains at middle and high latitudes, outside Woods and Floodplains. Grants +1 [ICON_Food] Food. A Farm can be built here from the start; like any other Farm it provides 0.5 [ICON_Housing] Housing. With Feudalism, the Farm on this resource gains an extra +1 [ICON_Food] Food. After researching Pottery, Builders can harvest this resource for Food.</Text>
 		</Replace>
+		<!-- 2026-12-19 CCB / Negotiable City-State Quests / Konomi, PhantomJ_M -->
+		<Replace Tag="LOC_KNM_QUESTS_CANNOT_CHOOSE" Language="en_US">
+			<Text> [COLOR:Civ6Red]Cannot Choose[ENDCOLOR]</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_CLEAR_BARBARIAN_CAMP_CANNOT_COMPLETED" Language="en_US">
+			<Text>No Barbarian Outposts nearby</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_CONTENT_WITH_BOOST" Language="en_US">
+			<Text>{1_Str} ({2_Str})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_ALREADY_USED" Language="en_US">
+			<Text>Already chosen in this era</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_AT_WAR" Language="en_US">
+			<Text>At war with {1_Str}</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_COMPLETED" Language="en_US">
+			<Text>Successfully completed {1_Str}'s quest for this era.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_EMPTY" Language="en_US">
+			<Text>Select a city-state. Only its Suzerain can negotiate quests.[NEWLINE]Click [ICON_Capital] to pin a city-state.[NEWLINE]Use the up and down arrows to switch city-states.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_NOT_MET" Language="en_US">
+			<Text>Have not met this city-state yet</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_QUEST_ASSIGNED" Language="en_US">
+			<Text>Quest confirmed. Please wait for the city-state to update its quest status.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_UNAVAILABLE" Language="en_US">
+			<Text>Cannot negotiate quests with {1_Str} currently. Please refresh the interface.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_DETAIL_WAIT_TURN" Language="en_US">
+			<Text>Waiting for the next turn to update quest status</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FAVORITE_BUTTON_TOOLTIP" Language="en_US">
+			<Text>Pin this City-State to top</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_ALL_RELATIONS" Language="en_US">
+			<Text>All Relations</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_ALL_STATUS" Language="en_US">
+			<Text>All Statuses</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_ALL_TYPES" Language="en_US">
+			<Text>All Types</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_BONUS_TYPES_COUNT" Language="en_US">
+			<Text>City-State Type ({1_Num})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_IN_PROGRESS" Language="en_US">
+			<Text>In Progress</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_IN_WAR" Language="en_US">
+			<Text>At War</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_MY_SUZERAIN" Language="en_US">
+			<Text>My Suzerainty</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_PEACE" Language="en_US">
+			<Text>At Peace</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_RELATIONS_COUNT" Language="en_US">
+			<Text>City-State Relations ({1_Num})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_RETIRED" Language="en_US">
+			<Text>Eliminated</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_FILTER_STATUS_COUNT" Language="en_US">
+			<Text>Quest Status ({1_Num})</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_HAS_AMBASSADOR_TOOLTIP" Language="en_US">
+			<Text>You have assigned an Ambassador to this city-state.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_INQUIRE_DESC" Language="en_US">
+			<Text>With previous affairs concluded, {1_CityName} appears to face new challenges. If we invest diplomatic resources, they will clarify their most pressing needs and seek further assistance.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LABEL_ALREADY_USED" Language="en_US">
+			<Text>Already Chosen: {1_Str}</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LABEL_CANCEL" Language="en_US">
+			<Text>Quest Canceled</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LABEL_COMPLETED" Language="en_US">
+			<Text>Quest Completed</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_LAUNCH_NAME" Language="en_US">
+			<Text>Negotiable City-State Quests[NEWLINE][NEWLINE]As Suzerain, you can negotiate a city-state’s unfinished quest this world era. Choose from up to four options. Rerolling an option and confirming a quest each cost [ICON_Favor] Diplomatic Favor.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_OK_BUTTON" Language="en_US">
+			<Text>{LOC_OK} [ICON_Gold] {1_Num}</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_RENEGOTIATE_DESC" Language="en_US">
+			<Text>Through diplomatic mediation, we may guide {1_CityName} to re-evaluate their current priorities and reach a new cooperative consensus.</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_COST" Language="en_US">
+			<Text>{1_Num} remaining</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_EXHAUSTED" Language="en_US">
+			<Text>No other quests available, cannot reroll further</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_NO_FAVOR" Language="en_US">
+			<Text>Insufficient Diplomatic Favor</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_REROLL_TOOLTIP" Language="en_US">
+			<Text>Reroll this option and spend Diplomatic Favor immediately</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_SEND_TRADE_ROUTE_CANNOT_COMPLETED" Language="en_US">
+			<Text>Currently unable to establish a Trade Route to this city-state</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_SUZERAIN_EXTRA" Language="en_US">
+			<Text>Suzerain Extra Option</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TITLE" Language="en_US">
+			<Text>Negotiable City-State Quests</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TOTAL" Language="en_US">
+			<Text>Sent [ICON_Envoy] {1_Num}, Suzerain of {2_Num}:</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_CIVIC_BOOST_CANNOT_COMPLETED_1" Language="en_US">
+			<Text>Inspiration already triggered</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_CIVIC_BOOST_CANNOT_COMPLETED_2" Language="en_US">
+			<Text>Civic already discovered</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_TECH_BOOST_CANNOT_COMPLETED_1" Language="en_US">
+			<Text>Eureka already triggered</Text>
+		</Replace>
+		<Replace Tag="LOC_KNM_QUESTS_TRIGGER_TECH_BOOST_CANNOT_COMPLETED_2" Language="en_US">
+			<Text>Technology already researched</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CQR_SUZERAIN_ONLY" Language="en_US">
+			<Text>Only the Suzerain of this city-state can negotiate its quests.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CQR_EXTENSION_MISSING" Language="en_US">
+			<Text>The quest extension is unavailable. Check for conflicting mods and restart the game.</Text>
+		</Replace>
 </LocalizedText>
 </GameData>
