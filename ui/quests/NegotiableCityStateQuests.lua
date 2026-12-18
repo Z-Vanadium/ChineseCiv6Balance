@@ -217,6 +217,15 @@ function GetMinorCivBonusType(minorPlayerID)
 	return 'MINOR_CIV_BONUS_SCIENTIFIC'
 end
 -- ===========================================================================
+-- 2026-12-19 CCB。UI 和 Gameplay 的任务接口各自注册。浏览不依赖扩展，写操作必须两端可用。
+local function CanNegotiate()
+	local qm = Game.GetQuestsManager()
+	local api = ExposedMembers.CQR
+	return api and api.IsReady and api.IsReady() and qm and qm.GetActiveQuests ~= nil
+		and qm.IsUnitValid ~= nil and qm.IsDistrictValid ~= nil and qm.IsTechBoostValid ~= nil
+		and qm.IsCivicBoostValid ~= nil and qm.IsGreatPersonClassValid ~= nil
+end
+
 function CanChooseQuest(localPlayerID, kCityState)
 	local pPlayer = Players[localPlayerID]
 	if pPlayer == nil or not pPlayer:IsMajor() then
@@ -240,9 +249,7 @@ function CanChooseQuest(localPlayerID, kCityState)
 	if not pPlayer:IsTurnActive() then
 		return false, nil, 'LOC_KNM_QUESTS_DETAIL_WAIT_TURN'
 	end
-	local qm = Game.GetQuestsManager()
-	if not (ExposedMembers.CQR and ExposedMembers.CQR.Ready and qm and qm.IsUnitValid
-		and qm.IsDistrictValid and qm.IsTechBoostValid and qm.IsCivicBoostValid and qm.IsGreatPersonClassValid) then
+	if kCityState.Quests.ReadOnly or not CanNegotiate() then
 		return false, nil, 'LOC_CCB_CQR_EXTENSION_MISSING'
 	end
 	if CQR.GetQuestCompleted(localPlayerID, kCityState.playerID) then
@@ -660,6 +667,8 @@ function Open()
     local localPlayer = Game.GetLocalPlayer();
     if localPlayer == -1 then return; end
 
+	local qm = Game.GetQuestsManager()
+	print("[CCB-CQR] open", "list", qm and qm.GetActiveQuests ~= nil, "negotiate", CanNegotiate() == true)
 	Refresh();
 	CloseOtherPanels();
 
@@ -675,6 +684,7 @@ function Open()
         UI.PlaySound("UI_Screen_Open");
     end
 
+    print("[CCB-CQR] popup queued", UIManager:IsInPopupQueue(ContextPtr), "city states", #m_AllCityStates)
     -- From ModalScreen_PlayerYieldsHelper
     if not RefreshYields() then
         Controls.Vignette:SetSizeY(m_TopPanelConsideredHeight);
@@ -695,6 +705,7 @@ function Close()
 end
 -- ===========================================================================
 function ShowDetailEmptyState()
+	Controls.DetailEmpty:LocalizeAndSetText(CanNegotiate() and 'LOC_KNM_QUESTS_DETAIL_EMPTY' or 'LOC_CCB_CQR_EXTENSION_MISSING')
 	Controls.DetailEmpty:SetHide(false)
 	Controls.DetailContent:SetHide(true)
 	Controls.ChooseContainer:SetHide(true)
@@ -1625,7 +1636,26 @@ function Refresh()
 	end
 end
 -- ===========================================================================
-function GetQuests( playerID:number )
+-- 原版 CityStates.lua 通过 HasActiveQuestFromPlayer 查任务，不需要 C6SE。
+-- 缺少扩展或数据读取异常时保留浏览能力，禁止将读取失败当作“无任务”付费重领。
+local function GetBaseQuest(qm, localID, minorID)
+	local quest = { ReadOnly = true }
+	if not qm or not qm.HasActiveQuestFromPlayer then return quest end
+	for info in GameInfo.Quests() do
+		if qm:HasActiveQuestFromPlayer(localID, minorID, info.Index) then
+			quest.Type = info.QuestType
+			quest.Callout = info.IconString or ''
+			quest.Name = qm:GetActiveQuestName(localID, minorID, info.Index) or ''
+			quest.Description = qm:GetActiveQuestDescription(localID, minorID, info.Index) or ''
+			quest.NameWithBoost = quest.Name
+			quest.DescriptionWithBoost = quest.Description
+			break
+		end
+	end
+	return quest
+end
+
+local function GetExtendedQuest(playerID)
 	local kQuests		:table  = {};
 	local questsManager	:table = Game.GetQuestsManager();
 	local localPlayerID :number = Game.GetLocalPlayer();
@@ -1684,7 +1714,7 @@ function GetQuests( playerID:number )
 				Description = questsManager:GetActiveQuestDescription( localPlayerID, playerID, questData.Type),
 				Name		= questsManager:GetActiveQuestName( localPlayerID, playerID, questData.Type),
 				Type		= questInfo.QuestType,
-				Callout		= questInfo.IconString,
+				Callout		= questInfo.IconString or '',
 				NameWithBoost = questNameWithBoost,
 				DescriptionWithBoost = questDescWithBoost,
 				BoostTarget = boostTarget,
@@ -1697,6 +1727,16 @@ function GetQuests( playerID:number )
 		UI.DataError("City-States were unable to obtain the QuestManager.");
 	end
 	return kQuests;
+end
+-- ===========================================================================
+function GetQuests(playerID)
+	local qm = Game.GetQuestsManager()
+	if qm and qm.GetActiveQuests then
+		local ok, quest = pcall(GetExtendedQuest, playerID)
+		if ok then return quest end
+		print("[CCB-CQR] read-only quest", playerID, tostring(quest))
+	end
+	return GetBaseQuest(qm, Game.GetLocalPlayer(), playerID)
 end
 -- ===========================================================================
 function CountCityStatesMatching(predicate)
@@ -2179,11 +2219,13 @@ function OnShutdown()
 end
 -- ===========================================================================
 function OnTogglePanel()
-	if ContextPtr:IsHidden() then
-		Open()
-	else
+	if UIManager:IsInPopupQueue(ContextPtr) and not ContextPtr:IsHidden() then
 		Close()
+		return
 	end
+	-- LuaEvents 经由独立按钮上下文分发，保留打开失败时的文件名和行号。
+	local ok, err = pcall(Open)
+	if not ok then print("[CCB-CQR] open failed", tostring(err)) end
 end
 -- ===========================================================================
 function ToRefresh(playerID:number, cityID:number)

@@ -6,6 +6,7 @@
 local m_LaunchButtonInstance = {};
 
 function ToggleQuestsPopup()
+	print("[CCB-CQR] launch button clicked")
 	LuaEvents.ChoosableQuestsButton_TogglePopup()
 	if m_LaunchButtonInstance.QuestReduxAlertIndicator then
 		m_LaunchButtonInstance.QuestReduxAlertIndicator:SetHide(true)

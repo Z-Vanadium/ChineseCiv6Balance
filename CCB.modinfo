@@ -1723,9 +1723,13 @@
 
 
 		<!-- 2026-12-19 CCB 城邦任务协商，沿用原版 GS 规则集范围和独立入口。 -->
+		<!-- 2026-12-19 C6SE 插件的注册 ID、配置 PackageId 和当前 WIP 的 ModID 必须一致。 -->
+		<ImportFiles id="CCB_QuestNative">
+			<Criteria>CCB_Quest_GS</Criteria>
+			<File>Binaries/Win64/c6se/CCB_CityStateNegotiation.dll</File>
+		</ImportFiles>
 		<ImportFiles id="CCB_QuestImports">
 			<Criteria>CCB_Quest_GS</Criteria>
-			<File>Binaries/Win64/c6se/NegotiableCityStateQuests.dll</File>
 			<File>ui/quests/NegotiableCityStateQuests_QuestLogic.lua</File>
 			<File>ui/quests/NegotiableCityStateQuests35.dds</File>
 		</ImportFiles>
@@ -2099,7 +2103,7 @@
 		<File>ui/ccb_cs_chooser.lua</File>
 		<!-- 2026-12-19 CCB / Negotiable City-State Quests -->
 		<File>Binaries/Win64/AddrLib.bin</File>
-		<File>Binaries/Win64/c6se/NegotiableCityStateQuests.dll</File>
+		<File>Binaries/Win64/c6se/CCB_CityStateNegotiation.dll</File>
 		<File>Binaries/Win64/GameCore_XP2_Loader_FinalRelease.dll</File>
 		<File>ui/quests/NegotiableCityStateQuests35.dds</File>
 		<File>ui/quests/NegotiableCityStateQuests_Button.xml</File>

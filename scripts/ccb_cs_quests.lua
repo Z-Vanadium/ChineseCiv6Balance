@@ -20,6 +20,12 @@ local function Contains(ids, id)
 end
 
 -- 不用界面提交的玩家、外交支持金额、已刷新次数或已完成标志。
+-- 初始化和真正接收命令时都检查扩展，避免把加载中的状态永久缓存下来。
+local function QuestExtensionReady()
+	local qm = Game.GetQuestsManager()
+	return qm ~= nil and qm.GetActiveQuests ~= nil and qm.SetNewQuest ~= nil and qm.CancelQuest ~= nil
+end
+
 local function Check(playerID, args)
 	if type(args) ~= 'table' then return end
 	local id = args.CityStateID
@@ -30,7 +36,7 @@ local function Check(playerID, args)
 		return Reject("suzerain", playerID, id)
 	end
 	local diplomacy = player:GetDiplomacy()
-	if not ExposedMembers.CQR.Ready or not Players[id]:GetCities():GetCapitalCity()
+	if not QuestExtensionReady() or not Players[id]:GetCities():GetCapitalCity()
 		or diplomacy:IsAtWarWith(id) or (diplomacy.HasMet and not diplomacy:HasMet(id))
 		or args.Turn ~= Game.GetCurrentGameTurn() or args.WorldEra ~= Game.GetEras():GetCurrentEra() then
 		return Reject("unavailable", playerID, id)
@@ -193,7 +199,7 @@ local function Initialize()
 	GameEvents.CCB_CQRSaveFavorites.Add(SaveFavorites)
 	local qm = Game.GetQuestsManager()
 	ExposedMembers.CQR = {
-		Ready = qm ~= nil and qm.SetNewQuest ~= nil and qm.CancelQuest ~= nil,
+		IsReady = QuestExtensionReady,
 		KnmCQRGetProperty = function(playerID, key, ret)
 			if key == 'CQR_CHOOSE_COUNT' or key == 'CQR_QUEST_COMPLETED' then
 				ret.Value = Players[playerID]:GetProperty(key)
@@ -201,6 +207,8 @@ local function Initialize()
 		end,
 		KnmCQRGetRandomSeed = function(ret) ret.Value = Game.GetRandomSeed() end,
 	}
-	print("[CCB-CQR] GS quest extension ready", ExposedMembers.CQR.Ready)
+	print("[CCB-CQR] GS quest extension ready", QuestExtensionReady(),
+		"list", qm and qm.GetActiveQuests ~= nil, "set", qm and qm.SetNewQuest ~= nil,
+		"cancel", qm and qm.CancelQuest ~= nil)
 end
 Events.LoadGameViewStateDone.Add(Initialize)
