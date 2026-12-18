@@ -2214,8 +2214,18 @@ function OnInputHandler(pInputStruct:table)
 	return true
 end
 -- ===========================================================================
+-- 2026-12-19 CCB。界面热重载会销毁旧上下文，卸载时成对解除所有订阅。
+local subscriptions = {}
+local function Listen(event, callback)
+	event.Add(callback)
+	table.insert(subscriptions, {event = event, callback = callback})
+end
+
 function OnShutdown()
-    -- LuaEvents.ToggleQuestPopup.Remove(ToggleQuestPopup);
+	for _, sub in ipairs(subscriptions) do
+		sub.event.Remove(sub.callback)
+	end
+	subscriptions = {}
 end
 -- ===========================================================================
 function OnTogglePanel()
@@ -2229,6 +2239,7 @@ function OnTogglePanel()
 end
 -- ===========================================================================
 function ToRefresh(playerID:number, cityID:number)
+	if not Game or not ContextPtr then return end
 	local localPlayerID = Game.GetLocalPlayer();
 	if localPlayerID == -1 then
 		return;
@@ -2240,16 +2251,12 @@ end
 -- ===========================================================================
 function OnLocalPlayerTurnBegin()
 	m_isLocalPlayerTurn = true;
-	if not ContextPtr:IsHidden() then
-		Refresh();
-	end
+	ToRefresh()
 end
 -- ===========================================================================
 function OnLocalPlayerTurnEnd()
 	m_isLocalPlayerTurn = false;
-	if not ContextPtr:IsHidden() then
-		Refresh();
-	end
+	ToRefresh()
 end
 -- ===========================================================================
 function OnDiplomacyMeet(player1ID, player2ID)
@@ -2274,42 +2281,40 @@ function Initialize()
     ContextPtr:SetInputHandler(OnInputHandler, true);
     ContextPtr:SetShutdown(OnShutdown);
 
-	LuaEvents.ChoosableQuestsButton_TogglePopup.Add(OnTogglePanel);
-	LuaEvents.ChoosableQuests_Opened.Add(Open);
-	LuaEvents.DiplomacyActionView_HideIngameUI.Add(Close)
-    LuaEvents.EndGameMenu_Shown.Add(Close)
-    LuaEvents.FullscreenMap_Shown.Add(Close)
-    LuaEvents.NaturalWonderPopup_Shown.Add(Close)
-    LuaEvents.ProjectBuiltPopup_Shown.Add(Close)
-    LuaEvents.Tutorial_ToggleInGameOptionsMenu.Add(Close)
-    LuaEvents.WonderBuiltPopup_Shown.Add(Close)
-    LuaEvents.NaturalDisasterPopup_Shown.Add(Close)
-    LuaEvents.RockBandMoviePopup_Shown.Add(Close)
-	LuaEvents.CivicsTree_OpenCivicsTree.Add(Close);
-	LuaEvents.Government_OpenGovernment.Add(Close);
-	LuaEvents.GovernorPanel_Opened.Add(Close);
-	LuaEvents.GreatPeople_OpenGreatPeople.Add(Close);
-	LuaEvents.GreatWorks_OpenGreatWorks.Add(Close);
-	LuaEvents.HistoricMoments_Opened.Add(Close);
-	LuaEvents.Religion_OpenReligion.Add(Close);
-	LuaEvents.PantheonChooser_OpenReligion.Add(Close);
-	LuaEvents.TechTree_OpenTechTree.Add(Close);
-	LuaEvents.ClimateScreen_Opened.Add(Close);
+	Listen(LuaEvents.ChoosableQuestsButton_TogglePopup, OnTogglePanel)
+	Listen(LuaEvents.ChoosableQuests_Opened, Open)
+	Listen(LuaEvents.DiplomacyActionView_HideIngameUI, Close)
+	Listen(LuaEvents.EndGameMenu_Shown, Close)
+	Listen(LuaEvents.FullscreenMap_Shown, Close)
+	Listen(LuaEvents.NaturalWonderPopup_Shown, Close)
+	Listen(LuaEvents.ProjectBuiltPopup_Shown, Close)
+	Listen(LuaEvents.Tutorial_ToggleInGameOptionsMenu, Close)
+	Listen(LuaEvents.WonderBuiltPopup_Shown, Close)
+	Listen(LuaEvents.NaturalDisasterPopup_Shown, Close)
+	Listen(LuaEvents.RockBandMoviePopup_Shown, Close)
+	Listen(LuaEvents.CivicsTree_OpenCivicsTree, Close)
+	Listen(LuaEvents.Government_OpenGovernment, Close)
+	Listen(LuaEvents.GovernorPanel_Opened, Close)
+	Listen(LuaEvents.GreatPeople_OpenGreatPeople, Close)
+	Listen(LuaEvents.GreatWorks_OpenGreatWorks, Close)
+	Listen(LuaEvents.HistoricMoments_Opened, Close)
+	Listen(LuaEvents.Religion_OpenReligion, Close)
+	Listen(LuaEvents.PantheonChooser_OpenReligion, Close)
+	Listen(LuaEvents.TechTree_OpenTechTree, Close)
+	Listen(LuaEvents.ClimateScreen_Opened, Close)
 
     m_TopPanelConsideredHeight = Controls.Vignette:GetSizeY() - TOP_PANEL_OFFSET;
 
-	Events.DiplomacyMeet.Add(OnDiplomacyMeet);
-	Events.CityLiberated.Add( ToRefresh );
-	Events.DiplomacyDeclareWar.Add( ToRefresh );
-	Events.DiplomacyMakePeace.Add( ToRefresh );
-	Events.InfluenceChanged.Add(ToRefresh)
-	Events.InfluenceGiven.Add( ToRefresh );
-	-- Events.InterfaceModeChanged.Add( OnInterfaceModeChanged );
-	Events.QuestChanged.Add( ToRefresh );
-	-- Events.SystemUpdateUI.Add( OnUpdateUI );
-	Events.LocalPlayerTurnBegin.Add(OnLocalPlayerTurnBegin);
-	Events.LocalPlayerTurnEnd.Add(OnLocalPlayerTurnEnd);
-	Events.LocalPlayerChanged.Add(Close);
+	Listen(Events.DiplomacyMeet, OnDiplomacyMeet)
+	Listen(Events.CityLiberated, ToRefresh)
+	Listen(Events.DiplomacyDeclareWar, ToRefresh)
+	Listen(Events.DiplomacyMakePeace, ToRefresh)
+	Listen(Events.InfluenceChanged, ToRefresh)
+	Listen(Events.InfluenceGiven, ToRefresh)
+	Listen(Events.QuestChanged, ToRefresh)
+	Listen(Events.LocalPlayerTurnBegin, OnLocalPlayerTurnBegin)
+	Listen(Events.LocalPlayerTurnEnd, OnLocalPlayerTurnEnd)
+	Listen(Events.LocalPlayerChanged, Close)
 
 	Controls.ModalScreenClose:RegisterCallback(Mouse.eLClick, Close);
 	-- Controls.ScreenConsumer:RegisterCallback(Mouse.eLClick, Close);

@@ -52,7 +52,13 @@ function OnLoadGameViewStateDone()
 	AttachLaunchButton();
 end
 
+local function OnButtonShutdown()
+	Events.LoadGameViewStateDone.Remove(OnLoadGameViewStateDone)
+	LuaEvents.CQR_UpdateLaunchIndicator.Remove(OnUpdateLaunchIndicator)
+end
+
 function Initialize()
+	ContextPtr:SetShutdown(OnButtonShutdown)
     Events.LoadGameViewStateDone.Add(OnLoadGameViewStateDone);
 	LuaEvents.CQR_UpdateLaunchIndicator.Add(OnUpdateLaunchIndicator);
 end
