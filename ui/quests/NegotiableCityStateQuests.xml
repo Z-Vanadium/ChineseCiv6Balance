@@ -148,7 +148,7 @@
 			<Label ID="AlertIndicator" String="[ICON_New]" Anchor="R,T" AnchorSide="O,O" Offset="-18,-18" ToolTip="LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE" Hidden="1"/>
 			<Stack ID="OuterStack" Anchor="L,T" Offset="0,5" StackPadding="8" StackGrowth="Bottom">
 				<Stack ID="RowStack" Anchor="L,C" Offset="0,0" StackGrowth="Right" StackPadding="4">
-					<Image ID="BonusIcon" Anchor="L,C" Size="22,22" Texture="EnvoyBonuses22"/>
+					<Image ID="BonusIcon" Anchor="L,C" Size="26,26" Texture="EnvoyBonuses26"/>
 
 					<GridButton ID="IconButton" Size="40,40" Color="0,0,0,0">
 						<Image ID="Icon" Anchor="C,C" Size="36,36" Texture="CivSymbols36"/>

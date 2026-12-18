@@ -781,7 +781,7 @@ function PopulateListRow(kCityState)
 
 	local bonusInfo = m_BonusTypeInfo[kCityState.MinorCivBonusType]
 	if bonusInfo and bonusInfo.Icon ~= '' then
-		kInst.BonusIcon:SetTexture(IconManager:FindIconAtlas(bonusInfo.Icon, 22))
+		kInst.BonusIcon:SetTexture(IconManager:FindIconAtlas(bonusInfo.Icon, 26))
 		kInst.BonusIcon:SetToolTipString(bonusInfo.BonusName)
 		kInst.BonusIcon:SetHide(false)
 	else
