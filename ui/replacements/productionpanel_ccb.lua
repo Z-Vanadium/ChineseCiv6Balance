@@ -30,6 +30,40 @@
 
 include "ProductionPanel";
 
+-- 2026-12-19 CCB：生产面板打开时，避免开拓者的选址理由残留在生产列表上。
+-- WorldViewIconsManager 会复用同一地块的行，不能销毁子控件。只临时隐藏这组行，
+-- 等面板退场动画结束再恢复，保留单位、建筑等条目自己的悬停提示。
+local m_ccbHiddenSettlerStack = nil;
+
+local function CCB_HideSettlerTip()
+	if m_ccbHiddenSettlerStack or not TTManager then return; end
+	local tip = {};
+	TTManager:GetTypeControlTable( "SettlerRecommendationTooltip", tip );
+	local stack = tip.RecommendationStack;
+	if not stack or stack:IsHidden() then return; end
+	if stack:IsVisible() then TTManager:ClearCurrent(); end
+	stack:SetHide( true );
+	m_ccbHiddenSettlerStack = stack;
+end
+
+local function CCB_RestoreSettlerTip()
+	if m_ccbHiddenSettlerStack then
+		m_ccbHiddenSettlerStack:SetHide( false );
+		m_ccbHiddenSettlerStack = nil;
+	end
+end
+
+ContextPtr:SetShowHandler( CCB_HideSettlerTip );
+ContextPtr:SetHideHandler( CCB_RestoreSettlerTip );
+
+-- 面板打开时热重载也要归还共享控件，保留原版事件清理与重载状态。
+local fVanillaOnShutdown = OnShutdown;
+ContextPtr:SetShutdown( function()
+	CCB_RestoreSettlerTip();
+	fVanillaOnShutdown();
+end );
+if not ContextPtr:IsHidden() then CCB_HideSettlerTip(); end
+
 -- ── 常量与状态 ─────────────────────────────────────────────────────────────────────────
 local CCB_MULTI_TIMES :number = 5;   -- 连点次数（用户 2026-10-14 定稿口径：**5**）
 
