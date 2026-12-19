@@ -1562,6 +1562,11 @@
 		        `CCB_CSPanel_UI`（照泰姬陵弹窗那套 AddUserInterfaces），
 		        由 ui/ccb_cs_panel.lua 自己轮询 `/InGame/CityStates/SingleCityState` 判断是否显示，
 		        并用 UIManager:QueuePopup 显示在弹窗层（必盖在城邦面板上方）。 -->
+		<!-- 2026-12-19 CCB。玩法、详情页和区域选择共用同一份判定。 -->
+		<ImportFiles id="CCB_CS_SharedRules">
+			<Properties><LoadOrder>16022</LoadOrder></Properties>
+			<File>scripts/CCB_CS_Rules.lua</File>
+		</ImportFiles>
 		<AddUserInterfaces id="CCB_CSPanel_UI">
 			<Properties>
 				<Context>InGame</Context>
@@ -1572,7 +1577,7 @@
 			<File>ui/ccb_cs_panel.xml</File>
 			<File>ui/ccb_cs_panel.lua</File>
 		</AddUserInterfaces>
-		<!-- 2026-12-16 城邦外交干预 S3b：专业化区域建完后「自定义选择区域」的面板。
+		<!-- 2026-12-16 城邦外交干预 S3b：满足专业化条件后「自定义选择区域」的面板。
 		     打开方式仿 knowledge\城邦任务协商 的 Open()：
 		     QueuePopup(Low + RenderAtCurrentParent/InputAtCurrentParent/AlwaysVisibleInQueue) + ChangeParent 到 /InGame/Screens
 		     —— 不会把城邦 PartialScreen 关掉（不带参数的 QueuePopup(High) 会，S1 实测过）。 -->
@@ -1590,9 +1595,7 @@
 			</Properties>
 			<File>scripts/ccb_cs_intervention.lua</File>
 		</AddGameplayScripts>
-		<!-- 2026-12-16 城邦外交干预 S2 的数据层：两个「运行期由 Lua 挂到玩家身上」的修正器
-		     · CCB_MOD_CS_FAVOR_COST    扣外交支持（MODIFIER_PLAYER_ADD_FAVOR, Amount=-1）
-		     · CCB_MOD_CS_URBAN_DEFENSES 钢铁城墙＝STEEL 科技给的城市防御（DefenseValue=300） -->
+		<!-- 2026-12-19 城邦外交干预配置与钢铁城防 -->
 		<UpdateDatabase id="CCB_CSIntervention_DB">
 			<Properties>
 				<LoadOrder>16010</LoadOrder>
@@ -2095,6 +2098,7 @@
 		<!-- 2026-12-16 城邦外交干预 探针（S0，默认只读；测完删除） -->
 		<File>scripts/ccb_cs_probe.lua</File>
 		<!-- 2026-12-16 城邦外交干预 S1/S2：三按钮面板（独立 UI 上下文，不碰原版文件）+ 玩法层 + 数据层 -->
+		<File>scripts/CCB_CS_Rules.lua</File>
 		<File>scripts/ccb_cs_intervention.lua</File>
 		<File>sql/CCB_CityStateIntervention.sql</File>
 		<File>ui/ccb_cs_panel.xml</File>

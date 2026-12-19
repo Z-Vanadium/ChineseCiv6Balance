@@ -4755,26 +4755,93 @@
 		<Replace Tag="LOC_CCB_MOD_ADV_GUIDANCE_CS_PREVIEW" Language="en_US">
 			<Text>Advanced Guidance: +3 [ICON_Strength] Combat Strength</Text>
 		</Replace>
+		<!-- 2026-12-19 CCB 城邦外交干预状态 -->
+		<Replace Tag="LOC_CCB_CS_COST" Language="en_US">
+			<Text>Costs {1_Num} Diplomatic Favor.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_CD" Language="en_US">
+			<Text>{1_Num} turns left</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_USED" Language="en_US">
+			<Text>Next world era</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_FAVOR" Language="en_US">
+			<Text>Not enough Favor</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_BALANCE" Language="en_US">
+			<Text>Balance unavailable</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_CITY" Language="en_US">
+			<Text>No capital</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_WORLD" Language="en_US">
+			<Text>Era unavailable</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_KIND" Language="en_US">
+			<Text>Unknown type</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_NO_DISTRICT" Language="en_US">
+			<Text>No districts left</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_WALL1" Language="en_US">
+			<Text>Classical Era needed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_WALL2" Language="en_US">
+			<Text>Medieval Era needed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_WALL3" Language="en_US">
+			<Text>Renaissance needed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_MAX_WALL" Language="en_US">
+			<Text>Walls complete</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_SLOTS" Language="en_US">
+			<Text>Need two free tiles</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_UNITS" Language="en_US">
+			<Text>Deployment failed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_SITE" Language="en_US">
+			<Text>No valid tile</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_POP" Language="en_US">
+			<Text>Needs population</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_PREREQ" Language="en_US">
+			<Text>Prerequisite missing</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_BUILD" Language="en_US">
+			<Text>Construction failed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_PAY" Language="en_US">
+			<Text>Payment failed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_REFUND" Language="en_US">
+			<Text>Refund failed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_STALE" Language="en_US">
+			<Text>Select again</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_CS_DEFENSE_BUTTON" Language="en_US">
 			<Text>Fortify Defenses</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_DEFENSE_TOOLTIP" Language="en_US">
-			<Text>Diplomatic intervention: order this city-state to build or upgrade its walls (costs Diplomatic Favor). Suzerain only.</Text>
+			<Text>Immediately build the next tier of walls in this city-state’s capital. Each city-state has a 10-turn cooldown.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_DISTRICT_BUTTON" Language="en_US">
 			<Text>Develop District</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_DISTRICT_TOOLTIP" Language="en_US">
-			<Text>Diplomatic intervention: order this city-state to develop a district (costs Diplomatic Favor). Suzerain only.</Text>
+			<Text>Complete one district immediately. Build the specialty first, then choose a district. A Commercial Hub or Harbor unlocks free choice for trade city-states. Once per city-state per world era, even if the suzerain changes.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_ARMY_BUTTON" Language="en_US">
 			<Text>Raise an Army</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_ARMY_TOOLTIP" Language="en_US">
-			<Text>Diplomatic intervention: order this city-state to raise military units (costs Diplomatic Favor). Suzerain only.</Text>
+			<Text>Immediately provide two melee units based on the highest era of the suzerain’s completed technologies. Each city-state has a 10-turn cooldown.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_NOT_SUZERAIN" Language="en_US">
-			<Text>Only this city-state's Suzerain may intervene diplomatically.</Text>
+			<Text>Not suzerain</Text>
 		</Replace>
 		<!-- CCB Poplar Forest (2026-12-16): a desert woodland feature (desert / desert hills only) -->
 		<Replace Tag="LOC_FEATURE_CCB_POPLAR_NAME" Language="en_US">
