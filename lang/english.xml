@@ -5024,6 +5024,9 @@
 		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_TEXT" Language="en_US">
 			<Text>Research Points come from Industrial and later Great Scientists (+1 each). Starting a project costs 1 Research Point and Gold; once started, the project appears in the project list of any city.</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH" Language="en_US">
+			<Text>On project completion: cities with an improved [ICON_Resource_Uranium] Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn; cities with an [ICON_Airport] Airport gain another +1 [ICON_Resource_Uranium] Uranium per turn.</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC" Language="en_US">
 			<Text>Started: this project is now in the project list of any city.</Text>
 		</Replace>

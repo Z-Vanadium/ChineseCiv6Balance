@@ -53,7 +53,9 @@ local PROJECTS = {
 	{
 		key       = 'FOUND_URANIUM_ENRICH',
 		nameKey   = 'LOC_PROJECT_CCB_URANIUM_ENRICH_NAME',
-		effectKey = 'LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION',
+		-- 卡片上不用 LOC_PROJECT_*_DESCRIPTION：那条以「研究点数解锁的额外研究项目。[NEWLINE]」开头，
+		-- 在面板里是废话（点数成本单独显示），还会把卡片的效果栏挤到 3 行以上 → 用面板专用短句。
+		effectKey = 'LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH',
 		paidProp  = 'CCB_URANIUM_ENRICH_CHARGE_PAID',
 		building  = nil,
 		prereqs   = {

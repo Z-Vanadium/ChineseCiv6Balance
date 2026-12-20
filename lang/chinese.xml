@@ -9505,6 +9505,9 @@
 		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_TEXT" Language="zh_Hans_CN">
 			<Text>研究点数来自工业时代及以后的大科学家（每位 +1）。立项会消耗 1 点研究点数与金币；立项后该项目会出现在任意城市的项目列表中。</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH" Language="zh_Hans_CN">
+			<Text>项目完成后：每座有已改良 [ICON_Resource_Uranium] 铀矿的城市每回合 +2 [ICON_Resource_Uranium] 铀；每座 [ICON_Airport] 机场所在城市每回合再 +1 [ICON_Resource_Uranium] 铀。</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC" Language="zh_Hans_CN">
 			<Text>已立项：该项目已出现在任意城市的项目列表中。</Text>
 		</Replace>

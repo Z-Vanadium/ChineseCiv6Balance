@@ -48,7 +48,7 @@
 
 	<!-- 一张项目卡片：名称 / 点数 / 前置 / 效果 / 金价 / 状态 / 独立「立项」按钮 -->
 	<Instance Name="CCBResProjectCard">
-		<Grid ID="Root" Anchor="C,T" Size="1240,210">
+		<Grid ID="Root" Anchor="C,T" Size="1240,230">
 			<Grid Anchor="C,C" Size="parent,parent" Style="SubContainer4" Color="66,70,74,255"/>
 
 			<Grid Anchor="C,T" Offset="0,0" Size="parent,34" Texture="Controls_TitleBarDark"
@@ -59,15 +59,16 @@
 				       Color0="255,214,130,255" String=""/>
 			</Grid>
 
-			<!-- 前置条件（首行 = 「前置条件：」，其后每行一项；lua 用 [NEWLINE] 拼） -->
+			<!-- 前置条件（首行 = 「前置条件：」，其后每行一项；lua 用 [NEWLINE] 拼；最多 4 行） -->
 			<Label ID="Prereq" Anchor="L,T" Offset="18,40" Size="900,76" WrapWidth="900" Align="Left"
 			       Style="FontNormal14" Color0="208,212,217,255" String=""/>
-			<!-- 项目效果（取自 LOC_PROJECT_*_DESCRIPTION） -->
-			<Label ID="Effect" Anchor="L,T" Offset="18,122" Size="900,44" WrapWidth="900" Align="Left"
+			<!-- 项目效果（最多 3 行，约 18px/行） -->
+			<Label ID="Effect" Anchor="L,T" Offset="18,120" Size="900,58" WrapWidth="900" Align="Left"
 			       Style="FontNormal14" Color0="198,205,214,255" String=""/>
 
-			<Label ID="Cost" Anchor="L,B" Offset="18,36" Style="FontNormal14" Color0="208,212,217,255" String=""/>
-			<Label ID="Status" Anchor="L,B" Offset="18,12" Style="FontNormal14" Color0="255,214,130,255" String=""/>
+			<!-- 金价 / 状态：用固定 y 定位（bottom 锚点会和上面多行文字算出重叠） -->
+			<Label ID="Cost" Anchor="L,T" Offset="18,184" Style="FontNormal14" Color0="208,212,217,255" String=""/>
+			<Label ID="Status" Anchor="L,T" Offset="18,206" Style="FontNormal14" Color0="255,214,130,255" String=""/>
 
 			<GridButton ID="Found" Anchor="R,C" Offset="-24,0" Size="210,46" Style="MainButton"
 			            String="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC"/>
