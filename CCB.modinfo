@@ -1252,9 +1252,9 @@
 			<File>scripts/ccb_planted_forest.lua</File>
 		</AddGameplayScripts>
 		<!-- CCB 人工林美术（2026-09-19 第二步）：ModBuddy + AssetEditor 派生并 Cook 出的美术依赖包
-		     ArtDefs/Clutter.artdef  = 新 ClutterSet CLUTTER_CCB_PLANTED_FOREST（同一批松树资产，改排列与大小）
+		     ArtDefs/Clutter.artdef  = 新 ClutterSet CLUTTER_CCB_PLANTED_FOREST（2026-12-20 独立钻天杨三款，合包见 art/lombardy）
 		     ArtDefs/Features.artdef = 新特征条目 FEATURE_CCB_PLANTED_FOREST，其 Clutter 指向新 set
-		     ⚠ 由 CCB_PlantedForestArt 工程 Cook 产出；调整美术需回该工程重新 Cook 再覆盖本 .dep
+		     现有 .dep 继续引用合并的 environment/clutter 与战略视图 ccb_plantedforest
 		     2026-10-14 追加：本 .dep 的 `Improvements` consumer 现在也声明 ArtDefs/Improvements.artdef
 		     （= 强化堡垒 CCB_IMPROVEMENT_REINFORCED_FORT 的美术条目，整段照抄原版 IMPROVEMENT_FORT、
 		       模型用原版 LM_FORT → 引用原版现成资产，**无需重新 Cook**） -->
