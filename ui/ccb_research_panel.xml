@@ -1,57 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CCB 额外科文面板（研究次数 + 研究项目「高级制导」）—— 独立窗口
-     入口：左上方 LaunchBar 那一排的「额外科文面板」按钮（ui/replacements/launchbar_ccb.lua）
-     2026-12-15 用户需求：**不要回合中弹窗**，改成常驻按钮点开的独立窗口（非模态，不挡地图）
-     文本一律走 LOC 键（Civ6 的 String 属性按本地化表查询，直接写中文会空白）
-     版式照已验证的 ui/ccb_tajmahal_popup.xml（羊皮纸底 + 描金边框 + MainButton） -->
+<!-- ============================================================================
+     CCB 额外科文面板 · 大页面 + 项目卡片（2026-12-20 用户要求）
+       「将这两个新项目加入面板UI，面板UI的美术风格多参考“城邦任务协商”的配色，
+         每个研究项目做成一个小卡片，附有独立的“立项”按钮，塞进一个大UI页面里。」
+
+     配色/框架取自 knowledge\城邦任务协商\NegotiableCityStateQuests.xml：
+       · 顶栏：Texture="Controls_SubHeader2" + FontFlair24 / ColorSet="ShellHeader"
+       · 次级条：Texture="Controls_TitleBarDark"（SliceCorner 21,17 / SliceTextureSize 42,34）
+       · 页面底：Style="SubContainer4" + Color="50,52,54,255"；卡片底 Color="66,70,74,255"
+       · 正文：FontNormal14/16 + Color0="208,212,217,255"（浅蓝灰）
+       · 高亮/提示：Color0="255,214,130,255"（暖金）
+       · 关闭：Style="CloseButtonLarge"
+     ⚠ 不加 FullScreenVignetteConsumer / ScreenConsumer：面板保持**非模态**（用户 2026-12-15
+       口径「开着窗口也能操作地图」）→ 只有页面本身 ConsumeAllMouse。
+     ⚠ 卡片由 <Instance Name="CCBResProjectCard"> 生成，ui/ccb_research_panel.lua 用
+       ContextPtr:BuildInstanceForControl(name, 结果表, 父控件) 逐个填内容。
+     ============================================================================ -->
 <Context Style="FontNormal14">
-	<Container ID="CCBResWindow" Anchor="C,C" Size="980,590" ConsumeAllMouse="1">
-		<!-- 羊皮纸底 -->
-		<Image ID="CCBResParchment" Anchor="C,C" Size="parent-24,parent-24" Texture="Ages_ParchmentNormal" StretchMode="Tile"/>
+	<Container ID="CCBResPage" Anchor="C,C" Size="1300,700" ConsumeAllMouse="1">
+		<Grid Anchor="C,C" Size="parent,parent" Style="SubContainer4" Color="50,52,54,255"/>
 
-		<!-- 描金外框 -->
-		<Grid ID="CCBResFrame" Anchor="C,C" Size="parent-10,parent-10" Texture="Ages_FrameNormal"
-		      SliceTextureSize="134,134" SliceCorner="60,74" SliceSize="14,2">
-
-			<Label ID="CCBResTitle" Anchor="C,T" Offset="0,22" Style="FontFlair18" FontStyle="glow"
-			       ColorSet="White_Black" SmallCaps="24" SmallCapsLeading="0" SmallCapsType="EveryWord"
+		<!-- 顶栏 -->
+		<Grid Anchor="C,T" Offset="0,0" Size="parent,44" Texture="Controls_SubHeader2"
+		      SliceCorner="20,2" SliceTextureSize="40,40" ConsumeMouse="1">
+			<Label ID="CCBResTitle" Anchor="C,C" Style="FontFlair24" FontStyle="glow"
+			       ColorSet="ShellHeader" SmallCaps="26" SmallCapsType="EveryWord"
 			       String="LOC_CCB_RESEARCH_PANEL_TITLE"/>
-
-			<GridButton ID="CCBResBtnClose" Anchor="R,T" Offset="-16,16" Size="96,41" Style="MainButton"
-			            String="LOC_CCB_RESEARCH_BTN_CLOSE"/>
-
-			<!-- 研究次数 -->
-			<Grid Anchor="C,T" Size="parent-60,54" Offset="0,68" Texture="Controls_SubContainer2"
-			      SliceCorner="18,18" SliceSize="1,1" Color="79,62,42,255">
-				<Label ID="CCBResCharges" Anchor="C,C" Style="FontNormal14" ColorSet="White_Black"
-				       WrapWidth="860" Align="Center" String="LOC_CCB_RESEARCH_CHARGES_FMT"/>
-			</Grid>
-
-			<!-- 项目卡片 -->
-			<Grid Anchor="C,T" Size="parent-60,408" Offset="0,132" Texture="Controls_SubContainer2"
-			      SliceCorner="18,18" SliceSize="1,1" Color="58,44,28,255">
-
-				<Stack ID="CCBResCardStack" Anchor="C,T" Offset="0,16" StackGrowth="Down" StackPadding="9">
-					<Label ID="CCBResProjName" Style="FontFlair18" FontStyle="glow" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String="LOC_PROJECT_CCB_ADV_GUIDANCE_NAME"/>
-					<Label ID="CCBResPrereq1" Style="FontNormal14" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String=""/>
-					<Label ID="CCBResPrereq2" Style="FontNormal14" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String=""/>
-					<Label ID="CCBResPrereq3" Style="FontNormal14" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String=""/>
-					<Label ID="CCBResCost" Style="FontNormal14" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String=""/>
-					<Label ID="CCBResEffect" Style="FontNormal14" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String="LOC_CCB_RESEARCH_EFFECT_TEXT"/>
-					<Label ID="CCBResStatus" Style="FontNormal14" ColorSet="White_Black"
-					       Align="Center" WrapWidth="860" String=""/>
-				</Stack>
-
-				<!-- 立项（条件不满足时禁用，整行状态里写明原因） -->
-				<GridButton ID="CCBResBtnFound" Style="MainButton" Size="560,46" Anchor="C,B" Offset="0,18"
-				            String="LOC_CCB_RESEARCH_BTN_FOUND"/>
-			</Grid>
 		</Grid>
+		<Button ID="CCBResBtnClose" Anchor="R,T" Offset="-10,-4" Style="CloseButtonLarge"/>
+
+		<!-- 研究点数条 -->
+		<Grid Anchor="C,T" Offset="0,50" Size="parent-32,34" Texture="Controls_TitleBarDark"
+		      SliceCorner="21,17" SliceTextureSize="42,34" ConsumeMouse="1">
+			<Label ID="CCBResCharges" Anchor="L,C" Offset="18,0" Style="FontNormal16" FontStyle="glow"
+			       Color0="208,212,217,255" String=""/>
+			<Label Anchor="R,C" Offset="-18,0" Style="FontNormal14" FontStyle="glow"
+			       Color0="170,176,180,255" String="LOC_CCB_RESEARCH_PANEL_TOOLTIP"/>
+		</Grid>
+
+		<!-- 项目卡片栈（每项一张卡片，由 lua 填充） -->
+		<Stack ID="CCBResCardStack" Anchor="C,T" Offset="0,96" StackGrowth="Bottom" StackPadding="10"/>
+
+		<!-- 页脚说明 -->
+		<Label ID="CCBResFooter" Anchor="C,B" Offset="0,12" Style="FontNormal14" Color0="150,158,168,255"
+		       WrapWidth="1200" Align="Center" String="LOC_CCB_RESEARCH_FOOTER_TEXT"/>
 	</Container>
+
+	<!-- 一张项目卡片：名称 / 点数 / 前置 / 效果 / 金价 / 状态 / 独立「立项」按钮 -->
+	<Instance Name="CCBResProjectCard">
+		<Grid ID="Root" Anchor="C,T" Size="1240,210">
+			<Grid Anchor="C,C" Size="parent,parent" Style="SubContainer4" Color="66,70,74,255"/>
+
+			<Grid Anchor="C,T" Offset="0,0" Size="parent,34" Texture="Controls_TitleBarDark"
+			      SliceCorner="21,17" SliceTextureSize="42,34" ConsumeMouse="1">
+				<Label ID="Name" Anchor="L,C" Offset="18,0" Style="FontFlair18" FontStyle="glow"
+				       Color0="208,212,217,255" String=""/>
+				<Label ID="Points" Anchor="R,C" Offset="-18,0" Style="FontNormal14" FontStyle="glow"
+				       Color0="255,214,130,255" String=""/>
+			</Grid>
+
+			<!-- 前置条件（首行 = 「前置条件：」，其后每行一项；lua 用 [NEWLINE] 拼） -->
+			<Label ID="Prereq" Anchor="L,T" Offset="18,40" Size="900,76" WrapWidth="900" Align="Left"
+			       Style="FontNormal14" Color0="208,212,217,255" String=""/>
+			<!-- 项目效果（取自 LOC_PROJECT_*_DESCRIPTION） -->
+			<Label ID="Effect" Anchor="L,T" Offset="18,122" Size="900,44" WrapWidth="900" Align="Left"
+			       Style="FontNormal14" Color0="198,205,214,255" String=""/>
+
+			<Label ID="Cost" Anchor="L,B" Offset="18,36" Style="FontNormal14" Color0="208,212,217,255" String=""/>
+			<Label ID="Status" Anchor="L,B" Offset="18,12" Style="FontNormal14" Color0="255,214,130,255" String=""/>
+
+			<GridButton ID="Found" Anchor="R,C" Offset="-24,0" Size="210,46" Style="MainButton"
+			            String="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC"/>
+		</Grid>
+	</Instance>
 </Context>

@@ -4714,7 +4714,7 @@
 			<Text>Cannot start now (not enough Gold or already at the limit).</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_READY" Language="en_US">
-			<Text>Ready: starting this project consumes 1 Research Charge.</Text>
+			<Text>Ready: starting this project consumes 1 Research Point and Gold.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_TEXT" Language="en_US">
 			<Text>Advanced Guidance — Requires: Lasers, Guidance Systems, Rocketry.[NEWLINE]On project completion: +3 [ICON_Strength] Combat Strength for Ranged, Siege and Naval Ranged units (including Submarines and Nuclear Submarines) — both attack and defense.</Text>
@@ -5010,6 +5010,28 @@
 		</Replace>
 		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION" Language="en_US">
 			<Text>An extra research project unlocked with Research Points.[NEWLINE]On completion: cities with an improved [ICON_Resource_Uranium] Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn; cities with an [ICON_Airport] Airport gain another +1 [ICON_Resource_Uranium] Uranium per turn.</Text>
+		</Replace>
+		<!-- ============ 2026-12-20 Extra Science Panel rework: one big page + one card per project ============ -->
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC" Language="en_US">
+			<Text>Start Project</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_HEADER" Language="en_US">
+			<Text>Prerequisites:</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_POINTS_FMT" Language="en_US">
+			<Text>Research Points: {1_Points}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_TEXT" Language="en_US">
+			<Text>Research Points come from Industrial and later Great Scientists (+1 each). Starting a project costs 1 Research Point and Gold; once started, the project appears in the project list of any city.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC" Language="en_US">
+			<Text>Started: this project is now in the project list of any city.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_PREREQ" Language="en_US">
+			<Text>Some prerequisite technologies or civics are missing.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_GOLD" Language="en_US">
+			<Text>Not enough Gold (needs [ICON_Gold] {1_Gold}).</Text>
 		</Replace>
 </LocalizedText>
 </GameData>

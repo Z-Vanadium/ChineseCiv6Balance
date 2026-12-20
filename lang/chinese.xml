@@ -9195,7 +9195,7 @@
 			<Text>当前无法立项（金币不足或已达上限）。</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_READY" Language="zh_Hans_CN">
-			<Text>条件已满足：立项会消耗 1 次研究次数。</Text>
+			<Text>条件已满足：立项会消耗 1 点研究点数与金币。</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_TEXT" Language="zh_Hans_CN">
 			<Text>高级制导 —— 前置：激光、制导系统、火箭研究。[NEWLINE]项目完成后：陆军远程、攻城、海军远程（含潜艇与核潜艇）的 [ICON_Strength] 战斗力 +3（进攻与防守都 +3）。</Text>
@@ -9491,6 +9491,28 @@
 		</Replace>
 		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>研究点数解锁的额外研究项目。[NEWLINE]完成后：每座有已改良 [ICON_Resource_Uranium] 铀矿的城市每回合 +2 [ICON_Resource_Uranium] 铀；每座 [ICON_Airport] 机场所在城市每回合再 +1 [ICON_Resource_Uranium] 铀。</Text>
+		</Replace>
+		<!-- ============ 2026-12-20 额外科文面板改版：大页面 + 每项目一张卡片（独立「立项」按钮） ============ -->
+		<Replace Tag="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC" Language="zh_Hans_CN">
+			<Text>立项</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_HEADER" Language="zh_Hans_CN">
+			<Text>前置条件：</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_POINTS_FMT" Language="zh_Hans_CN">
+			<Text>消耗研究点数：{1_Points}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_TEXT" Language="zh_Hans_CN">
+			<Text>研究点数来自工业时代及以后的大科学家（每位 +1）。立项会消耗 1 点研究点数与金币；立项后该项目会出现在任意城市的项目列表中。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC" Language="zh_Hans_CN">
+			<Text>已立项：该项目已出现在任意城市的项目列表中。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_PREREQ" Language="zh_Hans_CN">
+			<Text>还有前置科技 / 市政未完成。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_GOLD" Language="zh_Hans_CN">
+			<Text>金币不足（需要 [ICON_Gold] {1_Gold}）。</Text>
 		</Replace>
 </LocalizedText>
 </GameData>
