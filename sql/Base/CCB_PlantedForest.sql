@@ -31,9 +31,7 @@ INSERT OR IGNORE INTO RandomEvent_Yields (RandomEventType, YieldType, FeatureTyp
 SELECT RandomEventType, YieldType, 'FEATURE_CCB_PLANTED_FOREST', Percentage, ReplaceFeature, Amount, Turn FROM RandomEvent_Yields WHERE FeatureType = 'FEATURE_FOREST';
 INSERT OR IGNORE INTO Feature_AdjacentFeatures (FeatureType, FeatureTypeAdjacent)
 SELECT FeatureType, 'FEATURE_CCB_PLANTED_FOREST' FROM Feature_AdjacentFeatures WHERE FeatureTypeAdjacent = 'FEATURE_FOREST';
--- 相邻加成表的主键是独立 ID，必须改写否则与原行冲突
-INSERT OR IGNORE INTO Adjacency_YieldChanges (ID, Description, YieldType, YieldChange, TilesRequired, OtherDistrictAdjacent, AdjacentSeaResource, AdjacentTerrain, AdjacentFeature, AdjacentRiver, AdjacentWonder, AdjacentNaturalWonder, AdjacentImprovement, AdjacentDistrict, PrereqCivic, PrereqTech, ObsoleteCivic, ObsoleteTech, AdjacentResource, AdjacentResourceClass, Self)
-SELECT 'CCBPF_' || ID, Description, YieldType, YieldChange, TilesRequired, OtherDistrictAdjacent, AdjacentSeaResource, AdjacentTerrain, 'FEATURE_CCB_PLANTED_FOREST', AdjacentRiver, AdjacentWonder, AdjacentNaturalWonder, AdjacentImprovement, AdjacentDistrict, PrereqCivic, PrereqTech, ObsoleteCivic, ObsoleteTech, AdjacentResource, AdjacentResourceClass, Self FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST';
+-- 2026-12-20 相邻加成统一在 100200 定义后挂载，避免中途重建父行级联删除。
 
 -- 说明：Resource_ValidFeatures / StartBiasFeatures 属地图生成期规则，人工林是游戏中途出现，无需复制
 

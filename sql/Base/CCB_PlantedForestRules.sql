@@ -50,66 +50,35 @@ WHERE RequirementId IN (SELECT RequirementId FROM RequirementArguments WHERE Nam
 -- ② 参数层：把 FEATURE_FOREST 当参数的修正器，逐个做"人工林孪生"
 --==============================================================================================
 
--- 2.1 挪威 · 圣杖教堂：相邻树林 +1 信仰（原：STAVE_CHURCH_FAITHWOODSADJACENCY）
-INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
-    ('CCB_PF_STAVE_CHURCH_FAITH_WOODS', 'MODIFIER_SINGLE_CITY_FEATURE_ADJACENCY');
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('CCB_PF_STAVE_CHURCH_FAITH_WOODS', 'DistrictType', 'DISTRICT_HOLY_SITE'),
-    ('CCB_PF_STAVE_CHURCH_FAITH_WOODS', 'FeatureType', 'FEATURE_CCB_PLANTED_FOREST'),
-    ('CCB_PF_STAVE_CHURCH_FAITH_WOODS', 'YieldType', 'YIELD_FAITH'),
-    ('CCB_PF_STAVE_CHURCH_FAITH_WOODS', 'Amount', '1'),
-    ('CCB_PF_STAVE_CHURCH_FAITH_WOODS', 'Description', 'LOC_STAVE_CHURCH_FOREST_FAITH');
-INSERT INTO BuildingModifiers (BuildingType, ModifierId) VALUES
-    ('BUILDING_STAVE_CHURCH', 'CCB_PF_STAVE_CHURCH_FAITH_WOODS');
-
--- 2.2 生物圈：每片树林 +1 科技（原：BIOSPHERE_GRANT_SCIENCE_PER_WOODS）
---     生物圈属 DLC（Byzantium_Gaul），加存在性守卫避免该 DLC 未启用时留下悬空行
-INSERT INTO Modifiers (ModifierId, ModifierType)
-SELECT 'CCB_PF_BIOSPHERE_SCIENCE_WOODS', 'MODIFIER_CITY_GRANT_YIELD_PER_FEATURE_TYPE'
-WHERE EXISTS (SELECT 1 FROM Buildings WHERE BuildingType = 'BUILDING_BIOSPHERE');
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT * FROM (SELECT 'CCB_PF_BIOSPHERE_SCIENCE_WOODS', 'FeatureType', 'FEATURE_CCB_PLANTED_FOREST'
-               UNION ALL SELECT 'CCB_PF_BIOSPHERE_SCIENCE_WOODS', 'YieldType', 'YIELD_SCIENCE'
-               UNION ALL SELECT 'CCB_PF_BIOSPHERE_SCIENCE_WOODS', 'Amount', '100')
-WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'CCB_PF_BIOSPHERE_SCIENCE_WOODS');
+-- 2026-12-20 新增。只复制仍存在、确实指定森林的修正器及实际挂载。
+-- 越南的植树解锁沿用原操作。建区、建筑文化跟随原值，赵妪战斗和移动走上面的共享需求。
+-- 挪威在 Norway.sql 已把树林额外信仰调为 0。生物圈没有树林效果时不独给人工林发科技。
+CREATE TEMP TABLE CCB_PF_Mirrors (SourceId TEXT PRIMARY KEY, TargetId TEXT UNIQUE);
+INSERT INTO CCB_PF_Mirrors VALUES
+    ('STAVE_CHURCH_FAITHWOODSADJACENCY', 'CCB_PF_STAVE_CHURCH_FAITH_WOODS'),
+    ('BIOSPHERE_GRANT_SCIENCE_PER_WOODS', 'CCB_PF_BIOSPHERE_SCIENCE_WOODS'),
+    ('TRAIT_DISTRICTS_FOREST_ONLY', 'CCB_PF_VIETNAM_DISTRICTS_FOREST'),
+    ('TRAIT_FOREST_BUILDINGS_CULTURE', 'CCB_PF_VIETNAM_BUILDINGS_CULTURE'),
+    ('BBG_SACRED_PATH_WOODS_FAITH_ADJACENCY', 'CCB_PF_SACRED_PATH_WOODS_FAITH');
+DELETE FROM CCB_PF_Mirrors WHERE NOT EXISTS (
+    SELECT 1 FROM ModifierArguments WHERE ModifierId = SourceId AND Name = 'FeatureType' AND Value = 'FEATURE_FOREST'
+);
+INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, NewOnly, Permanent, Repeatable,
+                       OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit)
+SELECT TargetId, ModifierType, RunOnce, NewOnly, Permanent, Repeatable,
+       OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit
+FROM Modifiers JOIN CCB_PF_Mirrors ON ModifierId = SourceId;
+INSERT INTO ModifierArguments (ModifierId, Name, Type, Value, Extra, SecondExtra)
+SELECT TargetId, Name, Type, CASE WHEN Name = 'FeatureType' THEN 'FEATURE_CCB_PLANTED_FOREST' ELSE Value END,
+       Extra, SecondExtra
+FROM ModifierArguments JOIN CCB_PF_Mirrors ON ModifierId = SourceId;
 INSERT INTO BuildingModifiers (BuildingType, ModifierId)
-SELECT 'BUILDING_BIOSPHERE', 'CCB_PF_BIOSPHERE_SCIENCE_WOODS'
-WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'CCB_PF_BIOSPHERE_SCIENCE_WOODS');
-
--- 2.3 越南（赵妪）：专业区域可建在树林上 + 建筑每片树林 +1 文化
---     注：TRAIT_PLANT_MEDIEVAL_WOODS（中世纪集市可植树）不需要孪生 —— 种下的仍是 FEATURE_FOREST，
---         由 scripts/ccb_planted_forest.lua 立刻替换成人工林，玩家行为不变
---     越南属 DLC（KublaiKhan_Vietnam），加存在性守卫
-INSERT INTO Modifiers (ModifierId, ModifierType)
-SELECT 'CCB_PF_VIETNAM_DISTRICTS_FOREST', 'MODIFIER_PLAYER_ADJUST_FEAUTE_REQUIRED_FOR_SPECIALTY_DISTRICTS'
-WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_VIETNAM');
-INSERT INTO Modifiers (ModifierId, ModifierType)
-SELECT 'CCB_PF_VIETNAM_BUILDINGS_CULTURE', 'MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_FEATURE_YIELD_CHANGE'
-WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_VIETNAM');
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT * FROM (SELECT 'CCB_PF_VIETNAM_DISTRICTS_FOREST', 'FeatureType', 'FEATURE_CCB_PLANTED_FOREST'
-               UNION ALL SELECT 'CCB_PF_VIETNAM_BUILDINGS_CULTURE', 'FeatureType', 'FEATURE_CCB_PLANTED_FOREST'
-               UNION ALL SELECT 'CCB_PF_VIETNAM_BUILDINGS_CULTURE', 'YieldType', 'YIELD_CULTURE'
-               UNION ALL SELECT 'CCB_PF_VIETNAM_BUILDINGS_CULTURE', 'Amount', '1')
-WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'CCB_PF_VIETNAM_BUILDINGS_CULTURE');
+SELECT BuildingType, TargetId FROM BuildingModifiers JOIN CCB_PF_Mirrors ON ModifierId = SourceId;
 INSERT INTO TraitModifiers (TraitType, ModifierId)
-SELECT 'TRAIT_CIVILIZATION_VIETNAM', 'CCB_PF_VIETNAM_DISTRICTS_FOREST'
-WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_VIETNAM');
-INSERT INTO TraitModifiers (TraitType, ModifierId)
-SELECT 'TRAIT_CIVILIZATION_VIETNAM', 'CCB_PF_VIETNAM_BUILDINGS_CULTURE'
-WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_VIETNAM');
-
--- 2.4 CCB 神圣之路：圣地相邻树林 +1 信仰（原：BBG_SACRED_PATH_WOODS_FAITH_ADJACENCY）
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
-    ('CCB_PF_SACRED_PATH_WOODS_FAITH', 'MODIFIER_ALL_CITIES_FEATURE_ADJACENCY', 'CITY_FOLLOWS_PANTHEON_REQUIREMENTS');
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
-    ('CCB_PF_SACRED_PATH_WOODS_FAITH', 'DistrictType', 'DISTRICT_HOLY_SITE'),
-    ('CCB_PF_SACRED_PATH_WOODS_FAITH', 'FeatureType', 'FEATURE_CCB_PLANTED_FOREST'),
-    ('CCB_PF_SACRED_PATH_WOODS_FAITH', 'YieldType', 'YIELD_FAITH'),
-    ('CCB_PF_SACRED_PATH_WOODS_FAITH', 'Amount', '1'),
-    ('CCB_PF_SACRED_PATH_WOODS_FAITH', 'Description', 'LOC_DISTRICT_SACREDPATH_WOODS_FAITH');
-INSERT INTO BeliefModifiers (BeliefType, ModifierId) VALUES
-    ('BELIEF_SACRED_PATH', 'CCB_PF_SACRED_PATH_WOODS_FAITH');
+SELECT TraitType, TargetId FROM TraitModifiers JOIN CCB_PF_Mirrors ON ModifierId = SourceId;
+INSERT INTO BeliefModifiers (BeliefType, ModifierId)
+SELECT BeliefType, TargetId FROM BeliefModifiers JOIN CCB_PF_Mirrors ON ModifierId = SourceId;
+DROP TABLE CCB_PF_Mirrors;
 
 -- 2.5 泰迪·罗斯福（莽骑兵）：相邻树林或奇观 —— 原需求集 REQUIREMENTS_PLOT_ADJACENT_FORESTS_OR_WONDERS
 --     是 REQUIREMENTSET_TEST_ANY（多个条件任一成立即可），所以直接往里补一条"相邻人工林"即可，
@@ -169,24 +138,20 @@ DELETE FROM Feature_AdjacentFeatures WHERE FeatureTypeAdjacent = 'FEATURE_CCB_PL
 INSERT INTO Feature_AdjacentFeatures (FeatureType, FeatureTypeAdjacent)
 SELECT FeatureType, 'FEATURE_CCB_PLANTED_FOREST' FROM Feature_AdjacentFeatures WHERE FeatureTypeAdjacent = 'FEATURE_FOREST';
 
--- 3.1 挂载链：区域 ← 相邻加成行（圣地 / 拉夫拉 的 Forest_Faith）
-DELETE FROM District_Adjacencies WHERE YieldChangeId LIKE 'CCBPF_%';
-INSERT INTO District_Adjacencies (DistrictType, YieldChangeId)
-SELECT DistrictType, 'CCBPF_' || YieldChangeId FROM District_Adjacencies
-WHERE YieldChangeId IN (SELECT ID FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST');
-
--- 3.2 挂载链：改良 ← 相邻加成行（巨型头像 ColossalHead_FaithForest* / CCB 芬兰桑拿房 Sauna_Woods*）
-DELETE FROM Improvement_Adjacencies WHERE YieldChangeId LIKE 'CCBPF_%';
-INSERT INTO Improvement_Adjacencies (ImprovementType, YieldChangeId)
-SELECT ImprovementType, 'CCBPF_' || YieldChangeId FROM Improvement_Adjacencies
-WHERE YieldChangeId IN (SELECT ID FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST');
-
--- 3.3 相邻加成行本体（主键是独立 ID，必须改前缀否则与原行冲突）
-DELETE FROM Adjacency_YieldChanges WHERE ID LIKE 'CCBPF_%';
+-- 3.1 2026-12-20 新增。先创建父行，最后挂载。删除父行会级联清空区域和改良的引用。
 INSERT INTO Adjacency_YieldChanges (ID, Description, YieldType, YieldChange, TilesRequired, OtherDistrictAdjacent, AdjacentSeaResource, AdjacentTerrain, AdjacentFeature, AdjacentRiver, AdjacentWonder, AdjacentNaturalWonder, AdjacentImprovement, AdjacentDistrict, PrereqCivic, PrereqTech, ObsoleteCivic, ObsoleteTech, AdjacentResource, AdjacentResourceClass, Self)
 SELECT 'CCBPF_' || ID, Description, YieldType, YieldChange, TilesRequired, OtherDistrictAdjacent, AdjacentSeaResource, AdjacentTerrain, 'FEATURE_CCB_PLANTED_FOREST', AdjacentRiver, AdjacentWonder, AdjacentNaturalWonder, AdjacentImprovement, AdjacentDistrict, PrereqCivic, PrereqTech, ObsoleteCivic, ObsoleteTech, AdjacentResource, AdjacentResourceClass, Self
 FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST';
 
+-- 3.2 挂载链：区域 ← 相邻加成行（圣地 / 拉夫拉 的 Forest_Faith）
+INSERT INTO District_Adjacencies (DistrictType, YieldChangeId)
+SELECT DistrictType, 'CCBPF_' || YieldChangeId FROM District_Adjacencies
+WHERE YieldChangeId IN (SELECT ID FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST');
+
+-- 3.3 挂载链：改良 ← 相邻加成行（巨型头像 ColossalHead_FaithForest* / CCB 芬兰桑拿房 Sauna_Woods*）
+INSERT INTO Improvement_Adjacencies (ImprovementType, YieldChangeId)
+SELECT ImprovementType, 'CCBPF_' || YieldChangeId FROM Improvement_Adjacencies
+WHERE YieldChangeId IN (SELECT ID FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST');
 
 --==============================================================================================
 -- ④ 有意不覆盖的项（记录在案，避免以后重复排查）
