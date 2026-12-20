@@ -22,12 +22,88 @@ local PROJECTS = {
 local cards, rows = {}, {};
 local selected, pending, visible = 1, nil, false;
 local lastPrice, bodyWidth, dirty = nil, 806, false;
-local function Text(key, ...)
-	return Locale.Lookup("LOC_CCB_RESEARCH_" .. key, ...);
-end;
-
 local function Log(message)
 	print("[CCB-ResUI] " .. message);
+end;
+
+-- 2026-12-20 · UI 热重载不重建语言库。正常使用游戏翻译，旧对局缺键时用同源文本。
+-- 文案只改 lang/chinese.xml 和 lang/english.xml，再运行 dev_script/sync_research_ui_text.py。
+-- BEGIN GENERATED RESEARCH TEXT
+local backup = {
+	LOC_CCB_RESEARCH_PANEL_TITLE = { "额外科文面板", "Extra Science Panel" },
+	LOC_CCB_RESEARCH_BTN_FOUND_GENERIC = { "立项", "Start Project" },
+	LOC_CCB_RESEARCH_CHARGES_FMT = { "可用研究点数：{1_Charges}", "Research Points available: {1_Charges}" },
+	LOC_CCB_RESEARCH_LIST = { "研究项目", "Research Projects" },
+	LOC_CCB_RESEARCH_TOTAL = { "共 {1_Num} 项", "{1_Num} total" },
+	LOC_CCB_RESEARCH_TREASURY = { "国库  [ICON_Gold] {1_Gold}", "Treasury  [ICON_Gold] {1_Gold}" },
+	LOC_CCB_RESEARCH_POINTS_LABEL = { "所需研究点数", "Research Points" },
+	LOC_CCB_RESEARCH_GOLD_LABEL = { "立项金币", "Gold to Start" },
+	LOC_CCB_RESEARCH_PRODUCTION_LABEL = { "所需生产力", "Production Cost" },
+	LOC_CCB_RESEARCH_REQUIREMENTS = { "前置条件", "Prerequisites" },
+	LOC_CCB_RESEARCH_PROGRESS = { "已满足 {1_Have} / {2_Total} 项", "{1_Have} / {2_Total} met" },
+	LOC_CCB_RESEARCH_TECH = { "[ICON_Science] 科技", "[ICON_Science] Technology" },
+	LOC_CCB_RESEARCH_CIVIC = { "[ICON_Culture] 市政", "[ICON_Culture] Civic" },
+	LOC_CCB_RESEARCH_MET = { "已完成", "Completed" },
+	LOC_CCB_RESEARCH_MISSING = { "未完成", "Incomplete" },
+	LOC_CCB_RESEARCH_EFFECT_LABEL = { "项目完成效果", "On Completion" },
+	LOC_CCB_RESEARCH_EFFECT_GUIDANCE = { "陆军远程单位、攻城单位和海军远程单位的 [ICON_Strength] 战斗力 +3。[NEWLINE]潜艇与核潜艇也享受此加成，进攻和防守时均生效。", "Land ranged, siege and naval ranged units gain +3 [ICON_Strength] Combat Strength.[NEWLINE]This includes Submarines and Nuclear Submarines and applies to both attack and defense." },
+	LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH = { "每座拥有已改良铀矿的城市每回合额外获得 +2 [ICON_Resource_Uranium] 铀。[NEWLINE]每座拥有机场的城市每回合额外获得 +1 [ICON_Resource_Uranium] 铀。两项效果可叠加。", "Cities with an improved Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn.[NEWLINE]Cities with an Airport gain +1 [ICON_Resource_Uranium] Uranium per turn. Both bonuses can apply in the same city." },
+	LOC_CCB_RESEARCH_ESTIMATE = { "约 {1_Value}", "~{1_Value}" },
+	LOC_CCB_RESEARCH_FOOTER_TEXT = { "激活工业时代及以后的大科学家可获得 1 点研究点数。立项后，任选一座城市生产该项目。", "Activate a Great Scientist from the Industrial Era or later to earn 1 Research Point. Any city can produce a funded project." },
+	LOC_CCB_RESEARCH_FOOTER_ESTIMATE = { "预估费用按当前游戏速度计算。建立首都后，立项金币按实际购买折扣计算。", "Estimates use the current game speed. Found your capital to see the actual Gold cost after discounts." },
+	LOC_CCB_RESEARCH_STATE_READY = { "可立项", "Available" },
+	LOC_CCB_RESEARCH_STATE_LOCKED = { "前置条件未满足", "Prerequisites missing" },
+	LOC_CCB_RESEARCH_STATE_NO_POINT = { "研究点数不足", "Not enough points" },
+	LOC_CCB_RESEARCH_STATE_NO_GOLD = { "金币不足", "Not enough Gold" },
+	LOC_CCB_RESEARCH_STATE_NO_CITY = { "尚无首都", "No capital" },
+	LOC_CCB_RESEARCH_STATE_PENDING = { "正在立项", "Submitting" },
+	LOC_CCB_RESEARCH_STATE_BUSY = { "等待结算", "Waiting" },
+	LOC_CCB_RESEARCH_STATE_FUNDED = { "已立项", "Funded" },
+	LOC_CCB_RESEARCH_STATE_COMPLETE = { "已完成", "Completed" },
+	LOC_CCB_RESEARCH_STATE_UNAVAILABLE = { "暂不可用", "Unavailable" },
+	LOC_CCB_RESEARCH_HELP_READY = { "立项将扣除上方所示的研究点数和金币。", "Spend the Research Points and Gold shown above to start." },
+	LOC_CCB_RESEARCH_HELP_LOCKED = { "请先完成上方标记为未完成的科技或市政。", "Complete the missing technologies or civics first." },
+	LOC_CCB_RESEARCH_HELP_NO_POINT = { "激活工业时代及以后的大科学家可获得研究点数。", "Activate a Great Scientist from the Industrial Era or later to earn points." },
+	LOC_CCB_RESEARCH_HELP_NO_GOLD = { "国库中的金币不足以支付立项费用。", "Your treasury cannot cover the Gold cost." },
+	LOC_CCB_RESEARCH_HELP_NO_CITY = { "请先建立首都，再为项目立项。", "Found your capital before starting a project." },
+	LOC_CCB_RESEARCH_HELP_PENDING = { "正在等待游戏确认本次立项。", "Waiting for the game to confirm funding." },
+	LOC_CCB_RESEARCH_HELP_BUSY = { "请等待上一笔立项结算。", "Another project is awaiting confirmation." },
+	LOC_CCB_RESEARCH_HELP_FUNDED = { "已支付立项费用，可在任意城市生产该项目。", "Funding paid. Produce this project in any city." },
+	LOC_CCB_RESEARCH_HELP_COMPLETE = { "项目已完成，效果已生效。", "This project is complete and its effects are active." },
+	LOC_CCB_RESEARCH_HELP_UNAVAILABLE = { "暂时无法读取项目或立项报价。", "Project data or a valid Gold price is unavailable." },
+	LOC_PROJECT_CCB_ADV_GUIDANCE_NAME = { "高级制导", "Advanced Guidance" },
+	LOC_PROJECT_CCB_URANIUM_ENRICH_NAME = { "铀矿浓缩技术", "Uranium Enrichment" },
+};
+-- END GENERATED RESEARCH TEXT
+
+local language = Locale.GetCurrentLanguage and Locale.GetCurrentLanguage();
+local localeID = type(language) == "string" and language or (language and (language.Type or language.Locale));
+local column = (localeID == "zh_Hans_CN" or localeID == "zh_CN") and 1 or 2;
+local probe = "LOC_CCB_RESEARCH_LIST";
+local stale = Locale.Lookup(probe) == probe;
+
+local function Lookup(tag, ...)
+	-- 旧版也有页脚和铀矿效果，但内容已更新，旧效果含无法解析的机场图标。
+	local outdated = stale and (tag == "LOC_CCB_RESEARCH_FOOTER_TEXT" or tag == "LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH");
+	if not outdated and (not Locale.HasTextKey or Locale.HasTextKey(tag)) then
+		local value = Locale.Lookup(tag, ...);
+		if value and value ~= "" and value ~= tag then return value; end;
+	end;
+	local pair = backup[tag];
+	if not pair then
+		Log("缺少词条 " .. tag);
+		return "—";
+	end;
+	-- 保留图标与换行，只替换面板使用的数字占位符，如 {1_Have} / {2_Total}。
+	local args = { ... };
+	local value = string.gsub(pair[column], "{(%d+)_[%w_]+}", function(n)
+		return tostring(args[tonumber(n)] or "—");
+	end);
+	return value;
+end;
+
+local function Text(key, ...)
+	return Lookup("LOC_CCB_RESEARCH_" .. key, ...);
 end;
 
 local function LocalPlayer()
@@ -160,6 +236,8 @@ local function DrawRequirements(item)
 		if not row then
 			row = {};
 			ContextPtr:BuildInstanceForControl("ResearchRequirement", row, Controls.RequiredList);
+			row.Met:SetText(Text("MET"));
+			row.Missing:SetText(Text("MISSING"));
 			rows[index] = row;
 		end;
 		row.Root:SetHide(false);
@@ -176,7 +254,7 @@ local function DrawRequirements(item)
 	local effectY = 126 + #item.requirements * 44;
 	Controls.EffectHeader:SetOffsetVal(0, effectY);
 	Controls.Effect:SetOffsetVal(14, effectY + 46);
-	Controls.Effect:SetText(Locale.Lookup(PROJECTS[selected].effect));
+	Controls.Effect:SetText(Lookup(PROJECTS[selected].effect));
 	Controls.Effect:ReprocessAnchoring();
 	Controls.Details:SetSizeY(effectY + 58 + math.max(48, Controls.Effect:GetSizeY()));
 	Controls.DetailScroll:CalculateSize();
@@ -221,7 +299,7 @@ local function AddCard(index, def)
 	local card = {};
 	ContextPtr:BuildInstanceForControl("ResearchCard", card, Controls.Cards);
 	local data = GameInfo.Projects[def.project];
-	card.titleText = data and Locale.Lookup(data.Name) or Text("STATE_UNAVAILABLE");
+	card.titleText = data and Lookup(data.Name) or Text("STATE_UNAVAILABLE");
 	card.Title:SetText(card.titleText);
 	card.Portrait:SetIcon(def.icon, 42);
 	card.Select:RegisterCallback(Mouse.eLClick, function() Pick(index); end);
@@ -331,6 +409,14 @@ end;
 local function Initialize()
 	Close();
 	for i, def in ipairs(PROJECTS) do AddCard(i, def); end;
+	Controls.PageTitle:SetText(Text("PANEL_TITLE"));
+	Controls.ListTitle:SetText(Text("LIST"));
+	Controls.PointsLabel:SetText(Text("POINTS_LABEL"));
+	Controls.GoldLabel:SetText(Text("GOLD_LABEL"));
+	Controls.ProductionLabel:SetText(Text("PRODUCTION_LABEL"));
+	Controls.RequirementsTitle:SetText(Text("REQUIREMENTS"));
+	Controls.EffectTitle:SetText(Text("EFFECT_LABEL"));
+	Controls.Found:SetText(Text("BTN_FOUND_GENERIC"));
 	Controls.Total:SetText(Text("TOTAL", #PROJECTS));
 	Controls.Close:RegisterCallback(Mouse.eLClick, Close);
 	Controls.Found:RegisterCallback(Mouse.eLClick, Found);
@@ -356,7 +442,9 @@ local function Initialize()
 			Draw(ReadState());
 		end;
 	end);
-	Log("UI panel script loaded【v4 · 双栏研究项目】cards=" .. tostring(#cards));
+	Log("UI panel script loaded【v4.1 · 双栏研究项目】cards=" .. tostring(#cards)
+		.. " locale=" .. tostring(localeID) .. " text=" .. (stale and "fallback" or "database")
+		.. " list=" .. Text("LIST") .. " progress=" .. Text("PROGRESS", 0, 3));
 end;
 
 Initialize();

@@ -8,8 +8,8 @@
 		<Grid Anchor="L,T" Offset="0,40" Size="parent,parent-40" Style="DiplomacyInfoWindowGrid" Texture="Diplomacy_Window"
 		      Padding="0,0" SliceCorner="24,24" SliceTextureSize="157,144"/>
 		<Grid Anchor="C,T" Size="parent,40" Texture="Controls_SubHeader2" SliceCorner="20,2" SliceTextureSize="40,40">
-			<Label Anchor="C,C" Style="FontFlair24" FontStyle="glow" ColorSet="ShellHeader" SmallCaps="28"
-			       SmallCapsType="EveryWord" String="LOC_CCB_RESEARCH_PANEL_TITLE"/>
+			<Label ID="PageTitle" Anchor="C,C" Style="FontFlair24" FontStyle="glow" ColorSet="ShellHeader" SmallCaps="28"
+			       SmallCapsType="EveryWord" String=""/>
 		</Grid>
 		<Button ID="Close" Anchor="R,T" Style="CloseButtonLarge" Offset="-8,-5"/>
 		<Grid Anchor="C,T" Offset="0,48" Size="parent-24,34" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
@@ -20,7 +20,7 @@
 		<!-- 左栏只切换选中项目，任何时候都可查阅。 -->
 		<Grid ID="ListPane" Anchor="L,T" Offset="12,88" Size="338,parent-134" Style="SubContainer4" Color="77,80,85,255">
 			<Grid Anchor="C,T" Offset="0,5" Size="parent-10,38" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
-				<Label Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="220,228,232,255" String="LOC_CCB_RESEARCH_LIST"/>
+				<Label ID="ListTitle" Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="220,228,232,255" String=""/>
 				<Label ID="Total" Anchor="R,C" Offset="14,0" Style="FontNormal14" Color0="170,188,202,255" String=""/>
 			</Grid>
 			<ScrollPanel ID="ListScroll" Offset="8,52" Size="parent-24,parent-64" Vertical="1" AutoScrollBar="1">
@@ -40,29 +40,29 @@
 					<Container ID="PointsCell" Size="266,70">
 						<Box Size="parent,parent" Color="21,42,55,255"/>
 						<Grid Style="SubContainer4" Size="parent,parent" Color="79,108,124,255"/>
-						<Label Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="201,213,222,255" String="LOC_CCB_RESEARCH_POINTS_LABEL"/>
+						<Label ID="PointsLabel" Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="201,213,222,255" String=""/>
 						<Label ID="Points" Anchor="C,T" Offset="0,32" Style="FontFlair22" Color0="153,221,246,255" String=""/>
 					</Container>
 					<Container ID="GoldCell" Offset="270,0" Size="266,70">
 						<Box Size="parent,parent" Color="46,37,23,255"/>
 						<Grid Style="SubContainer4" Size="parent,parent" Color="126,103,63,255"/>
-						<Label Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="227,215,194,255" String="LOC_CCB_RESEARCH_GOLD_LABEL"/>
+						<Label ID="GoldLabel" Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="227,215,194,255" String=""/>
 						<Label ID="Gold" Anchor="C,T" Offset="0,32" Style="FontFlair22" Color0="255,219,137,255" String=""/>
 					</Container>
 					<Container ID="ProductionCell" Offset="540,0" Size="266,70">
 						<Box Size="parent,parent" Color="45,31,25,255"/>
 						<Grid Style="SubContainer4" Size="parent,parent" Color="124,91,67,255"/>
-						<Label Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="225,207,196,255" String="LOC_CCB_RESEARCH_PRODUCTION_LABEL"/>
+						<Label ID="ProductionLabel" Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="225,207,196,255" String=""/>
 						<Label ID="Production" Anchor="C,T" Offset="0,32" Style="FontFlair22" Color0="255,192,136,255" String=""/>
 					</Container>
 
 					<Grid Anchor="L,T" Offset="0,82" Size="parent,34" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
-						<Label Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="232,216,178,255" String="LOC_CCB_RESEARCH_REQUIREMENTS"/>
+						<Label ID="RequirementsTitle" Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="232,216,178,255" String=""/>
 						<Label ID="Progress" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="191,206,217,255" String=""/>
 					</Grid>
 					<Stack ID="RequiredList" Anchor="L,T" Offset="0,120" StackGrowth="Bottom" StackPadding="2"/>
 					<Grid ID="EffectHeader" Anchor="L,T" Offset="0,258" Size="parent,34" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
-						<Label Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="232,216,178,255" String="LOC_CCB_RESEARCH_EFFECT_LABEL"/>
+						<Label ID="EffectTitle" Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="232,216,178,255" String=""/>
 					</Grid>
 					<Label ID="Effect" Anchor="L,T" Offset="14,304" WrapWidth="778" Align="Left" Style="FontNormal16"
 					       LeadingOffset="5" Color0="226,231,234,255" String=""/>
@@ -73,11 +73,11 @@
 				<Box Size="parent,parent" Color="10,20,26,255"/>
 				<Box Size="parent,1" Color="121,103,66,255"/>
 				<Label ID="Reason" Anchor="L,C" Offset="16,0" WrapWidth="592" Align="Left" Style="FontNormal16" Color0="246,215,158,255" String=""/>
-				<GridButton ID="Found" Anchor="R,C" Offset="10,0" Size="188,44" Style="MainButton" String="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC"/>
+				<GridButton ID="Found" Anchor="R,C" Offset="10,0" Size="188,44" Style="MainButton" String=""/>
 			</Container>
 		</Grid>
 		<Grid Anchor="C,B" Size="parent,38" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
-			<Label ID="Footer" Anchor="C,C" Style="FontNormal14" Color0="183,195,206,255" String="LOC_CCB_RESEARCH_FOOTER_TEXT"/>
+			<Label ID="Footer" Anchor="C,C" Style="FontNormal14" Color0="183,195,206,255" String=""/>
 		</Grid>
 	</Container>
 
@@ -104,8 +104,8 @@
 			<Image ID="Portrait" Anchor="L,C" Offset="12,0" Size="38,38"/>
 			<Label ID="Kind" Anchor="L,C" Offset="64,0" Style="FontNormal14" Color0="174,191,208,255" String=""/>
 			<Label ID="Name" Anchor="L,C" Offset="194,0" Style="FontNormal16" Color0="229,235,240,255" String=""/>
-			<Label ID="Met" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="140,219,161,255" String="LOC_CCB_RESEARCH_MET"/>
-			<Label ID="Missing" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="241,177,123,255" String="LOC_CCB_RESEARCH_MISSING"/>
+			<Label ID="Met" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="140,219,161,255" String=""/>
+			<Label ID="Missing" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="241,177,123,255" String=""/>
 		</Container>
 	</Instance>
 </Context>
