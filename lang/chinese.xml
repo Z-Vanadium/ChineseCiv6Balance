@@ -9210,7 +9210,7 @@
 			<Text>关闭</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TOOLTIP" Language="zh_Hans_CN">
-			<Text>额外科文面板 —— 查看研究次数与研究项目</Text>
+			<Text>查看研究点数、项目条件与完成效果</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="zh_Hans_CN">
 			<Text>高级制导（立项）</Text>
@@ -9490,7 +9490,7 @@
 			<Text>铀矿浓缩</Text>
 		</Replace>
 		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>研究点数解锁的额外研究项目。[NEWLINE]完成后：每座有已改良 [ICON_Resource_Uranium] 铀矿的城市每回合 +2 [ICON_Resource_Uranium] 铀；每座 [ICON_Airport] 机场所在城市每回合再 +1 [ICON_Resource_Uranium] 铀。</Text>
+			<Text>研究点数解锁的额外研究项目。[NEWLINE]完成后：每座有已改良 [ICON_Resource_Uranium] 铀矿的城市每回合 +2 [ICON_Resource_Uranium] 铀；每座 机场所在城市每回合再 +1 [ICON_Resource_Uranium] 铀。</Text>
 		</Replace>
 		<!-- ============ 2026-12-20 额外科文面板改版：大页面 + 每项目一张卡片（独立「立项」按钮） ============ -->
 		<Replace Tag="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC" Language="zh_Hans_CN">
@@ -9503,10 +9503,10 @@
 			<Text>消耗研究点数：{1_Points}</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_TEXT" Language="zh_Hans_CN">
-			<Text>研究点数来自工业时代及以后的大科学家（每位 +1）。立项会消耗 1 点研究点数与金币；立项后该项目会出现在任意城市的项目列表中。</Text>
+			<Text>激活工业时代及以后的大科学家可获得 1 点研究点数。立项后，任选一座城市生产该项目。</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH" Language="zh_Hans_CN">
-			<Text>项目完成后：每座有已改良 [ICON_Resource_Uranium] 铀矿的城市每回合 +2 [ICON_Resource_Uranium] 铀；每座 [ICON_Airport] 机场所在城市每回合再 +1 [ICON_Resource_Uranium] 铀。</Text>
+			<Text>每座拥有已改良铀矿的城市每回合额外获得 +2 [ICON_Resource_Uranium] 铀。[NEWLINE]每座拥有机场的城市每回合额外获得 +1 [ICON_Resource_Uranium] 铀。两项效果可叠加。</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC" Language="zh_Hans_CN">
 			<Text>已立项：该项目已出现在任意城市的项目列表中。</Text>
@@ -9516,6 +9516,115 @@
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_GOLD" Language="zh_Hans_CN">
 			<Text>金币不足（需要 [ICON_Gold] {1_Gold}）。</Text>
+		</Replace>
+		<!-- 2026-12-20 CCB 1.9 · 研究项目双栏面板 -->
+		<Replace Tag="LOC_CCB_RESEARCH_LIST" Language="zh_Hans_CN">
+			<Text>研究项目</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_TOTAL" Language="zh_Hans_CN">
+			<Text>共 {1_Num} 项</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_TREASURY" Language="zh_Hans_CN">
+			<Text>国库  [ICON_Gold] {1_Gold}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_POINTS_LABEL" Language="zh_Hans_CN">
+			<Text>所需研究点数</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_GOLD_LABEL" Language="zh_Hans_CN">
+			<Text>立项金币</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PRODUCTION_LABEL" Language="zh_Hans_CN">
+			<Text>所需生产力</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_REQUIREMENTS" Language="zh_Hans_CN">
+			<Text>前置条件</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PROGRESS" Language="zh_Hans_CN">
+			<Text>已满足 {1_Have} / {2_Total} 项</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_TECH" Language="zh_Hans_CN">
+			<Text>[ICON_Science] 科技</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_CIVIC" Language="zh_Hans_CN">
+			<Text>[ICON_Culture] 市政</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_MET" Language="zh_Hans_CN">
+			<Text>已完成</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_MISSING" Language="zh_Hans_CN">
+			<Text>未完成</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_LABEL" Language="zh_Hans_CN">
+			<Text>项目完成效果</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_GUIDANCE" Language="zh_Hans_CN">
+			<Text>陆军远程单位、攻城单位和海军远程单位的 [ICON_Strength] 战斗力 +3。[NEWLINE]潜艇与核潜艇也享受此加成，进攻和防守时均生效。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_ESTIMATE" Language="zh_Hans_CN">
+			<Text>约 {1_Value}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_ESTIMATE" Language="zh_Hans_CN">
+			<Text>预估费用按当前游戏速度计算。建立首都后，立项金币按实际购买折扣计算。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_READY" Language="zh_Hans_CN">
+			<Text>可立项</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_LOCKED" Language="zh_Hans_CN">
+			<Text>前置条件未满足</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_NO_POINT" Language="zh_Hans_CN">
+			<Text>研究点数不足</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_NO_GOLD" Language="zh_Hans_CN">
+			<Text>金币不足</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_NO_CITY" Language="zh_Hans_CN">
+			<Text>尚无首都</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_PENDING" Language="zh_Hans_CN">
+			<Text>正在立项</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_BUSY" Language="zh_Hans_CN">
+			<Text>等待结算</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_FUNDED" Language="zh_Hans_CN">
+			<Text>已立项</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_COMPLETE" Language="zh_Hans_CN">
+			<Text>已完成</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_UNAVAILABLE" Language="zh_Hans_CN">
+			<Text>暂不可用</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_READY" Language="zh_Hans_CN">
+			<Text>立项将扣除上方所示的研究点数和金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_LOCKED" Language="zh_Hans_CN">
+			<Text>请先完成上方标记为未完成的科技或市政。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_NO_POINT" Language="zh_Hans_CN">
+			<Text>激活工业时代及以后的大科学家可获得研究点数。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_NO_GOLD" Language="zh_Hans_CN">
+			<Text>国库中的金币不足以支付立项费用。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_NO_CITY" Language="zh_Hans_CN">
+			<Text>请先建立首都，再为项目立项。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_PENDING" Language="zh_Hans_CN">
+			<Text>正在等待游戏确认本次立项。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_BUSY" Language="zh_Hans_CN">
+			<Text>请等待上一笔立项结算。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_FUNDED" Language="zh_Hans_CN">
+			<Text>已支付立项费用，可在任意城市生产该项目。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_COMPLETE" Language="zh_Hans_CN">
+			<Text>项目已完成，效果已生效。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_UNAVAILABLE" Language="zh_Hans_CN">
+			<Text>暂时无法读取项目或立项报价。</Text>
 		</Replace>
 </LocalizedText>
 </GameData>

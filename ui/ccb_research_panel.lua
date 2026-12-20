@@ -1,406 +1,362 @@
--------------------------------------------------------------------------------
---	FILE:   ccb_research_panel.lua
---	PURPOSE: 额外科文面板 · UI 侧（研究点数 + 多个研究项目立项）
---
---	★ 2026-12-15 用户改口径：**不要回合中弹窗** → 改成常驻入口：
---	   左上方 LaunchBar 那一排（科技/市政/政体/宗教/伟人/巨作）末尾多一个「额外科文面板」
---	   按钮（ui\replacements\launchbar_ccb.lua），点它开/关本窗口（非模态，不挡地图）。
---
---	★ 2026-12-20 用户要求（本版）：
---	   「将这两个新项目加入面板UI，面板UI的美术风格多参考“城邦任务协商”的配色，
---	     每个研究项目做成一个小卡片，附有独立的“立项”按钮，塞进一个大UI页面里」
---	   → 页面 = ui\ccb_research_panel.xml 里的 CCBResPage；每个项目 = 一张
---	     <Instance Name="CCBResProjectCard"> 卡片（ContextPtr:BuildInstanceForControl 生成），
---	     卡片里的「立项」按钮各自独立，只作用于自己那个项目（按 key 回调）。
---
---	架构（2026-12-15 实机后定稿）：
---	  ① 面板只做三件事：读玩家属性做门槛校验 / 显示 / 发一次 EXECUTE_SCRIPT 请求。
---	  ② 立项的**权威记账全在 gameplay 侧**（scripts\ccb_research.lua）：校验 → 扣金币 →
---	     AttachModifierByID 挂放行修正器 → 扣 1 点研究点数。
---	     ⚠ 「标准金币购买命令」（`CityManager.RequestCommand(PURCHASE)` 买隐藏建筑）
---	       实测被引擎拒绝（`CanStartCommand(PURCHASE)` 恒 false）→ 已废弃。
---	  ③ 那座隐藏建筑只剩一个用途：当**价格探针**——`city:GetGold():GetPurchaseCost()`
---	     能拿到引擎自己算的立项价（随速度、受折价影响，自己按表算会错）。
---	机制依据：docs\额外科文面板_研究次数_待定方案.md §2.2/§2.5/§2.7、§7
--------------------------------------------------------------------------------
-
-local PROP_POINTS  = 'CCB_RESEARCH_CHARGES';	-- gameplay 侧写入；存档兼容沿用的名字，语义 = 研究点数
-local POINT_COST   = 1;							-- 2026-12-18 用户定案：所有项目点数成本 = 1
--- 价格探针建筑：金价由引擎报价（1500 标准 / 联机速折价后 ≈ 数值同 UI 里显示的）
--- ⚠ 目前两个项目金价相同，共用这一座探针；将来若某项目金价不同，要给它单独加一座探针建筑。
-local PRICE_BUILDING = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE';
-
--- ────────────────────────────────────────────────────────────────
--- 项目表：必须与 scripts\ccb_research.lua 的 PROJECTS 保持一致
---   key       = 发给 gameplay 的 ccbResearch 键
---   paidProp  = gameplay 侧的"已立项"属性（幂等标记）
---   building  = 可选兜底：曾经"发建筑"写法用的隐藏建筑（有它就当已立项）
---   prereqs   = 门槛清单（kind = 'tech' / 'civic'），逐条显示 √/×
--- ────────────────────────────────────────────────────────────────
+-- 2026-12-20 CCB 1.9 · 额外科文面板 v4。左栏只选项目，右栏唯一按钮发立项请求。
+-- 结算及玩家属性仍归 scripts/ccb_research.lua，列表顺序与存档无关。
+local POINTS = "CCB_RESEARCH_CHARGES";
+local PROBE = GameInfo.Buildings["BUILDING_CCB_RESEARCH_ADV_GUIDANCE"];
+local GOLD = GameInfo.Yields["YIELD_GOLD"];
+local POINT_COST = 1;
 local PROJECTS = {
 	{
-		key       = 'FOUND_ADV_GUIDANCE',
-		nameKey   = 'LOC_PROJECT_CCB_ADV_GUIDANCE_NAME',
-		effectKey = 'LOC_PROJECT_CCB_ADV_GUIDANCE_DESCRIPTION',
-		paidProp  = 'CCB_ADV_GUIDANCE_CHARGE_PAID',
-		building  = PRICE_BUILDING,
-		prereqs   = {
-			{ kind = 'tech', type = 'TECH_LASERS' },
-			{ kind = 'tech', type = 'TECH_GUIDANCE_SYSTEMS' },
-			{ kind = 'tech', type = 'TECH_ROCKETRY' },
-		},
+		key = "FOUND_ADV_GUIDANCE", project = "PROJECT_CCB_ADV_GUIDANCE",
+		paid = "CCB_ADV_GUIDANCE_CHARGE_PAID", icon = "ICON_TECH_GUIDANCE_SYSTEMS",
+		effect = "LOC_CCB_RESEARCH_EFFECT_GUIDANCE",
+		techs = { "TECH_LASERS", "TECH_GUIDANCE_SYSTEMS", "TECH_ROCKETRY" },
 	},
 	{
-		key       = 'FOUND_URANIUM_ENRICH',
-		nameKey   = 'LOC_PROJECT_CCB_URANIUM_ENRICH_NAME',
-		-- 卡片上不用 LOC_PROJECT_*_DESCRIPTION：那条以「研究点数解锁的额外研究项目。[NEWLINE]」开头，
-		-- 在面板里是废话（点数成本单独显示），还会把卡片的效果栏挤到 3 行以上 → 用面板专用短句。
-		effectKey = 'LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH',
-		paidProp  = 'CCB_URANIUM_ENRICH_CHARGE_PAID',
-		building  = nil,
-		prereqs   = {
-			{ kind = 'tech',  type = 'TECH_NUCLEAR_FUSION' },	-- 核聚变
-			{ kind = 'civic', type = 'CIVIC_GLOBALIZATION' },	-- 全球化
-		},
+		key = "FOUND_URANIUM_ENRICH", project = "PROJECT_CCB_URANIUM_ENRICH",
+		paid = "CCB_URANIUM_ENRICH_CHARGE_PAID", icon = "ICON_TECH_NUCLEAR_FUSION",
+		effect = "LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH",
+		techs = { "TECH_NUCLEAR_FUSION" }, civic = "CIVIC_GLOBALIZATION",
 	},
 };
 
-local m_isOpen = false;				-- 窗口当前是否打开（LaunchBar 按钮是开关）
--- 乐观标记：玩家已点某项目的「立项」且 UI 侧校验通过，但 gameplay 尚未把属性写回来。
--- 作用 = 让**该卡片**的按钮立刻置灰（用户 2026-12-15 要的成功提示）；权威状态一到就清掉。
-local m_pendingFound = {};			-- key -> true
-local m_cards = {};					-- key -> BuildInstanceForControl 填好的控件表
-
-local m_priceInfo = nil;
-do
-	local info = GameInfo.Buildings[PRICE_BUILDING];
-	if info ~= nil then m_priceInfo = info; end;
-end;
-local m_goldYield = GameInfo.Yields['YIELD_GOLD'];
-
-local function Log(msg)
-	print('[CCB-ResUI] ' .. tostring(msg));
+local cards, rows = {}, {};
+local selected, pending, visible = 1, nil, false;
+local lastPrice, bodyWidth, dirty = nil, 806, false;
+local function Text(key, ...)
+	return Locale.Lookup("LOC_CCB_RESEARCH_" .. key, ...);
 end;
 
--- ---------------------------------------------------------------- 门槛校验
--- 返回 (是否满足, 显示名)
-local function CheckPrereq(pPlayer, prereq)
-	if prereq.kind == 'tech' then
-		local info = GameInfo.Technologies[prereq.type];
-		if info == nil then return false, prereq.type; end;
-		local pTechs = pPlayer:GetTechs();
-		if pTechs == nil then return false, Locale.Lookup(info.Name); end;
-		local ok, v = pcall(function() return pTechs:HasTech(info.Index); end);
-		return (ok and v == true), Locale.Lookup(info.Name);
-	else
-		local info = GameInfo.Civics[prereq.type];
-		if info == nil then return false, prereq.type; end;
-		local pCulture = pPlayer:GetCulture();
-		if pCulture == nil then return false, Locale.Lookup(info.Name); end;
-		local ok, v = pcall(function() return pCulture:HasCivic(info.Index); end);
-		return (ok and v == true), Locale.Lookup(info.Name);
+local function Log(message)
+	print("[CCB-ResUI] " .. message);
+end;
+
+local function LocalPlayer()
+	local id = Game.GetLocalPlayer();
+	if id ~= nil and id ~= PlayerTypes.NONE then return Players[id], id; end;
+	return nil, nil;
+end;
+
+-- 开局未坐城也应能看成本。只有首都的有效报价可以提交，估算永远只用于显示。
+local function Costs(player)
+	local speed = GameInfo.GameSpeeds[GameConfiguration.GetGameSpeedType()];
+	local scale = speed and speed.CostMultiplier / 100 or 1;
+	local cities = player:GetCities();
+	local capital;
+	if cities then
+		local ok, city = pcall(function() return cities:GetCapitalCity(); end);
+		if ok then capital = city; end;
 	end;
-end;
-
--- ---------------------------------------------------------------- 上下文状态
-local function HasBuildingInAnyCity(pPlayer, buildingType)
-	local info = GameInfo.Buildings[buildingType];
-	if info == nil then return false; end;
-	local pCities = pPlayer:GetCities();
-	if pCities == nil then return false; end;
-	for _, pCity in pCities:Members() do
-		local ok, v = pcall(function() return pCity:GetBuildings():HasBuilding(info.Index); end);
-		if ok and v then return true; end;
+	local quote, estimate;
+	if PROBE then
+		local multiplier = tonumber(GlobalParameters.GOLD_PURCHASE_MULTIPLIER);
+		if multiplier then estimate = math.floor(PROBE.Cost * scale * multiplier + 0.5); end;
 	end;
-	return false;
-end;
-
-local function GetState()
-	local localPlayer = Game.GetLocalPlayer();
-	if localPlayer == nil or localPlayer == PlayerTypes.NONE then return nil; end;
-	local pPlayer = Players[localPlayer];
-	if pPlayer == nil then return nil; end;
-
-	local st = {
-		playerID = localPlayer,
-		points   = pPlayer:GetProperty(PROP_POINTS) or 0,
-		city     = nil,
-		cost     = nil,
-		gold     = 0,
-		affordable = false,
-		projects = {},
-	};
-
-	-- 金价固定问首都（市中心恒存在 → 不必让玩家选城；项目本身任意城市可造）
-	local pCities = pPlayer:GetCities();
-	if pCities ~= nil then
-		local okC, pCapital = pcall(function() return pCities:GetCapitalCity(); end);
-		if okC then st.city = pCapital; end;
-	end;
-
-	local okT, gold = pcall(function() return pPlayer:GetTreasury():GetGoldBalance(); end);
-	if okT and gold ~= nil then st.gold = gold; end;
-
-	if st.city ~= nil and m_priceInfo ~= nil and m_goldYield ~= nil then
-		-- 金价只能问引擎（购买折价会变：实测同一存档里 3000 与 2550 都出现过）
-		local okP, cost = pcall(function()
-			return st.city:GetGold():GetPurchaseCost(m_goldYield.Index, m_priceInfo.Hash);
+	if capital and PROBE and GOLD then
+		local ok, value = pcall(function()
+			return capital:GetGold():GetPurchaseCost(GOLD.Index, PROBE.Hash);
 		end);
-		if okP then st.cost = cost; end;
+		if ok and type(value) == "number" and value >= 100 and value <= 1000000 then quote = value; end;
 	end;
-	-- ★ 2026-12-15：**不再问 `CityManager.CanStartCommand(PURCHASE)`**（对隐藏立项建筑恒 false）。
-	--   立项已改成 gameplay Lua 记账（扣金币 + AttachModifierByID），这里只判"金币够不够"。
-	st.affordable = (st.cost ~= nil and st.gold >= st.cost);
-
-	-- 逐个项目算状态
-	for _, proj in ipairs(PROJECTS) do
-		local pst = {
-			def        = proj,
-			founded    = (pPlayer:GetProperty(proj.paidProp) == 1),
-			prereqs    = {},
-			prereqsOk  = true,
-		};
-		for _, prereq in ipairs(proj.prereqs) do
-			local has, name = CheckPrereq(pPlayer, prereq);
-			table.insert(pst.prereqs, { name = name, has = has });
-			if not has then pst.prereqsOk = false; end;
-		end;
-		-- 兜底：若哪天改回"发建筑"的写法，城里有那座隐藏建筑也算已立项
-		if not pst.founded and proj.building ~= nil then
-			if HasBuildingInAnyCity(pPlayer, proj.building) then pst.founded = true; end;
-		end;
-		st.projects[proj.key] = pst;
-	end;
-
-	return st;
+	return capital, quote, estimate, scale;
 end;
 
--- 立项资格：返回 (可立项, 原因码)
-local function Eligibility(pst, st)
-	if pst == nil or st == nil then return false, 'NOSTATE'; end;
-	if pst.founded or m_pendingFound[pst.def.key] then return false, 'FOUNDED'; end;
-	if st.points < POINT_COST then return false, 'NO_POINT'; end;
-	if not pst.prereqsOk then return false, 'NO_PREREQ'; end;
-	if st.city == nil then return false, 'NO_CITY'; end;
-	if not st.affordable then return false, 'NO_GOLD'; end;
-	return true, 'READY';
-end;
-
--- ---------------------------------------------------------------- 面板显示
-local function RefreshCard(pst, st)
-	local card = m_cards[pst.def.key];
-	if card == nil or card.Status == nil then return; end;
-
-	pcall(function() card.Name:SetText(Locale.Lookup(pst.def.nameKey)); end);
-	pcall(function() card.Points:SetText(Locale.Lookup('LOC_CCB_RESEARCH_POINTS_FMT', POINT_COST)); end);
-
-	-- 前置条件：首行标题 + 每项一行（√/×）
-	local lines = { Locale.Lookup('LOC_CCB_RESEARCH_PREREQ_HEADER') };
-	for _, item in ipairs(pst.prereqs) do
-		local key = item.has and 'LOC_CCB_RESEARCH_PREREQ_OK' or 'LOC_CCB_RESEARCH_PREREQ_MISSING';
-		table.insert(lines, Locale.Lookup(key, item.name));
-	end;
-	pcall(function() card.Prereq:SetText(table.concat(lines, '[NEWLINE]')); end);
-
-	pcall(function() card.Effect:SetText(Locale.Lookup(pst.def.effectKey)); end);
-
-	local costTxt;
-	if st.cost ~= nil then
-		costTxt = Locale.Lookup('LOC_CCB_RESEARCH_COST_FMT', st.cost);
-	else
-		costTxt = Locale.Lookup('LOC_CCB_RESEARCH_COST_UNKNOWN');
-	end;
-	pcall(function() card.Cost:SetText(costTxt); end);
-
-	-- 状态行 + 该卡片自己的「立项」按钮
-	-- ★ 2026-12-15 用户要求：点「立项」且请求被受理后，按钮**马上置灰**当作成功提示。
-	--   但立项的权威结算在 gameplay（异步），属性要下一帧才回来 —— 所以用"乐观置灰"
-	--   m_pendingFound：玩家点了且 UI 侧校验通过就先把按钮灰掉 + 显示「已立项」，
-	--   等 gameplay 的属性回来（pst.founded）再以真实状态为准；
-	--   若整整一个回合都没被确认（请求被拒/丢失），OnTurnBegin 会把按钮恢复可点并记日志。
-	if pst.founded then
-		m_pendingFound[pst.def.key] = nil;		-- 权威状态已确认 → 撤掉乐观标记
-	end;
-
-	local canFound, reason = Eligibility(pst, st);
-	local statusText;
-	if reason == 'FOUNDED' then
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC');
-	elseif reason == 'NO_POINT' then
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_CHARGE');
-	elseif reason == 'NO_PREREQ' then
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_PREREQ');
-	elseif reason == 'NO_CITY' then
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_CITY');
-	elseif reason == 'NO_GOLD' then
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_NO_GOLD', st.cost or 0);
-	else
-		statusText = Locale.Lookup('LOC_CCB_RESEARCH_STATUS_READY');
-	end;
-
-	pcall(function() card.Status:SetText(statusText); end);
-	pcall(function()
-		card.Found:SetDisabled(not canFound);
-		card.Found:SetToolTipString(statusText);
-	end);
-end;
-
-local function RefreshAll(st)
-	if st == nil then return; end;
-	pcall(function() Controls.CCBResCharges:SetText(Locale.Lookup('LOC_CCB_RESEARCH_CHARGES_FMT', st.points)); end);
-	for _, proj in ipairs(PROJECTS) do
-		local pst = st.projects[proj.key];
-		if pst ~= nil then RefreshCard(pst, st); end;
-	end;
-end;
-
--- ---------------------------------------------------------------- 卡片实例
--- 每个项目一张卡片：ContextPtr:BuildInstanceForControl(实例名, 接收表, 父控件)
--- ⚠ 2026-12-16 排障教训：第二个参数是**接收结果的表**，控件填在 接收表[XML 里的控件 ID]，
---   不是返回值；这里拿的是 controlTable.Name / .Status / .Found ...
-local function BuildCards()
-	for _, proj in ipairs(PROJECTS) do
-		if m_cards[proj.key] == nil then
-			local controlTable = {};
-			local okBuild, errBuild = pcall(function()
-				ContextPtr:BuildInstanceForControl('CCBResProjectCard', controlTable, Controls.CCBResCardStack);
-			end);
-			if not okBuild then
-				Log('⚠ 卡片实例构建抛错（' .. tostring(proj.key) .. '）：' .. tostring(errBuild));
-			elseif controlTable.Status == nil or controlTable.Found == nil then
-				local ks = {};
-				for k, v in pairs(controlTable) do table.insert(ks, tostring(k) .. ':' .. type(v)); end;
-				Log('⚠ 卡片控件没拿到（' .. tostring(proj.key) .. '）：' .. table.concat(ks, ', '));
-			else
-				m_cards[proj.key] = controlTable;
-				pcall(function()
-					controlTable.Found:RegisterCallback(Mouse.eLClick, function() OnFound(proj.key); end);
-				end);
-			end;
+local function Production(state, project)
+	if not project then return "—"; end;
+	if state.city then
+		local ok, value = pcall(function()
+			return state.city:GetBuildQueue():GetProjectCost(project.Index);
+		end);
+		if ok and type(value) == "number" and value > 0 then
+			return "[ICON_Production] " .. tostring(math.floor(value));
 		end;
 	end;
+	local base = math.floor(project.Cost * state.scale + 0.5);
+	return "[ICON_Production] " .. Text("ESTIMATE", base);
 end;
 
--- ---------------------------------------------------------------- 开 / 关窗口
--- 非模态窗口：不 QueuePopup（那会把地图变成不可点的模态），只 SetHide 上下文。
--- ⚠ 2026-12-15 排障教训：AddUserInterfaces 载入的上下文默认 IsHidden=true，
---   隐藏状态下 SetUpdate 回调**不会跑**，所以这里是 Initialize 里 SetHide(false) 一次，
---   之后靠 LaunchBar 按钮的 LuaEvents 开关（绝不再 SetHide(true)，否则回调会停）。
-local function ClosePanel(why)
-	ContextPtr:SetHide(true);
-	m_isOpen = false;
-	Log('关闭面板（' .. tostring(why) .. '）');
-end;
-
-local function OpenPanel(why)
-	local st = GetState();
-	RefreshAll(st);		-- 打开就刷新（不管满不满足条件都要能看 —— 用户要的是"点进去就能查看"）
-	ContextPtr:SetHide(false);
-	m_isOpen = true;
-	local detail = {};
-	if st ~= nil then
-		for _, proj in ipairs(PROJECTS) do
-			local pst = st.projects[proj.key];
-			if pst ~= nil then
-				local canFound, reason = Eligibility(pst, st);
-				table.insert(detail, string.format('%s=%s(%s)', proj.key, tostring(canFound), reason));
-			end;
+local function Prerequisite(player, entry, kind, typeName)
+	local tech = kind == "TECH";
+	local info = (tech and GameInfo.Technologies or GameInfo.Civics)[typeName];
+	local met = false;
+	if info then
+		if tech then
+			met = player:GetTechs():HasTech(info.Index);
+		else
+			met = player:GetCulture():HasCivic(info.Index);
 		end;
 	end;
-	Log(string.format('（%s）打开面板：研究点数=%s 金价=%s 金币=%s 买得起=%s｜%s',
-		tostring(why), tostring(st and st.points), tostring(st and st.cost), tostring(st and st.gold),
-		tostring(st and st.affordable), table.concat(detail, ' ')));
+	table.insert(entry.requirements, {
+		kind = kind, icon = "ICON_" .. typeName, met = met,
+		name = info and Locale.Lookup(info.Name) or typeName,
+	});
+	if met then entry.count = entry.count + 1; end;
 end;
 
-local function TogglePanel()
-	if m_isOpen then
-		ClosePanel('按钮再点一次');
-	else
-		OpenPanel('左上角按钮');
+local function ReadState()
+	local player, id = LocalPlayer();
+	if not player then return nil; end;
+	local state = { id = id, points = player:GetProperty(POINTS) or 0,
+		gold = math.floor(player:GetTreasury():GetGoldBalance()), projects = {} };
+	state.city, state.price, state.estimate, state.scale = Costs(player);
+	if pending and pending.player ~= id then pending = nil; end;
+	for index, def in ipairs(PROJECTS) do
+		local data = GameInfo.Projects[def.project];
+		local entry = { data = data, paid = player:GetProperty(def.paid) == 1,
+			complete = false, requirements = {}, count = 0 };
+		if entry.paid and pending and pending.index == index then
+			pending = nil;
+			UI.PlaySound("Purchase_With_Gold");
+			Log("立项已确认 " .. def.key);
+		end;
+		if entry.paid and data then
+			local ok, n = pcall(function() return player:GetStats():GetNumProjectsAdvanced(data.Index); end);
+			entry.complete = ok and n ~= nil and n > 0;
+		end;
+		for _, tech in ipairs(def.techs) do Prerequisite(player, entry, "TECH", tech); end;
+		if def.civic then Prerequisite(player, entry, "CIVIC", def.civic); end;
+		state.projects[index] = entry;
 	end;
+	return state;
 end;
 
--- ---------------------------------------------------------------- 立项
--- ★ 2026-12-15 实机后改的架构：立项**不再**走引擎的金币购买命令
---   （`CityManager.CanStartCommand(PURCHASE)` 对隐藏立项建筑恒为 false）。
---   现在 UI 只发一次 EXECUTE_SCRIPT 请求，由 gameplay（scripts\ccb_research.lua）
---   校验 + 扣金币 + 挂放行修正器 + 扣 1 点研究点数，全部在权威侧一次做完。
-function OnFound(key)
-	local st = GetState();
-	if st == nil then return; end;
-	local pst = st.projects[key];
-	local canFound, reason = Eligibility(pst, st);
-	if not canFound then
-		Log(string.format('立项被拒（%s）：%s', tostring(key), tostring(reason)));
+-- 一次只允许一笔在途请求。未获 gameplay 确认前显示等待，避免把共用的最后一点许给两个项目。
+local function Status(state, index)
+	local item = state.projects[index];
+	if item.complete then return "COMPLETE"; end;
+	if item.paid then return "FUNDED"; end;
+	if pending then return pending.index == index and "PENDING" or "BUSY"; end;
+	if not item.data then return "UNAVAILABLE"; end;
+	if not state.city then return "NO_CITY"; end;
+	if state.points < POINT_COST then return "NO_POINT"; end;
+	if item.count < #item.requirements then return "LOCKED"; end;
+	if not state.price then return "UNAVAILABLE"; end;
+	if state.gold < state.price then return "NO_GOLD"; end;
+	return "READY";
+end;
+
+local function Layout()
+	local x, y = UIManager:GetScreenSizeVal();
+	local width, height = math.min(1216, x - 52), math.min(666, y - 84);
+	Controls.Page:SetSizeVal(width, height);
+	Controls.Page:ReprocessAnchoring();
+	bodyWidth = width - 374 - 36;
+	local col = math.floor((bodyWidth - 8) / 3);
+	Controls.PointsCell:SetSizeX(col);
+	Controls.GoldCell:SetSizeX(col);
+	Controls.GoldCell:SetOffsetVal(col + 4, 0);
+	Controls.ProductionCell:SetSizeX(bodyWidth - (col + 4) * 2);
+	Controls.ProductionCell:SetOffsetVal((col + 4) * 2, 0);
+	Controls.Details:SetSizeX(bodyWidth);
+	Controls.Effect:SetWrapWidth(bodyWidth - 28);
+	Controls.Reason:SetWrapWidth(bodyWidth - 210);
+	Controls.Footer:SetWrapWidth(width - 48);
+	Controls.Cards:CalculateSize();
+	Controls.ListScroll:CalculateSize();
+end;
+
+local function DrawRequirements(item)
+	for index, req in ipairs(item.requirements) do
+		local row = rows[index];
+		if not row then
+			row = {};
+			ContextPtr:BuildInstanceForControl("ResearchRequirement", row, Controls.RequiredList);
+			rows[index] = row;
+		end;
+		row.Root:SetHide(false);
+		row.Root:SetSizeX(bodyWidth);
+		row.Portrait:SetIcon(req.icon, 38);
+		row.Kind:SetText(Text(req.kind));
+		row.Name:SetText(req.name);
+		row.Met:SetHide(not req.met);
+		row.Missing:SetHide(req.met);
+	end;
+	for i = #item.requirements + 1, #rows do rows[i].Root:SetHide(true); end;
+	Controls.RequiredList:CalculateSize();
+	Controls.Progress:SetText(Text("PROGRESS", item.count, #item.requirements));
+	local effectY = 126 + #item.requirements * 44;
+	Controls.EffectHeader:SetOffsetVal(0, effectY);
+	Controls.Effect:SetOffsetVal(14, effectY + 46);
+	Controls.Effect:SetText(Locale.Lookup(PROJECTS[selected].effect));
+	Controls.Effect:ReprocessAnchoring();
+	Controls.Details:SetSizeY(effectY + 58 + math.max(48, Controls.Effect:GetSizeY()));
+	Controls.DetailScroll:CalculateSize();
+end;
+
+local function Draw(state)
+	if not state then return; end;
+	dirty = false;
+	lastPrice = state.price;
+	Controls.Balance:SetText(Text("CHARGES_FMT", state.points));
+	Controls.Treasury:SetText(Text("TREASURY", state.gold));
+	for index, card in ipairs(cards) do
+		local item = state.projects[index];
+		card.Selected:SetHide(index ~= selected);
+		card.Summary:SetText(Text("PROGRESS", item.count, #item.requirements));
+		card.State:SetText(Text("STATE_" .. Status(state, index)));
+	end;
+	local item = state.projects[selected];
+	local status = Status(state, selected);
+	local price = state.price and tostring(state.price) or (state.estimate and Text("ESTIMATE", state.estimate) or "—");
+	Controls.ProjectName:SetText(cards[selected].titleText);
+	Controls.Stage:SetText(Text("STATE_" .. status));
+	Controls.Points:SetText(tostring(POINT_COST));
+	Controls.Gold:SetText("[ICON_Gold] " .. price);
+	Controls.Production:SetText(Production(state, item.data));
+	DrawRequirements(item);
+	local reason = Text("HELP_" .. status);
+	Controls.Reason:SetText(reason);
+	Controls.Found:SetDisabled(status ~= "READY");
+	Controls.Found:SetToolTipString(reason);
+	Controls.Footer:SetText(Text(state.price and "FOOTER_TEXT" or "FOOTER_ESTIMATE"));
+end;
+
+local function Pick(index)
+	selected = index;
+	Draw(ReadState());
+	Controls.DetailScroll:SetScrollValue(0);
+	Log("选择 " .. PROJECTS[index].key);
+end;
+
+local function AddCard(index, def)
+	local card = {};
+	ContextPtr:BuildInstanceForControl("ResearchCard", card, Controls.Cards);
+	local data = GameInfo.Projects[def.project];
+	card.titleText = data and Locale.Lookup(data.Name) or Text("STATE_UNAVAILABLE");
+	card.Title:SetText(card.titleText);
+	card.Portrait:SetIcon(def.icon, 42);
+	card.Select:RegisterCallback(Mouse.eLClick, function() Pick(index); end);
+	card.Select:RegisterCallback(Mouse.eMouseEnter, function() card.Hover:SetHide(false); end);
+	card.Select:RegisterCallback(Mouse.eMouseExit, function() card.Hover:SetHide(true); end);
+	cards[index] = card;
+end;
+
+local function Found()
+	if not visible or pending then return; end;
+	local state = ReadState();
+	if not state or Status(state, selected) ~= "READY" or state.price ~= lastPrice then
+		-- 价格或资格在查看期间发生变化时先刷新，不能按玩家没看过的报价提交。
+		Draw(state);
 		return;
 	end;
-
-	local kParameters = {};
-	kParameters.OnStart     = 'OnPlayerCommandSetObjectState';	-- gameplay 侧由该事件接收
-	kParameters.ccbResearch = key;
-	kParameters.playerID    = st.playerID;
-	kParameters.gold        = st.cost;		-- 金价由引擎报价给出（受折价影响），gameplay 只做区间校验
-	UI.RequestPlayerOperation(st.playerID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
-	UI.PlaySound('Purchase_With_Gold');
-
-	-- ★ 立刻置灰（乐观）：请求已发出且 UI 侧校验通过 → 先把该卡片按钮灰掉并显示「已立项」，
-	--   给玩家明确反馈；gameplay 那边写回属性后再以真实状态为准。
-	m_pendingFound[key] = true;
-	Log(string.format('已发立项请求：%s player=%s 金价=%s（金币与点数由 gameplay 侧结算）；该卡片按钮已置灰等待确认',
-		tostring(key), tostring(st.playerID), tostring(st.cost)));
-
-	-- 不关窗口：让玩家看到按钮变灰 + 状态行变化
-	RefreshAll(GetState());
+	local def = PROJECTS[selected];
+	pending = { player = state.id, index = selected };
+	Draw(state);
+	local ok, result = pcall(function()
+		return UI.RequestPlayerOperation(state.id, PlayerOperations.EXECUTE_SCRIPT, {
+			OnStart = "OnPlayerCommandSetObjectState", ccbResearch = def.key,
+			playerID = state.id, gold = state.price,
+		});
+	end);
+	if not ok or result == false then
+		pending = nil;
+		Log("立项请求发送失败 " .. def.key .. " " .. tostring(result));
+	else
+		Log("已发立项请求 " .. def.key .. " gold=" .. tostring(state.price));
+	end;
+	Draw(ReadState());
 end;
 
--- ---------------------------------------------------------------- 触发
--- 窗口开着时，每回合开始刷新一次（金价 / 科技市政进度 / 立项状态都会变）
-local function OnTurnBegin()
-	local st = GetState();
-	-- 兜底回退：乐观置灰后整整一个回合都没等到 gameplay 的确认（请求被拒/丢失）
-	-- → 把按钮恢复可点并记一笔，免得玩家以为已经立项了却看不到项目
-	if st ~= nil then
-		for _, proj in ipairs(PROJECTS) do
-			local pst = st.projects[proj.key];
-			if m_pendingFound[proj.key] and pst ~= nil and not pst.founded then
-				m_pendingFound[proj.key] = nil;
-				Log('⚠ 立项请求（' .. tostring(proj.key)
-					.. '）1 回合内未被 gameplay 确认 → 按钮恢复可点（请查 [CCB-Res] 日志）');
-			end;
+local function Close()
+	visible = false;
+	ContextPtr:SetHide(true);
+end;
+
+local function Toggle()
+	if visible then Close(); return; end;
+	local state = ReadState();
+	if not state then return; end;
+	visible = true;
+	ContextPtr:SetHide(false);
+	Layout();
+	Draw(state);
+	Log("打开双栏面板 " .. PROJECTS[selected].key .. " points=" .. tostring(state.points)
+		.. " gold=" .. tostring(state.price) .. " base=" .. tostring(state.estimate));
+end;
+
+-- 仅在可见且有事件或待确认请求时刷新。无须每帧重建列表，隐藏期间的确认在重开时读取。
+local elapsed = 0;
+local function Update(dt)
+	if not visible or not (dirty or pending) then return; end;
+	elapsed = elapsed + dt;
+	if elapsed < 0.15 then return; end;
+	elapsed = 0;
+	local player = LocalPlayer();
+	if dirty or (player and pending and player:GetProperty(PROJECTS[pending.index].paid) == 1) then
+		Draw(ReadState());
+	end;
+end;
+
+local function MarkDirty()
+	dirty = true;
+end;
+
+local function TurnBegin()
+	if pending then
+		local player, id = LocalPlayer();
+		if player and pending.player == id and player:GetProperty(PROJECTS[pending.index].paid) ~= 1 then
+			Log("立项请求未被确认，恢复按钮 " .. PROJECTS[pending.index].key);
 		end;
+		pending = nil;
 	end;
-	if m_isOpen then
-		RefreshAll(st);
+	MarkDirty();
+end;
+
+local POINT_ERAS = { ERA_INDUSTRIAL = true, ERA_MODERN = true, ERA_ATOMIC = true, ERA_INFORMATION = true };
+local function GreatPerson(owner, unitID, classID, individualID)
+	if owner ~= Game.GetLocalPlayer() then return; end;
+	-- UI 事件先给类别再给个体，顺序与 gameplay 的 OnGreatPersonActivated 相反。
+	local info = individualID and GameInfo.GreatPersonIndividuals[individualID];
+	if info and info.GreatPersonClassType == "GREAT_PERSON_CLASS_SCIENTIST" and POINT_ERAS[info.EraType] then
+		if not visible then LuaEvents.CCB_ResearchPanel_NewCharge(); end;
+		MarkDirty();
 	end;
 end;
 
--- 拿到新的研究点数：**不弹窗**，只让左上角那个按钮亮起 [ICON_New] 角标
-local function OnGreatPersonActivated(unitOwner, unitID, gpClassID, gpIndividualID)
-	local localPlayer = Game.GetLocalPlayer();
-	if unitOwner ~= localPlayer then return; end;
-	pcall(function() LuaEvents.CCB_ResearchPanel_NewCharge(); end);
+-- 2026-12-20 · 热重载时 Lua 全局环境先失效，不能把旧事件回调留在下一份面板中。
+local listeners = {};
+local function Listen(event, callback)
+	event.Add(callback);
+	table.insert(listeners, { event = event, callback = callback });
+end;
+
+local function Shutdown()
+	visible = false;
+	ContextPtr:ClearUpdate();
+	for _, listener in ipairs(listeners) do
+		listener.event.Remove(listener.callback);
+	end;
+	listeners = {};
 end;
 
 local function Initialize()
-	ContextPtr:SetHide(true);
-
-	Controls.CCBResBtnClose:RegisterCallback(Mouse.eLClick, function() ClosePanel('关闭按钮'); end);
-
-	if m_priceInfo == nil then
-		Log('⚠ 找不到价格探针建筑 ' .. PRICE_BUILDING .. '（sql 没加载？金价会读不到）');
-	end;
-
-	BuildCards();
-
-	-- 左上角 LaunchBar 按钮（ui\replacements\launchbar_ccb.lua）开/关本窗口
-	pcall(function() LuaEvents.CCB_ResearchPanel_Toggle.Add(TogglePanel); end);
-	pcall(function() Events.TurnBegin.Add(OnTurnBegin); end);
-	pcall(function() Events.UnitGreatPersonActivated.Add(OnGreatPersonActivated); end);
-
-	local names = {};
-	for _, proj in ipairs(PROJECTS) do table.insert(names, proj.key); end;
-	Log('UI panel script loaded【v3 · 大页面 + 每项目一张卡片】项目：' .. table.concat(names, ', ')
-		.. '（左上角按钮开关、不再弹窗；立项走 gameplay 结算，会看到 [CCB-Res] 收到立项请求/立项成功）');
+	Close();
+	for i, def in ipairs(PROJECTS) do AddCard(i, def); end;
+	Controls.Total:SetText(Text("TOTAL", #PROJECTS));
+	Controls.Close:RegisterCallback(Mouse.eLClick, Close);
+	Controls.Found:RegisterCallback(Mouse.eLClick, Found);
+	ContextPtr:SetShutdown(Shutdown);
+	Listen(LuaEvents.CCB_ResearchPanel_Toggle, Toggle);
+	ContextPtr:SetUpdate(Update);
+	Listen(Events.UnitGreatPersonActivated, GreatPerson);
+	Listen(Events.TurnBegin, TurnBegin);
+	Listen(Events.TreasuryChanged, MarkDirty);
+	Listen(Events.CivicCompleted, MarkDirty);
+	Listen(Events.ResearchCompleted, MarkDirty);
+	Listen(Events.CityAddedToMap, MarkDirty);
+	Listen(Events.CityProductionCompleted, MarkDirty);
+	Listen(Events.LocalPlayerChanged, function()
+		Close();
+		selected, pending, lastPrice = 1, nil, nil;
+		Controls.ListScroll:SetScrollValue(0);
+		Controls.DetailScroll:SetScrollValue(0);
+	end);
+	Listen(Events.SystemUpdateUI, function(event)
+		if visible and event == SystemUpdateUI.ScreenResize then
+			Layout();
+			Draw(ReadState());
+		end;
+	end);
+	Log("UI panel script loaded【v4 · 双栏研究项目】cards=" .. tostring(#cards));
 end;
 
 Initialize();

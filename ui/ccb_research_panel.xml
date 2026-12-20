@@ -1,77 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ============================================================================
-     CCB 额外科文面板 · 大页面 + 项目卡片（2026-12-20 用户要求）
-       「将这两个新项目加入面板UI，面板UI的美术风格多参考“城邦任务协商”的配色，
-         每个研究项目做成一个小卡片，附有独立的“立项”按钮，塞进一个大UI页面里。」
-
-     配色/框架取自 knowledge\城邦任务协商\NegotiableCityStateQuests.xml：
-       · 顶栏：Texture="Controls_SubHeader2" + FontFlair24 / ColorSet="ShellHeader"
-       · 次级条：Texture="Controls_TitleBarDark"（SliceCorner 21,17 / SliceTextureSize 42,34）
-       · 页面底：Style="SubContainer4" + Color="50,52,54,255"；卡片底 Color="66,70,74,255"
-       · 正文：FontNormal14/16 + Color0="208,212,217,255"（浅蓝灰）
-       · 高亮/提示：Color0="255,214,130,255"（暖金）
-       · 关闭：Style="CloseButtonLarge"
-     ⚠ 不加 FullScreenVignetteConsumer / ScreenConsumer：面板保持**非模态**（用户 2026-12-15
-       口径「开着窗口也能操作地图」）→ 只有页面本身 ConsumeAllMouse。
-     ⚠ 卡片由 <Instance Name="CCBResProjectCard"> 生成，ui/ccb_research_panel.lua 用
-       ContextPtr:BuildInstanceForControl(name, 结果表, 父控件) 逐个填内容。
-     ============================================================================ -->
+<!-- 2026-12-20 CCB 1.9 · 研究项目。窗口内拦截鼠标，保留窗口外地图操作。 -->
 <Context Style="FontNormal14">
-	<Container ID="CCBResPage" Anchor="C,C" Size="1300,700" ConsumeAllMouse="1">
-		<Grid Anchor="C,C" Size="parent,parent" Style="SubContainer4" Color="50,52,54,255"/>
-
-		<!-- 顶栏 -->
-		<Grid Anchor="C,T" Offset="0,0" Size="parent,44" Texture="Controls_SubHeader2"
-		      SliceCorner="20,2" SliceTextureSize="40,40" ConsumeMouse="1">
-			<Label ID="CCBResTitle" Anchor="C,C" Style="FontFlair24" FontStyle="glow"
-			       ColorSet="ShellHeader" SmallCaps="26" SmallCapsType="EveryWord"
-			       String="LOC_CCB_RESEARCH_PANEL_TITLE"/>
+	<Container ID="Page" Anchor="C,C" Offset="0,12" Size="1216,666" ConsumeAllMouse="1">
+		<!-- SubContainer4 仅画边线。先铺实底，再绘制外交窗口、镶边和分栏。 -->
+		<Box Anchor="C,C" Size="parent-4,parent-4" Color="23,18,16,255"/>
+		<Grid Offset="-8,-8" Size="parent+16,parent+16" Style="ScreenFrame"/>
+		<Grid Anchor="L,T" Offset="0,40" Size="parent,parent-40" Style="DiplomacyInfoWindowGrid" Texture="Diplomacy_Window"
+		      Padding="0,0" SliceCorner="24,24" SliceTextureSize="157,144"/>
+		<Grid Anchor="C,T" Size="parent,40" Texture="Controls_SubHeader2" SliceCorner="20,2" SliceTextureSize="40,40">
+			<Label Anchor="C,C" Style="FontFlair24" FontStyle="glow" ColorSet="ShellHeader" SmallCaps="28"
+			       SmallCapsType="EveryWord" String="LOC_CCB_RESEARCH_PANEL_TITLE"/>
 		</Grid>
-		<Button ID="CCBResBtnClose" Anchor="R,T" Offset="-10,-4" Style="CloseButtonLarge"/>
-
-		<!-- 研究点数条 -->
-		<Grid Anchor="C,T" Offset="0,50" Size="parent-32,34" Texture="Controls_TitleBarDark"
-		      SliceCorner="21,17" SliceTextureSize="42,34" ConsumeMouse="1">
-			<Label ID="CCBResCharges" Anchor="L,C" Offset="18,0" Style="FontNormal16" FontStyle="glow"
-			       Color0="208,212,217,255" String=""/>
-			<Label Anchor="R,C" Offset="-18,0" Style="FontNormal14" FontStyle="glow"
-			       Color0="170,176,180,255" String="LOC_CCB_RESEARCH_PANEL_TOOLTIP"/>
+		<Button ID="Close" Anchor="R,T" Style="CloseButtonLarge" Offset="-8,-5"/>
+		<Grid Anchor="C,T" Offset="0,48" Size="parent-24,34" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+			<Label ID="Balance" Anchor="L,C" Offset="18,0" Style="FontFlair18" Color0="153,221,246,255" String=""/>
+			<Label ID="Treasury" Anchor="R,C" Offset="18,0" Style="FontNormal16" Color0="255,219,146,255" String=""/>
 		</Grid>
 
-		<!-- 项目卡片栈（每项一张卡片，由 lua 填充） -->
-		<Stack ID="CCBResCardStack" Anchor="C,T" Offset="0,96" StackGrowth="Bottom" StackPadding="10"/>
+		<!-- 左栏只切换选中项目，任何时候都可查阅。 -->
+		<Grid ID="ListPane" Anchor="L,T" Offset="12,88" Size="338,parent-134" Style="SubContainer4" Color="77,80,85,255">
+			<Grid Anchor="C,T" Offset="0,5" Size="parent-10,38" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+				<Label Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="220,228,232,255" String="LOC_CCB_RESEARCH_LIST"/>
+				<Label ID="Total" Anchor="R,C" Offset="14,0" Style="FontNormal14" Color0="170,188,202,255" String=""/>
+			</Grid>
+			<ScrollPanel ID="ListScroll" Offset="8,52" Size="parent-24,parent-64" Vertical="1" AutoScrollBar="1">
+				<Stack ID="Cards" Anchor="L,T" StackGrowth="Bottom" StackPadding="8"/>
+				<ScrollBar Anchor="R,C" AnchorSide="O,I" Style="ScrollVerticalBarAlt"/>
+			</ScrollPanel>
+		</Grid>
 
-		<!-- 页脚说明 -->
-		<Label ID="CCBResFooter" Anchor="C,B" Offset="0,12" Style="FontNormal14" Color0="150,158,168,255"
-		       WrapWidth="1200" Align="Center" String="LOC_CCB_RESEARCH_FOOTER_TEXT"/>
+		<!-- 右栏标题、立项操作固定，详细内容在小屏上独立滚动。 -->
+		<Grid ID="DetailPane" Anchor="L,T" Offset="362,88" Size="parent-374,parent-134" Style="SubContainer4" Color="77,80,85,255">
+			<Grid Anchor="C,T" Offset="0,5" Size="parent-10,42" Texture="Controls_SubHeader2" SliceCorner="20,2" SliceTextureSize="40,40">
+				<Label ID="ProjectName" Anchor="L,C" Offset="18,0" Style="FontFlair22" FontStyle="glow" ColorSet="ShellHeader" String=""/>
+				<Label ID="Stage" Anchor="R,C" Offset="18,0" Style="FontNormal16" Color0="255,220,152,255" String=""/>
+			</Grid>
+			<ScrollPanel ID="DetailScroll" Anchor="L,T" Offset="16,56" Size="parent-36,parent-130" Vertical="1" AutoScrollBar="1">
+				<Container ID="Details" Anchor="L,T" Size="806,364">
+					<Container ID="PointsCell" Size="266,70">
+						<Box Size="parent,parent" Color="21,42,55,255"/>
+						<Grid Style="SubContainer4" Size="parent,parent" Color="79,108,124,255"/>
+						<Label Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="201,213,222,255" String="LOC_CCB_RESEARCH_POINTS_LABEL"/>
+						<Label ID="Points" Anchor="C,T" Offset="0,32" Style="FontFlair22" Color0="153,221,246,255" String=""/>
+					</Container>
+					<Container ID="GoldCell" Offset="270,0" Size="266,70">
+						<Box Size="parent,parent" Color="46,37,23,255"/>
+						<Grid Style="SubContainer4" Size="parent,parent" Color="126,103,63,255"/>
+						<Label Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="227,215,194,255" String="LOC_CCB_RESEARCH_GOLD_LABEL"/>
+						<Label ID="Gold" Anchor="C,T" Offset="0,32" Style="FontFlair22" Color0="255,219,137,255" String=""/>
+					</Container>
+					<Container ID="ProductionCell" Offset="540,0" Size="266,70">
+						<Box Size="parent,parent" Color="45,31,25,255"/>
+						<Grid Style="SubContainer4" Size="parent,parent" Color="124,91,67,255"/>
+						<Label Anchor="C,T" Offset="0,10" Style="FontNormal14" Color0="225,207,196,255" String="LOC_CCB_RESEARCH_PRODUCTION_LABEL"/>
+						<Label ID="Production" Anchor="C,T" Offset="0,32" Style="FontFlair22" Color0="255,192,136,255" String=""/>
+					</Container>
+
+					<Grid Anchor="L,T" Offset="0,82" Size="parent,34" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+						<Label Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="232,216,178,255" String="LOC_CCB_RESEARCH_REQUIREMENTS"/>
+						<Label ID="Progress" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="191,206,217,255" String=""/>
+					</Grid>
+					<Stack ID="RequiredList" Anchor="L,T" Offset="0,120" StackGrowth="Bottom" StackPadding="2"/>
+					<Grid ID="EffectHeader" Anchor="L,T" Offset="0,258" Size="parent,34" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+						<Label Anchor="L,C" Offset="14,0" Style="FontFlair18" Color0="232,216,178,255" String="LOC_CCB_RESEARCH_EFFECT_LABEL"/>
+					</Grid>
+					<Label ID="Effect" Anchor="L,T" Offset="14,304" WrapWidth="778" Align="Left" Style="FontNormal16"
+					       LeadingOffset="5" Color0="226,231,234,255" String=""/>
+				</Container>
+				<ScrollBar Anchor="R,C" AnchorSide="O,I" Style="ScrollVerticalBarAlt"/>
+			</ScrollPanel>
+			<Container Anchor="C,B" Offset="0,6" Size="parent-12,60">
+				<Box Size="parent,parent" Color="10,20,26,255"/>
+				<Box Size="parent,1" Color="121,103,66,255"/>
+				<Label ID="Reason" Anchor="L,C" Offset="16,0" WrapWidth="592" Align="Left" Style="FontNormal16" Color0="246,215,158,255" String=""/>
+				<GridButton ID="Found" Anchor="R,C" Offset="10,0" Size="188,44" Style="MainButton" String="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC"/>
+			</Container>
+		</Grid>
+		<Grid Anchor="C,B" Size="parent,38" Texture="Controls_TitleBarDark" SliceCorner="21,17" SliceTextureSize="42,34">
+			<Label ID="Footer" Anchor="C,C" Style="FontNormal14" Color0="183,195,206,255" String="LOC_CCB_RESEARCH_FOOTER_TEXT"/>
+		</Grid>
 	</Container>
 
-	<!-- 一张项目卡片：名称 / 点数 / 前置 / 效果 / 金价 / 状态 / 独立「立项」按钮 -->
-	<Instance Name="CCBResProjectCard">
-		<Grid ID="Root" Anchor="C,T" Size="1240,230">
-			<Grid Anchor="C,C" Size="parent,parent" Style="SubContainer4" Color="66,70,74,255"/>
-
-			<Grid Anchor="C,T" Offset="0,0" Size="parent,34" Texture="Controls_TitleBarDark"
-			      SliceCorner="21,17" SliceTextureSize="42,34" ConsumeMouse="1">
-				<Label ID="Name" Anchor="L,C" Offset="18,0" Style="FontFlair18" FontStyle="glow"
-				       Color0="208,212,217,255" String=""/>
-				<Label ID="Points" Anchor="R,C" Offset="-18,0" Style="FontNormal14" FontStyle="glow"
-				       Color0="255,214,130,255" String=""/>
-			</Grid>
-
-			<!-- 前置条件（首行 = 「前置条件：」，其后每行一项；lua 用 [NEWLINE] 拼；最多 4 行） -->
-			<Label ID="Prereq" Anchor="L,T" Offset="18,40" Size="900,76" WrapWidth="900" Align="Left"
-			       Style="FontNormal14" Color0="208,212,217,255" String=""/>
-			<!-- 项目效果（最多 3 行，约 18px/行） -->
-			<Label ID="Effect" Anchor="L,T" Offset="18,120" Size="900,58" WrapWidth="900" Align="Left"
-			       Style="FontNormal14" Color0="198,205,214,255" String=""/>
-
-			<!-- 金价 / 状态：用固定 y 定位（bottom 锚点会和上面多行文字算出重叠） -->
-			<Label ID="Cost" Anchor="L,T" Offset="18,184" Style="FontNormal14" Color0="208,212,217,255" String=""/>
-			<Label ID="Status" Anchor="L,T" Offset="18,206" Style="FontNormal14" Color0="255,214,130,255" String=""/>
-
-			<GridButton ID="Found" Anchor="R,C" Offset="-24,0" Size="210,46" Style="MainButton"
-			            String="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC"/>
-		</Grid>
+	<Instance Name="ResearchCard">
+		<Container ID="Root" Size="312,88">
+			<Box Size="parent,parent" Color="31,37,42,255"/>
+			<Grid Size="parent,parent" Style="SubContainer4" Color="84,90,96,255"/>
+			<Container ID="Selected" Size="parent,parent" Hidden="1">
+				<Box Size="parent,parent" Color="14,57,82,255"/>
+				<Grid Size="parent,parent" Style="SubContainer4" Color="211,175,103,255"/>
+				<Box Anchor="L,C" Size="4,parent-10" Color="255,204,109,255"/>
+			</Container>
+			<Box ID="Hover" Size="parent,parent" Color="99,177,219,39" Hidden="1"/>
+			<Image ID="Portrait" Anchor="L,C" Offset="15,0" Size="42,42"/>
+			<Label ID="Title" Anchor="L,T" Offset="70,11" Style="FontFlair18" Color0="236,239,242,255" String=""/>
+			<Label ID="Summary" Anchor="L,T" Offset="70,39" Style="FontNormal14" Color0="174,197,210,255" String=""/>
+			<Label ID="State" Anchor="L,T" Offset="70,61" Style="FontNormal14" Color0="253,214,139,255" String=""/>
+			<BoxButton ID="Select" Size="parent,parent" Color="0,0,0,0"/>
+		</Container>
+	</Instance>
+	<Instance Name="ResearchRequirement">
+		<Container ID="Root" Size="806,42">
+			<Box Size="parent,parent" Color="38,37,36,220"/>
+			<Image ID="Portrait" Anchor="L,C" Offset="12,0" Size="38,38"/>
+			<Label ID="Kind" Anchor="L,C" Offset="64,0" Style="FontNormal14" Color0="174,191,208,255" String=""/>
+			<Label ID="Name" Anchor="L,C" Offset="194,0" Style="FontNormal16" Color0="229,235,240,255" String=""/>
+			<Label ID="Met" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="140,219,161,255" String="LOC_CCB_RESEARCH_MET"/>
+			<Label ID="Missing" Anchor="R,C" Offset="16,0" Style="FontNormal14" Color0="241,177,123,255" String="LOC_CCB_RESEARCH_MISSING"/>
+		</Container>
 	</Instance>
 </Context>

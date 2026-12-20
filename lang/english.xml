@@ -4729,7 +4729,7 @@
 			<Text>Close</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TOOLTIP" Language="en_US">
-			<Text>Extra Science Panel — research charges and research projects</Text>
+			<Text>View Research Points, prerequisites and project rewards.</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="en_US">
 			<Text>Advanced Guidance (Started)</Text>
@@ -5009,7 +5009,7 @@
 			<Text>Uranium Enrichment</Text>
 		</Replace>
 		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION" Language="en_US">
-			<Text>An extra research project unlocked with Research Points.[NEWLINE]On completion: cities with an improved [ICON_Resource_Uranium] Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn; cities with an [ICON_Airport] Airport gain another +1 [ICON_Resource_Uranium] Uranium per turn.</Text>
+			<Text>An extra research project unlocked with Research Points.[NEWLINE]On completion: cities with an improved [ICON_Resource_Uranium] Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn; cities with an Airport gain another +1 [ICON_Resource_Uranium] Uranium per turn.</Text>
 		</Replace>
 		<!-- ============ 2026-12-20 Extra Science Panel rework: one big page + one card per project ============ -->
 		<Replace Tag="LOC_CCB_RESEARCH_BTN_FOUND_GENERIC" Language="en_US">
@@ -5022,10 +5022,10 @@
 			<Text>Research Points: {1_Points}</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_TEXT" Language="en_US">
-			<Text>Research Points come from Industrial and later Great Scientists (+1 each). Starting a project costs 1 Research Point and Gold; once started, the project appears in the project list of any city.</Text>
+			<Text>Activate a Great Scientist from the Industrial Era or later to earn 1 Research Point. Any city can produce a funded project.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH" Language="en_US">
-			<Text>On project completion: cities with an improved [ICON_Resource_Uranium] Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn; cities with an [ICON_Airport] Airport gain another +1 [ICON_Resource_Uranium] Uranium per turn.</Text>
+			<Text>Cities with an improved Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn.[NEWLINE]Cities with an Airport gain +1 [ICON_Resource_Uranium] Uranium per turn. Both bonuses can apply in the same city.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_FOUNDED_GENERIC" Language="en_US">
 			<Text>Started: this project is now in the project list of any city.</Text>
@@ -5035,6 +5035,115 @@
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_GOLD" Language="en_US">
 			<Text>Not enough Gold (needs [ICON_Gold] {1_Gold}).</Text>
+		</Replace>
+		<!-- 2026-12-20 CCB 1.9 · 研究项目双栏面板 -->
+		<Replace Tag="LOC_CCB_RESEARCH_LIST" Language="en_US">
+			<Text>Research Projects</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_TOTAL" Language="en_US">
+			<Text>{1_Num} total</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_TREASURY" Language="en_US">
+			<Text>Treasury  [ICON_Gold] {1_Gold}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_POINTS_LABEL" Language="en_US">
+			<Text>Research Points</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_GOLD_LABEL" Language="en_US">
+			<Text>Gold to Start</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PRODUCTION_LABEL" Language="en_US">
+			<Text>Production Cost</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_REQUIREMENTS" Language="en_US">
+			<Text>Prerequisites</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_PROGRESS" Language="en_US">
+			<Text>{1_Have} / {2_Total} met</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_TECH" Language="en_US">
+			<Text>[ICON_Science] Technology</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_CIVIC" Language="en_US">
+			<Text>[ICON_Culture] Civic</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_MET" Language="en_US">
+			<Text>Completed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_MISSING" Language="en_US">
+			<Text>Incomplete</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_LABEL" Language="en_US">
+			<Text>On Completion</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_GUIDANCE" Language="en_US">
+			<Text>Land ranged, siege and naval ranged units gain +3 [ICON_Strength] Combat Strength.[NEWLINE]This includes Submarines and Nuclear Submarines and applies to both attack and defense.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_ESTIMATE" Language="en_US">
+			<Text>~{1_Value}</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_FOOTER_ESTIMATE" Language="en_US">
+			<Text>Estimates use the current game speed. Found your capital to see the actual Gold cost after discounts.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_READY" Language="en_US">
+			<Text>Available</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_LOCKED" Language="en_US">
+			<Text>Prerequisites missing</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_NO_POINT" Language="en_US">
+			<Text>Not enough points</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_NO_GOLD" Language="en_US">
+			<Text>Not enough Gold</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_NO_CITY" Language="en_US">
+			<Text>No capital</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_PENDING" Language="en_US">
+			<Text>Submitting</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_BUSY" Language="en_US">
+			<Text>Waiting</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_FUNDED" Language="en_US">
+			<Text>Funded</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_COMPLETE" Language="en_US">
+			<Text>Completed</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_STATE_UNAVAILABLE" Language="en_US">
+			<Text>Unavailable</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_READY" Language="en_US">
+			<Text>Spend the Research Points and Gold shown above to start.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_LOCKED" Language="en_US">
+			<Text>Complete the missing technologies or civics first.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_NO_POINT" Language="en_US">
+			<Text>Activate a Great Scientist from the Industrial Era or later to earn points.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_NO_GOLD" Language="en_US">
+			<Text>Your treasury cannot cover the Gold cost.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_NO_CITY" Language="en_US">
+			<Text>Found your capital before starting a project.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_PENDING" Language="en_US">
+			<Text>Waiting for the game to confirm funding.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_BUSY" Language="en_US">
+			<Text>Another project is awaiting confirmation.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_FUNDED" Language="en_US">
+			<Text>Funding paid. Produce this project in any city.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_COMPLETE" Language="en_US">
+			<Text>This project is complete and its effects are active.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_HELP_UNAVAILABLE" Language="en_US">
+			<Text>Project data or a valid Gold price is unavailable.</Text>
 		</Replace>
 </LocalizedText>
 </GameData>
