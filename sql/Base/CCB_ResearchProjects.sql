@@ -192,3 +192,89 @@ INSERT INTO ProjectCompletionModifiers (ProjectType, ModifierId) VALUES
 --   CCB_ADV_GUIDANCE_CHARGE_PAID  = 1 表示「高级制导」已立项（扣过 1 次 + 挂过放行修正器）
 -- 面板 ui/ccb_research_panel.lua 只读这两个属性做门槛校验，自己不改数。
 -- ============================================================================
+
+-- ============================================================================
+-- 2026-12-18 P31：铀矿浓缩技术（用户定案）
+--   前置：科技 核聚变 `TECH_NUCLEAR_FUSION` + 市政 全球化 `CIVIC_GLOBALIZATION`
+--   点数成本：1 点（用户：所有项目统一 1 点）；金价 1500 / 造价 900（沿用高级制导，联机速 450）
+--   完成效果（挂 ProjectCompletionModifiers）：
+--     ① 每座「有已改良铀矿」的城市 **+2 铀/回合**
+--     ② 每座有「机场 BUILDING_AIRPORT」的城市 **+1 铀/回合**
+--        （⚠ BBG 已有的 `BBG_AIRPORT_EXTRA_URANIUM` 已给每个机场 +1 铀，本项目再加 1 ⇒ 机场共 +2）
+--   说明：库里资源累积只有「加法」型效果，没有百分比 ⇒ 按用户定案走加法；
+--         「每城」用城市级需求集限定（REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED / _CITY_HAS_BUILDING）。
+-- ============================================================================
+INSERT INTO Types (Type, Kind) VALUES
+	('PROJECT_CCB_URANIUM_ENRICH', 'KIND_PROJECT');
+
+INSERT INTO Projects
+	(ProjectType, Name, ShortName, Description, Cost,
+	 CostProgressionModel, CostProgressionParam1,
+	 SpaceRace, OuterDefenseRepair, WMD, MaxPlayerInstances, UnlocksFromEffect)
+VALUES
+	('PROJECT_CCB_URANIUM_ENRICH',
+	 'LOC_PROJECT_CCB_URANIUM_ENRICH_NAME',
+	 'LOC_PROJECT_CCB_URANIUM_ENRICH_SHORT_NAME',
+	 'LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION',
+	 900,
+	 'NO_PROGRESSION_MODEL', 0,
+	 0, 0, 0, 1, 1);
+
+-- 放行：核聚变科技 + 全球化市政（需求集把关；修正器由 gameplay Lua 在立项成功时挂到玩家身上）
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
+	('CCB_REQSET_URANIUM_ENRICH_ALLOW', 'REQUIREMENTSET_TEST_ALL');
+
+INSERT INTO Requirements (RequirementId, RequirementType) VALUES
+	('CCB_REQ_URANIUM_TECH_FUSION',         'REQUIREMENT_PLAYER_HAS_TECHNOLOGY'),
+	('CCB_REQ_URANIUM_CIVIC_GLOBALIZATION', 'REQUIREMENT_PLAYER_HAS_CIVIC');
+
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
+	('CCB_REQ_URANIUM_TECH_FUSION',         'TechnologyType', 'TECH_NUCLEAR_FUSION'),
+	('CCB_REQ_URANIUM_CIVIC_GLOBALIZATION', 'CivicType',      'CIVIC_GLOBALIZATION');
+
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+	('CCB_REQSET_URANIUM_ENRICH_ALLOW', 'CCB_REQ_URANIUM_TECH_FUSION'),
+	('CCB_REQSET_URANIUM_ENRICH_ALLOW', 'CCB_REQ_URANIUM_CIVIC_GLOBALIZATION');
+
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+	('CCB_MOD_ALLOW_PROJECT_URANIUM_ENRICH',
+	 'MODIFIER_PLAYER_ALLOW_PROJECT_CHINA',
+	 'CCB_REQSET_URANIUM_ENRICH_ALLOW');
+
+INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
+	('CCB_MOD_ALLOW_PROJECT_URANIUM_ENRICH', 'ProjectType', 'PROJECT_CCB_URANIUM_ENRICH');
+
+-- 完成效果：两条「按城市」的铀累积加成
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
+	('CCB_REQSET_CITY_HAS_URANIUM_MINE', 'REQUIREMENTSET_TEST_ALL'),
+	('CCB_REQSET_CITY_HAS_AIRPORT',      'REQUIREMENTSET_TEST_ALL');
+
+INSERT INTO Requirements (RequirementId, RequirementType) VALUES
+	('CCB_REQ_CITY_HAS_URANIUM_MINE', 'REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED'),
+	('CCB_REQ_CITY_HAS_AIRPORT',      'REQUIREMENT_CITY_HAS_BUILDING');
+
+INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
+	('CCB_REQ_CITY_HAS_URANIUM_MINE', 'ResourceType', 'RESOURCE_URANIUM'),
+	('CCB_REQ_CITY_HAS_AIRPORT',      'BuildingType', 'BUILDING_AIRPORT');
+
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+	('CCB_REQSET_CITY_HAS_URANIUM_MINE', 'CCB_REQ_CITY_HAS_URANIUM_MINE'),
+	('CCB_REQSET_CITY_HAS_AIRPORT',      'CCB_REQ_CITY_HAS_AIRPORT');
+
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+	('CCB_MOD_URANIUM_MINE_ACCUM',
+	 'MODIFIER_PLAYER_CITIES_ADJUST_EXTRA_ACCUMULATION_SPECIFIC_RESOURCE',
+	 'CCB_REQSET_CITY_HAS_URANIUM_MINE'),
+	('CCB_MOD_URANIUM_AIRPORT_ACCUM',
+	 'MODIFIER_PLAYER_CITIES_ADJUST_EXTRA_ACCUMULATION_SPECIFIC_RESOURCE',
+	 'CCB_REQSET_CITY_HAS_AIRPORT');
+
+INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
+	('CCB_MOD_URANIUM_MINE_ACCUM',    'ResourceType', 'RESOURCE_URANIUM'),
+	('CCB_MOD_URANIUM_MINE_ACCUM',    'Amount', 2),
+	('CCB_MOD_URANIUM_AIRPORT_ACCUM', 'ResourceType', 'RESOURCE_URANIUM'),
+	('CCB_MOD_URANIUM_AIRPORT_ACCUM', 'Amount', 1);
+
+INSERT INTO ProjectCompletionModifiers (ProjectType, ModifierId) VALUES
+	('PROJECT_CCB_URANIUM_ENRICH', 'CCB_MOD_URANIUM_MINE_ACCUM'),
+	('PROJECT_CCB_URANIUM_ENRICH', 'CCB_MOD_URANIUM_AIRPORT_ACCUM');

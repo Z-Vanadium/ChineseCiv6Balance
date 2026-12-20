@@ -4684,7 +4684,7 @@
 			<Text>Extra Science Panel</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_CHARGES_FMT" Language="en_US">
-			<Text>Research Charges available: {1_Charges}</Text>
+			<Text>Research Points available: {1_Charges}</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_OK" Language="en_US">
 			<Text>√ {1_Tech} (completed)</Text>
@@ -4702,7 +4702,7 @@
 			<Text>Started: "Advanced Guidance" is now in the project list of any city.</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_CHARGE" Language="en_US">
-			<Text>Not enough Research Charges (gained by activating Renaissance or later Great Scientists).</Text>
+			<Text>Not enough Research Points (gained by activating Industrial or later Great Scientists).</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_TECH" Language="en_US">
 			<Text>Some prerequisite technologies are missing.</Text>
@@ -5001,6 +5001,15 @@
 		</Replace>
 		<Replace Tag="LOC_CCB_CQR_EXTENSION_MISSING" Language="en_US">
 			<Text>The quest extension is unavailable. Check for conflicting mods and restart the game.</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_NAME" Language="en_US">
+			<Text>Uranium Enrichment</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_SHORT_NAME" Language="en_US">
+			<Text>Uranium Enrichment</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION" Language="en_US">
+			<Text>An extra research project unlocked with Research Points.[NEWLINE]On completion: cities with an improved [ICON_Resource_Uranium] Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn; cities with an [ICON_Airport] Airport gain another +1 [ICON_Resource_Uranium] Uranium per turn.</Text>
 		</Replace>
 </LocalizedText>
 </GameData>

@@ -9165,7 +9165,7 @@
 			<Text>额外科文面板</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_CHARGES_FMT" Language="zh_Hans_CN">
-			<Text>可用研究次数：{1_Charges}</Text>
+			<Text>可用研究点数：{1_Charges}</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PREREQ_OK" Language="zh_Hans_CN">
 			<Text>√ {1_Tech}（已完成）</Text>
@@ -9183,7 +9183,7 @@
 			<Text>已立项：「高级制导」已在任意城市的项目列表里。</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_CHARGE" Language="zh_Hans_CN">
-			<Text>研究次数不足（激活文艺复兴及以后的大科学家可获得）。</Text>
+			<Text>研究点数不足（激活工业及以后的大科学家可获得）</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_STATUS_NO_TECH" Language="zh_Hans_CN">
 			<Text>还有前置科技未完成。</Text>
@@ -9482,6 +9482,15 @@
 		</Replace>
 		<Replace Tag="LOC_CCB_CQR_EXTENSION_MISSING" Language="zh_Hans_CN">
 			<Text>城邦任务扩展未加载，暂时无法协商。请检查模组冲突并重启游戏。</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_NAME" Language="zh_Hans_CN">
+			<Text>铀矿浓缩技术</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_SHORT_NAME" Language="zh_Hans_CN">
+			<Text>铀矿浓缩</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>研究点数解锁的额外研究项目。[NEWLINE]完成后：每座有已改良 [ICON_Resource_Uranium] 铀矿的城市每回合 +2 [ICON_Resource_Uranium] 铀；每座 [ICON_Airport] 机场所在城市每回合再 +1 [ICON_Resource_Uranium] 铀。</Text>
 		</Replace>
 </LocalizedText>
 </GameData>

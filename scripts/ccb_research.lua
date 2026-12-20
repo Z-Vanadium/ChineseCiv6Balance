@@ -24,9 +24,10 @@ local PROP_PAID_ADV = 'CCB_ADV_GUIDANCE_CHARGE_PAID';
 local SCIENTIST_CLASS = 'GREAT_PERSON_CLASS_SCIENTIST';
 local PREREQ_TECHS  = { 'TECH_LASERS', 'TECH_GUIDANCE_SYSTEMS', 'TECH_ROCKETRY' };
 
--- 只认文艺复兴及以后（用户 2026-10-15 定：文艺复兴前的科学家激活不给次数）
+-- 2026-12-18 用户改为「研究点数」（方案 A）：**只认工业及以后**的大科学家，每位 +1 点
+--   （原口径「文艺复兴及以后」→ 现收窄，文艺复兴 4 位不再给点）
+--   工业 3 + 现代 3 + 原子能 4 + 信息 3 = 13 位 ⇒ 一局最多 13 点；所有项目统一 1 点
 local CHARGE_ERAS = {
-	ERA_RENAISSANCE = true,
 	ERA_INDUSTRIAL  = true,
 	ERA_MODERN      = true,
 	ERA_ATOMIC      = true,
@@ -120,10 +121,10 @@ local MOD_ALLOW_PROJECT = 'CCB_MOD_ALLOW_PROJECT_ADV_GUIDANCE';
 local PRICE_FLOOR = 100;			-- 只做区间兜底：金价由 UI 的 GetPurchaseCost 读出（受折价影响会变）
 local PRICE_CEIL  = 1000000;
 
-local function HasAllPrereqTechs(pPlayer)
+local function HasAllPrereqTechs(pPlayer, techList)
 	local pTechs = pPlayer:GetTechs();
 	if pTechs == nil then return false; end;
-	for _, techType in ipairs(PREREQ_TECHS) do
+	for _, techType in ipairs(techList or PREREQ_TECHS) do
 		local info = GameInfo.Technologies[techType];
 		if info == nil then return false; end;
 		local ok, has = pcall(function() return pTechs:HasTech(info.Index); end);
@@ -131,6 +132,36 @@ local function HasAllPrereqTechs(pPlayer)
 	end;
 	return true;
 end;
+
+local function HasCivic(pPlayer, civicType)
+	if civicType == nil then return true; end;
+	local info = GameInfo.Civics[civicType];
+	if info == nil then return false; end;
+	local ok, has = pcall(function() return pPlayer:GetCulture():HasCivic(info.Index); end);
+	return ok and has == true;
+end;
+
+-- ────────────────────────────────────────────────────────────────
+-- 2026-12-18 研究点数（方案 A：每位工业及以后的大科学家 +1 点）+ 多项目立项表
+--   所有项目统一：**1 点研究点数** + 金价（UI 用价格探针建筑问引擎，1500 联机速）+ 项目造价 900
+--   新增项目只要在这张表加一条 + 数据层补项目/放行/完成效果即可
+-- ────────────────────────────────────────────────────────────────
+local PROJECTS = {
+	FOUND_ADV_GUIDANCE = {
+		label         = '高级制导',
+		paidProp      = PROP_PAID_ADV,               -- 已立项标记（幂等）
+		allowModifier = MOD_ALLOW_PROJECT,           -- 放行修正器（挂上后项目才进项目列表）
+		techs         = PREREQ_TECHS,                -- 激光 + 制导系统 + 火箭研究
+		civic         = nil,
+	},
+	FOUND_URANIUM_ENRICH = {
+		label         = '铀矿浓缩技术',
+		paidProp      = 'CCB_URANIUM_ENRICH_CHARGE_PAID',
+		allowModifier = 'CCB_MOD_ALLOW_PROJECT_URANIUM_ENRICH',
+		techs         = { 'TECH_NUCLEAR_FUSION' },   -- 核聚变
+		civic         = 'CIVIC_GLOBALIZATION',       -- 全球化
+	},
+};
 
 -- ⚠ 2026-12-15 排障教训：UI 那边点了按钮、日志里 `已发立项请求` 有了，但这里一行日志都没有 ——
 --   根因**不是**桥不通，而是**读档只重载 UI 脚本，不重载 gameplay 脚本**
@@ -147,12 +178,17 @@ function OnCCBResearchCommand(ePlayer, params)
 			tostring(ePlayer), tostring(params.OnStart), tostring(params.objectID ~= nil and 'objectID' or '?')));
 		return;
 	end;
-	if params == nil or params.ccbResearch ~= 'FOUND_ADV_GUIDANCE' then
+	if params == nil or params.ccbResearch == nil then
+		return;
+	end;
+	local project = PROJECTS[params.ccbResearch];
+	if project == nil then
+		print('[CCB-Res] 收到未知立项键：' .. tostring(params.ccbResearch));
 		return;
 	end;
 
-	print(string.format('[CCB-Res] 收到立项请求：ePlayer=%s playerID=%s 金价=%s',
-		tostring(ePlayer), tostring(params.playerID), tostring(params.gold)));
+	print(string.format('[CCB-Res] 收到立项请求：%s ePlayer=%s playerID=%s 金价=%s',
+		tostring(project.label), tostring(ePlayer), tostring(params.playerID), tostring(params.gold)));
 
 	local playerID = params.playerID;
 	if playerID == nil then playerID = ePlayer; end;
@@ -162,19 +198,26 @@ function OnCCBResearchCommand(ePlayer, params)
 		return;
 	end;
 
-	if pPlayer:GetProperty(PROP_PAID_ADV) == 1 then
-		print('[CCB-Res] 立项被拒：p' .. tostring(playerID) .. ' 已立项过（幂等）');
+	if pPlayer:GetProperty(project.paidProp) == 1 then
+		print(string.format('[CCB-Res] 立项被拒：p%s 已为「%s」立项过（幂等）',
+			tostring(playerID), tostring(project.label)));
 		return;
 	end;
 
-	local charges = ChargesOf(pPlayer);
-	if charges < 1 then
-		print(string.format('[CCB-Res] 立项被拒：研究次数不足（当前 %d）', charges));
+	local points = ChargesOf(pPlayer);
+	if points < 1 then
+		print(string.format('[CCB-Res] 立项被拒：研究点数不足（%s 需要 1 点，当前 %d）',
+			tostring(project.label), points));
 		return;
 	end;
 
-	if not HasAllPrereqTechs(pPlayer) then
-		print('[CCB-Res] 立项被拒：三个前置科技未齐');
+	if not HasAllPrereqTechs(pPlayer, project.techs) then
+		print(string.format('[CCB-Res] 立项被拒：前置科技未齐（%s）', tostring(project.label)));
+		return;
+	end;
+	if not HasCivic(pPlayer, project.civic) then
+		print(string.format('[CCB-Res] 立项被拒：前置市政未齐（%s 需要 %s）',
+			tostring(project.label), tostring(project.civic)));
 		return;
 	end;
 
@@ -202,22 +245,27 @@ function OnCCBResearchCommand(ePlayer, params)
 	end;
 
 	-- ③ 挂放行修正器（项目从此出现在任意城市的项目列表里）
-	local okMod, errMod = pcall(function() pPlayer:AttachModifierByID(MOD_ALLOW_PROJECT); end);
+	local okMod, errMod = pcall(function() pPlayer:AttachModifierByID(project.allowModifier); end);
 	if not okMod then
 		print('[CCB-Res] 立项失败：挂放行修正器出错 ' .. tostring(errMod));
 		return;
 	end;
 
-	-- ④ 扣次数 + 幂等标记
-	pPlayer:SetProperty(PROP_PAID_ADV, 1);
-	SetCharges(pPlayer, charges - 1, '高级制导立项完成（扣 ' .. price .. ' 金）');
+	-- ④ 扣点数 + 幂等标记
+	pPlayer:SetProperty(project.paidProp, 1);
+	SetCharges(pPlayer, points - 1, project.label .. '立项完成（扣 ' .. price .. ' 金）');
 
-	print(string.format('[CCB-Res] 立项成功：p%s 扣金=%d 剩余金币≈%s 次数 %d→%d 已挂 %s',
-		tostring(playerID), price, tostring(math.floor(gold - price)),
-		charges, charges - 1, MOD_ALLOW_PROJECT));
+	print(string.format('[CCB-Res] 立项成功：%s p%s 扣金=%d 剩余金币≈%s 研究点数 %d→%d 已挂 %s',
+		tostring(project.label), tostring(playerID), price, tostring(math.floor(gold - price)),
+		points, points - 1, tostring(project.allowModifier)));
 end;
 
 GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBResearchCommand);
 
-print('[CCB-Res] gameplay script loaded【v2 · 立项由 gameplay 结算】'
-	.. '（大科学家 → 次数；立项请求 → 扣金 + AttachModifierByID + 扣次数）.');
+print('[CCB-Res] gameplay script loaded【v3 · 研究点数（方案A：工业及以后每位大科学家 +1 点）+ 多项目立项】'
+	.. '（所有项目统一 1 点 + 金价；立项请求 → 扣金 + AttachModifierByID + 扣 1 点）；项目：' .. (function()
+		local ks = {};
+		for k in pairs(PROJECTS) do table.insert(ks, k); end;
+		table.sort(ks);
+		return table.concat(ks, ', ');
+	end)());
