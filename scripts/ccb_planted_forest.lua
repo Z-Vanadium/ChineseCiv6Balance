@@ -1,115 +1,135 @@
---==============================================================================================
--- CCB 人工林（2026-09-19）
---   目的：把「玩家种植出来的森林」换成独立特征 FEATURE_CCB_PLANTED_FOREST，
---         使其在视觉上与原始森林区分（Clutter 排列/大小不同，见 ArtDefs/）。
---   规则层完全等同森林（本特征由 sql/Base/CCB_PlantedForest.sql 从 FEATURE_FOREST 整表复制）。
---
---   识别策略（双保险）：
---     ① 事件流：Events.FeatureAddedToMap(x, y) —— 种植完成那一刻触发（若 Gameplay 层可用）
---     ② 回合兜底：每回合开始做一次全图快照比对，"上回合无森林 → 本回合有森林"即视为新种
---        （防止事件在 Gameplay 上下文不可用导致功能整体失效）
---   首回合只建立快照、不替换，避免把地图生成阶段的自然森林误标为人工林。
---==============================================================================================
-
-local PLANTED_FEATURE = 'FEATURE_CCB_PLANTED_FOREST';
-local FOREST_FEATURE  = 'FEATURE_FOREST';
-local PROP_PLANTED    = 'CCB_PLANTED_FOREST';
-
-local plantedIndex = -1;
-local forestIndex  = -1;
-
-local function RefreshIndexes()
-	local p = GameInfo.Features[PLANTED_FEATURE];
-	local f = GameInfo.Features[FOREST_FEATURE];
-	plantedIndex = (p ~= nil) and p.Index or -1;
-	forestIndex  = (f ~= nil) and f.Index or -1;
+-- 2026-12-20 CCB 人工林。只认实际植树操作或已经确认的人工林来源。
+-- 林火、地图脚本也会触发 FeatureAddedToMap。该事件和巡检只同步身份，不能推断植树。
+local function feature(name)
+    local row = GameInfo.Features[name]
+    return row and row.Index
 end
-RefreshIndexes();
+local forest = feature("FEATURE_FOREST")
+local planted = feature("FEATURE_CCB_PLANTED_FOREST")
+local burning = feature("FEATURE_BURNING_FOREST")
+local burnt = feature("FEATURE_BURNT_FOREST")
+local plantOp = GameInfo.UnitOperations["UNITOPERATION_PLANT_FOREST"]
+local removeOp = GameInfo.UnitOperations["UNITOPERATION_REMOVE_FEATURE"]
+local marker = "CCB_PLANTED_FOREST"  -- 兼容旧档的 1。0 仅用于记住正在燃烧的天然林。
+local pending, changing, tracked = {}, {}, {}
+if not forest or not planted or not plantOp then
+    print("[CCB-Planted] 缺少人工林、树林或植树操作，停止替换")
+    return
+end
 
-local activated = false;   -- 第二回合起才启用替换
-local snapshot  = {};      -- snapshot[plotIndex] = 上一回合的 featureType
+local function setMarker(plot, old, value)
+    if old ~= value then plot:SetProperty(marker, value) end
+end
 
-local function ConvertPlot(plot, reason)
-	if plot == nil or plantedIndex < 0 or forestIndex < 0 then return false; end
-	if plot:GetFeatureType() ~= forestIndex then return false; end
-	local ok = pcall(function() TerrainBuilder.SetFeatureType(plot, plantedIndex); end);
-	if not ok then return false; end
-	pcall(function() plot:SetProperty(PROP_PLANTED, 1); end);
-	print('[CCB-Planted] (' .. tostring(plot:GetX()) .. ',' .. tostring(plot:GetY()) .. ') → 人工林 [' .. tostring(reason) .. ']');
-	return true;
-end;
+local function replace(plot, index, target, reason)
+    changing[index] = true
+    local ok, err = pcall(TerrainBuilder.SetFeatureType, plot, target)
+    changing[index] = nil
+    if not ok or plot:GetFeatureType() ~= target then
+        print("[CCB-Planted] 转换失败", index, reason, tostring(err))
+        return false
+    end
+    print("[CCB-Planted]", plot:GetX(), plot:GetY(), reason)
+    return true
+end
 
--- 该地块是否曾被我们标记为人工林（属性随存档保存 → 跨读档仍有效）
-local function WasPlanted(plot)
-	local ok, v = pcall(function() return plot:GetProperty(PROP_PLANTED); end);
-	return ok and v == 1;
-end;
+local function sync(plot, sweep)
+    if not plot then return end
+    local index = plot:GetIndex()
+    if changing[index] then return end
+    local f = plot:GetFeatureType()
+    local old = plot:GetProperty(marker)
+    if f == burning or f == burnt then
+        -- 火灾跨回合、跨存档。旧档中没有人工林标志的火场按天然林保留。
+        pending[index] = nil
+        if old ~= 1 then setMarker(plot, old, 0) end
+        tracked[index] = true
+    elseif f == forest or f == planted then
+        local byBuilder = pending[index] ~= nil
+        local artificial = byBuilder or old == 1 or (f == planted and old ~= 0)
+        local target = artificial and planted or forest
+        if f ~= target then
+            local reason = byBuilder and "plant" or (artificial and "regrow-planted" or "regrow-natural")
+            if not replace(plot, index, target, reason) then return end
+        end
+        pending[index] = nil
+        setMarker(plot, old, artificial and 1 or nil)
+        tracked[index] = artificial or nil
+    elseif sweep then
+        -- 砍伐、清除或建区后清理旧标志。忽略事件中暂时被移除的中间态。
+        setMarker(plot, old, nil)
+        tracked[index] = nil
+    end
+end
 
--- ---------- ① 事件流（若可用，种下的瞬间就换） ----------
-if Events ~= nil and Events.FeatureAddedToMap ~= nil then
-	Events.FeatureAddedToMap.Add(function(x, y)
-		if not activated then return; end
-		ConvertPlot(Map.GetPlot(x, y), 'event');
-	end);
-	print('[CCB-Planted] FeatureAddedToMap 事件已注册');
+-- 末次劳动力耗尽时，Started 回调里单位可能已从 UnitManager 移除。
+-- 只缓存同一回合该单位的坐标。入队或扣次数本身绝不触发植树。
+local lastPlots = {}
+local function remember(playerID, unitID)
+    local unit = UnitManager.GetUnit(playerID, unitID)
+    if not unit then return end
+    local plot = Map.GetPlot(unit:GetX(), unit:GetY())
+    if plot then
+        lastPlots[playerID] = lastPlots[playerID] or {}
+        lastPlots[playerID][unitID] = plot:GetIndex()
+    end
+end
+
+local function onOperation(playerID, unitID, operation)
+    local plant = operation == plantOp.Hash
+    if not plant and (not removeOp or operation ~= removeOp.Hash) then return end
+    remember(playerID, unitID)
+    local positions = lastPlots[playerID]
+    local plot = positions and positions[unitID] and Map.GetPlotByIndex(positions[unitID])
+    if positions then positions[unitID] = nil end
+    if not plot then
+        print("[CCB-Planted] 操作时单位坐标不可用", playerID, unitID, operation)
+        return
+    end
+    local i = plot:GetIndex()
+    if plant then
+        -- 兼容两种时序。先有森林就立即转换，否则仅等本格的落地事件或下一次巡检。
+        pending[i] = true
+        sync(plot, false)
+    else
+        pending[i] = nil
+        tracked[i] = nil
+        setMarker(plot, plot:GetProperty(marker), nil)
+    end
+end
+
+if Events and Events.UnitOperationStarted then
+    Events.UnitOperationStarted.Add(onOperation)
+    if Events.UnitChargesChanged then
+        Events.UnitChargesChanged.Add(function(playerID, unitID, charges)
+            if charges == 0 then remember(playerID, unitID) end
+        end)
+    end
+    if Events.UnitOperationAdded then
+        Events.UnitOperationAdded.Add(function(playerID, unitID, operation)
+            if operation == plantOp.Hash then remember(playerID, unitID) end
+        end)
+    end
 else
-	print('[CCB-Planted] 无 FeatureAddedToMap 事件，仅使用回合兜底');
+    print("[CCB-Planted] 缺少 UnitOperationStarted，无法确认新种植")
+end
+if Events and Events.FeatureAddedToMap then
+    Events.FeatureAddedToMap.Add(function(x,y) sync(Map.GetPlot(x,y), false) end)
 end
 
--- ---------- ② 回合兜底：全图快照比对 + "灾后复生"回填 ----------
--- 2026-09-20 修复（用户实测：人工林着火后会变成原始树林）：
---   引擎的森林大火链是【森林 → 燃烧中森林 → 复生】，复生时写回的是**原版 FEATURE_FOREST**
---   （见 RandomEvent_Yields 里 RANDOM_EVENT_FOREST_FIRE 的 FEATURE_FOREST 行，复生目标由该行决定）。
---   原有逻辑只认"上一回合不是森林 → 本回合是森林"这一种变化：
---     · 正常时序下燃烧期间快照会记成"非森林"，复生当回合能兜住；
---     · 但若复生发生在快照之后、或中途读档，地块就会**一直停留在原始树林**。
---   现在改以 **plot 属性（随存档保存）**为准：凡是我们标记过人工林的地块，
---   只要当前特征又变回森林（无论是不是本回合刚发生），一律转回人工林。
---   属性只在 `ConvertPlot` 成功时写入，故天然森林不会被误标。
-local function FullScan(convertNew)
-	local cur = {};
-	local converted = 0;
-	local repaired = 0;
-	local count = Map.GetPlotCount();
-	for i = 0, count - 1 do
-		local plot = Map.GetPlotByIndex(i);
-		if plot ~= nil then
-			local f = plot:GetFeatureType();
-			cur[i] = f;
-			if convertNew and f == forestIndex then
-				local isNew    = (snapshot[i] ~= forestIndex);
-				local regrow   = WasPlanted(plot);   -- 曾是人工林 → 火灾复生 / 时序错位
-				if isNew or regrow then
-					if ConvertPlot(plot, regrow and 'fire-regrow' or 'turn-sweep') then
-						converted = converted + 1;
-						if regrow and not isNew then repaired = repaired + 1; end
-					end
-				end
-			elseif f == plantedIndex then
-				-- 自愈：旧存档里的人工林可能没打上属性（或属性丢失）→ 补记（基线快照阶段也执行）
-				if not WasPlanted(plot) then
-					pcall(function() plot:SetProperty(PROP_PLANTED, 1); end);
-				end
-			end
-		end
-	end
-	snapshot = cur;
-	return converted, repaired;
-end
-
-GameEvents.OnGameTurnStarted.Add(function(turn)
-	if not activated then
-		-- 首回合：只建基线快照
-		activated = true;
-		RefreshIndexes();
-		FullScan(false);
-		print('[CCB-Planted] 基线快照完成（回合 ' .. tostring(turn) .. '），后续新出现的森林将被转为人工林');
-		return;
-	end
-	local n, repaired = FullScan(true);
-	if n > 0 then
-		print('[CCB-Planted] 本回合新增人工林 ' .. tostring(n) .. ' 格（其中灾后/错位回填 ' .. tostring(repaired) .. ' 格）');
-	end
-end);
-
-print('[CCB-Planted] 初始化完成（人工林索引=' .. tostring(plantedIndex) .. '，森林索引=' .. tostring(forestIndex) .. '）');
+local first = true
+GameEvents.OnGameTurnStarted.Add(function()
+    for i = 0, Map.GetPlotCount()-1 do
+        local plot = Map.GetPlotByIndex(i)
+        if plot then
+            local f = plot:GetFeatureType()
+            if first or tracked[i] or pending[i] or f == planted or f == burning or f == burnt then
+                sync(plot, true)
+            end
+        end
+    end
+    -- 失败或取消的指令不能影响往后同格自然生长的森林。
+    pending, lastPlots = {}, {}
+    first = false
+end)
+print("[CCB-Planted] v2 植树操作识别与灾后来源恢复已加载")
