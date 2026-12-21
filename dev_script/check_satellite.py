@@ -44,6 +44,8 @@ def read(path):
 
 ui = read(PANEL.with_suffix(".lua"))
 layout = ET.parse(PANEL.with_suffix(".xml"))
+for control in ("Page", "PickMap", "Strip"):
+    assert layout.find(f"./*[@ID='{control}']").get("Hidden") == "1", control
 ids = {n.get("ID") for n in layout.iter() if n.get("ID")}
 assert set(re.findall(r"\bC\.(\w+)", ui)) <= ids
 sources = "\n".join(read(ROOT/f) for f in FEATURE)

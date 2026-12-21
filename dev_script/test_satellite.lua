@@ -167,17 +167,22 @@ assert(listed()==launch)
 multi.left();AdvanceProject(p.cities[3],actual[1]);assert(calls==1)
 queue.head=778;assert(listed()=="OTHER");queue.head=0
 queue[1]={Directive=5,ProjectType=1};assert(listed()=="OTHER");queue[1]=nil
-project(3,1);assert(listed()=="OTHER")
 local function ctrl()
     return setmetatable({RegisterCallback=function(self,i,f) self[i]=f end,SetText=function(self,t) self.text=t end,
         SetDisabled=function(self,d) self.disabled=d end,SetHide=function(self,d) self.hidden=d end,GetSizeY=zero,
-        GetSizeX=function() return 702 end}, {__index=function() return nothing end})
+        IsHidden=function(self) return self.hidden end,GetSizeX=function() return 702 end}, {__index=function() return nothing end})
 end
 for _,k in ipairs(controls) do Controls[k]=ctrl() end
 Controls.ButtonStack=ctrl()
 local items={}
+-- InGame.lua loads AddUserInterfaces contexts hidden, independent of the child controls.
+ContextPtr.hidden=true
+function ContextPtr:SetHide(hidden) self.hidden=hidden end
+function ContextPtr:IsHidden() return self.hidden end
 function ContextPtr:BuildInstanceForControl(name,row)
-    if name=="LaunchBarItem" then
+    if name=="LaunchBarPinInstance" then
+        row.Pin=ctrl()
+    elseif name=="LaunchBarItem" then
         row.LaunchItemButton=ctrl();row.LaunchItemIcon=ctrl();row.AlertIndicator=ctrl()
         items[#items+1]=row
     else for _,k in ipairs(controls) do row[k]=ctrl() end end
@@ -199,9 +204,21 @@ UI.RequestPlayerOperation=function(id,op,args) GameEvents[args.OnStart](id,args)
 assert(load(panel))()
 assert(load(bar))()
 LateInitialize()
-assert(#items==2 and not items[2].AlertIndicator.hidden)
+assert(#items==2 and items[2].AlertIndicator.hidden)
+local toggle=items[2].LaunchItemButton.left
+toggle()
+assert(not ContextPtr:IsHidden() and not Controls.Page.hidden, "empty satellite panel is invisible")
+assert(Controls.Action.hidden and Controls.Status.text=="LOC_CCB_SAT_EMPTY")
+toggle()
+assert(Controls.Page.hidden and Controls.PickMap.hidden and Controls.Strip.hidden)
+assert(not ContextPtr:IsHidden(), "hidden context stops polling for new satellites")
+project(3,1);assert(listed()=="OTHER")
+ContextPtr.tick(.5)
+assert(not items[2].AlertIndicator.hidden)
 items[2].LaunchItemButton.left()
+assert(not ContextPtr:IsHidden() and not Controls.Page.hidden and not Controls.Action.hidden)
 Controls.Action.left()
+assert(not ContextPtr:IsHidden() and not Controls.PickMap.hidden and not Controls.Strip.hidden)
 Controls.PickMap.left()
 assert(get(3).target==-1 and not Controls.Confirm.disabled)
 Controls.PickMap.right()
@@ -216,4 +233,4 @@ Controls.Confirm.left();ContextPtr.tick(.5)
 assert(v.c[0]==0 and v.c[b]==1 and get(3).target==b and listed()==move)
 localID=1;Events.LocalPlayerChanged()
 assert(Controls.Page.hidden and Controls.PickMap.hidden and items[2].AlertIndicator.hidden)
-print("Production X5 and queue, launch bar, HUD selection, cancel, locate, reorbit and player switch passed")
+print("Production X5 and queue, launch bar, hidden context, empty panel, reopen, HUD selection, cancel, locate, reorbit and player switch passed")

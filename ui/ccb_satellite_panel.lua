@@ -240,10 +240,12 @@ end
 local function Close() Switch("closed"); end
 local function Back() Switch("panel"); end
 local function Toggle()
+    Log("toggle from="..mode);
     if mode~="closed" then Close(); return; end
     if not Local() then return; end
     message=nil;
     Back();
+    Log("opened contextHidden="..tostring(ContextPtr:IsHidden()).." pageHidden="..tostring(C.Page:IsHidden()));
 end
 local function Locate()
     if not current or current.target<0 then return; end
@@ -366,6 +368,9 @@ C.PickMap:RegisterCallback(Mouse.eRClick,Back);
 C.Cancel:RegisterCallback(Mouse.eLClick,Back);
 C.Confirm:RegisterCallback(Mouse.eLClick,Confirm);
 ContextPtr:SetInputHandler(Input,true);
+-- 2026-12-21 InGame 默认隐藏整个插件。保留上下文可见，让关闭期间的角标轮询继续运行。
+-- 实际窗口、地图点击层和操作条默认隐藏，显隐只由 Switch 管理。
+ContextPtr:SetHide(false);
 ContextPtr:SetUpdate(Update);
 ContextPtr:SetShutdown(function()
     Clear(); ContextPtr:ClearUpdate();
@@ -380,4 +385,4 @@ Listen(Events.LocalPlayerTurnBegin,Refresh);
 Listen(Events.SystemUpdateUI,function(e)
     if mode=="panel" and e==SystemUpdateUI.ScreenResize then Layout(); Draw(); end
 end);
-Log("panel v1 loaded");
+Log("panel v1.1 loaded");
