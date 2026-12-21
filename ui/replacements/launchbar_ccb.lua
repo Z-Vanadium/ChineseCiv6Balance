@@ -1,6 +1,6 @@
 -- ===========================================================================
 -- CCB 1.9 · LaunchBar（左上方那一排「科技 / 市政 / 政体 / 宗教 / 伟人 / 巨作」）
---           末尾追加一个「额外科文面板」常驻按钮（2026-12-15 用户需求）
+--           末尾追加一个「前沿科学技术研究」常驻按钮（2026-12-15 用户需求）
 -- ---------------------------------------------------------------------------
 -- 用户原话：「整个研究面板位于游戏左上角，和科技、文化、政体一栏，有个独立的窗口，
 --           点进去就能查看相关的研究项目」→ 不要回合中弹窗。
@@ -41,7 +41,22 @@ function LateInitialize()
 	m_uiResearchInstance.LaunchItemButton:RegisterCallback(Mouse.eMouseEnter, PlayMouseoverSound);
 	m_uiResearchInstance.LaunchItemButton:SetTexture("LaunchBar_Hook_GovernmentButton");
 	m_uiResearchInstance.LaunchItemButton:SetToolTipString(Locale.Lookup("LOC_CCB_RESEARCH_PANEL_TOOLTIP"));
-	m_uiResearchInstance.LaunchItemIcon:SetTexture("Projects50");	-- 原版现成的「项目」图标
+	-- 2026-12-21 保留 49px 动态按钮的状态帧。原版科技图案与右上角加号分层，提醒移到右下。
+	local icon = m_uiResearchInstance.LaunchItemIcon;
+	icon:SetSizeVal(40, 40);
+	icon:SetTexture("CCB_FrontierBlue.dds");
+	local function addLayer(texture, size, x, y)
+		local layer = {};
+		ContextPtr:BuildInstanceForControl("LaunchBarPinInstance", layer, icon);
+		layer.Pin:SetAnchor("C,C");
+		layer.Pin:SetOffsetVal(x, y);
+		layer.Pin:SetSizeVal(size, size);
+		layer.Pin:SetTexture(0, 0, texture);
+		layer.Pin:SetColor(0xffffffff);
+	end;
+	addLayer("LaunchBar_Hook_TechTree", 38, 0, 0);
+	addLayer("CCB_FrontierPlus.dds", 18, 12, -12);
+	m_uiResearchInstance.AlertIndicator:SetAnchor("R,B");
 	m_uiResearchInstance.AlertIndicator:SetHide(true);
 
 	-- 2026-12-21 军事卫星。复用科技树的 38 像素图标，仍由原版计算背板。
@@ -69,7 +84,7 @@ function LateInitialize()
 		end;
 	end);
 
-	print('[CCB-ResUI] LaunchBar 按钮已加入（额外科文面板）');
+	print('[CCB-ResUI] LaunchBar 按钮已加入（前沿科学技术研究）');
 
 	-- ④ 最后再让原版刷新视图（会重算背板宽度）
 	CCB_LaunchBar_LateInitializeBase();

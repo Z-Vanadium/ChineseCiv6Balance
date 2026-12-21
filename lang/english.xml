@@ -4680,8 +4680,45 @@
 			<Text>Granted upon completing Lasers: +20 Anti-Air Strength (105 → 125).</Text>
 		</Replace>
 		<!-- ============ 2026-12-15 Extra Science/Civics Panel (Research Charges + project "Advanced Guidance") ============ -->
+		<!-- 2026-12-21 P32 -->
+		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_NAME" Language="en_US">
+			<Text>High-Energy Particle Cannon</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_SHORT_NAME" Language="en_US">
+			<Text>Particle Cannon</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_DESCRIPTION" Language="en_US">
+			<Text>Unlocks Charge for Giant Death Robots. Spend all remaining Movement (at least 3) for +20 Combat Strength on the first ranged attack against a unit next turn. An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON" Language="en_US">
+			<Text>Giant Death Robots can spend all remaining Movement (at least 3) to charge.[NEWLINE]The first ranged attack against a unit next turn gains +20 Combat Strength. Cities and districts are excluded.[NEWLINE]An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_UNITCOMMAND_GDRCHARGE_NAME" Language="en_US">
+			<Text>Charge</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_UNITCOMMAND_GDRCHARGE_DESC" Language="en_US">
+			<Text>Spend all remaining Movement (at least 3). The first ranged attack against a unit next turn gains +20 Combat Strength. Defense, melee and attacks on districts do not use the charge.[NEWLINE]An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn.</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_CHARGED_NAME" Language="en_US">
+			<Text>Cannon Charged</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_CHARGED_DESCRIPTION" Language="en_US">
+			<Text>+20 Combat Strength on the first ranged attack against a unit this turn.</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_BREACHED_NAME" Language="en_US">
+			<Text>Breached</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_BREACHED_DESCRIPTION" Language="en_US">
+			<Text>-10 Combat Strength when attacking or defending for the rest of this turn.</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_MOD_GDR_CHARGED_CS_PREVIEW" Language="en_US">
+			<Text>Charged Particle Cannon +20 [ICON_Strength] Combat Strength</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_MOD_GDR_BREACHED_CS_PREVIEW" Language="en_US">
+			<Text>Breached -10 [ICON_Strength] Combat Strength</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TITLE" Language="en_US">
-			<Text>Extra Science Panel</Text>
+			<Text>Frontier Science and Technology Research</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_CHARGES_FMT" Language="en_US">
 			<Text>Research Points available: {1_Charges}</Text>
@@ -4729,7 +4766,7 @@
 			<Text>Close</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TOOLTIP" Language="en_US">
-			<Text>View Research Points, prerequisites and project rewards.</Text>
+			<Text>Frontier Science and Technology Research[NEWLINE]View Research Points, prerequisites and project effects.</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="en_US">
 			<Text>Advanced Guidance (Started)</Text>

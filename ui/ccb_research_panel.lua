@@ -1,4 +1,4 @@
--- 2026-12-20 CCB 1.9 · 额外科文面板 v4。左栏只选项目，右栏唯一按钮发立项请求。
+-- 2026-12-21 CCB 1.9 · 前沿科学技术研究 v5。左栏只选项目，右栏唯一按钮发立项请求。
 -- 结算及玩家属性仍归 scripts/ccb_research.lua，列表顺序与存档无关。
 local POINTS = "CCB_RESEARCH_CHARGES";
 local PROBE = GameInfo.Buildings["BUILDING_CCB_RESEARCH_ADV_GUIDANCE"];
@@ -17,6 +17,13 @@ local PROJECTS = {
 		effect = "LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH",
 		techs = { "TECH_NUCLEAR_FUSION" }, civic = "CIVIC_GLOBALIZATION",
 	},
+	-- 2026-12-21 P32
+	{
+		key = "FOUND_PARTICLE_CANNON", project = "PROJECT_CCB_PARTICLE_CANNON",
+		paid = "CCB_PARTICLE_CANNON_PAID", icon = "ICON_TECH_ADVANCED_POWER_CELLS",
+		effect = "LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON",
+		techs = { "TECH_ADVANCED_POWER_CELLS", "TECH_NUCLEAR_FUSION" },
+	},
 };
 
 local cards, rows = {}, {};
@@ -30,7 +37,7 @@ end;
 -- 文案只改 lang/chinese.xml 和 lang/english.xml，再运行 dev_script/sync_research_ui_text.py。
 -- BEGIN GENERATED RESEARCH TEXT
 local backup = {
-	LOC_CCB_RESEARCH_PANEL_TITLE = { "额外科文面板", "Extra Science Panel" },
+	LOC_CCB_RESEARCH_PANEL_TITLE = { "前沿科学技术研究", "Frontier Science and Technology Research" },
 	LOC_CCB_RESEARCH_BTN_FOUND_GENERIC = { "立项", "Start Project" },
 	LOC_CCB_RESEARCH_CHARGES_FMT = { "可用研究点数：{1_Charges}", "Research Points available: {1_Charges}" },
 	LOC_CCB_RESEARCH_LIST = { "研究项目", "Research Projects" },
@@ -48,6 +55,7 @@ local backup = {
 	LOC_CCB_RESEARCH_EFFECT_LABEL = { "项目完成效果", "On Completion" },
 	LOC_CCB_RESEARCH_EFFECT_GUIDANCE = { "陆军远程单位、攻城单位和海军远程单位的 [ICON_Strength] 战斗力 +3。[NEWLINE]潜艇与核潜艇也享受此加成，进攻和防守时均生效。", "Land ranged, siege and naval ranged units gain +3 [ICON_Strength] Combat Strength.[NEWLINE]This includes Submarines and Nuclear Submarines and applies to both attack and defense." },
 	LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH = { "每座拥有已改良铀矿的城市每回合额外获得 +2 [ICON_Resource_Uranium] 铀。[NEWLINE]每座拥有机场的城市每回合额外获得 +1 [ICON_Resource_Uranium] 铀。两项效果可叠加。", "Cities with an improved Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn.[NEWLINE]Cities with an Airport gain +1 [ICON_Resource_Uranium] Uranium per turn. Both bonuses can apply in the same city." },
+	LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON = { "末日机甲可蓄力，消耗全部剩余行动力（至少3点）。[NEWLINE]下一回合首次远程攻击单位时，战斗力+20。对城市和区域无效。[NEWLINE]击中敌方末日机甲会使其破损，战斗力-10，持续1回合。", "Giant Death Robots can spend all remaining Movement (at least 3) to charge.[NEWLINE]The first ranged attack against a unit next turn gains +20 Combat Strength. Cities and districts are excluded.[NEWLINE]An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn." },
 	LOC_CCB_RESEARCH_ESTIMATE = { "约 {1_Value}", "~{1_Value}" },
 	LOC_CCB_RESEARCH_FOOTER_TEXT = { "激活工业时代及以后的大科学家可获得 1 点研究点数。立项后，任选一座城市生产该项目。", "Activate a Great Scientist from the Industrial Era or later to earn 1 Research Point. Any city can produce a funded project." },
 	LOC_CCB_RESEARCH_FOOTER_ESTIMATE = { "预估费用按当前游戏速度计算。建立首都后，立项金币按实际购买折扣计算。", "Estimates use the current game speed. Found your capital to see the actual Gold cost after discounts." },
@@ -73,6 +81,7 @@ local backup = {
 	LOC_CCB_RESEARCH_HELP_UNAVAILABLE = { "暂时无法读取项目或立项报价。", "Project data or a valid Gold price is unavailable." },
 	LOC_PROJECT_CCB_ADV_GUIDANCE_NAME = { "高级制导", "Advanced Guidance" },
 	LOC_PROJECT_CCB_URANIUM_ENRICH_NAME = { "铀矿浓缩技术", "Uranium Enrichment" },
+	LOC_PROJECT_CCB_PARTICLE_CANNON_NAME = { "高能粒子巨炮", "High-Energy Particle Cannon" },
 };
 -- END GENERATED RESEARCH TEXT
 
@@ -87,6 +96,10 @@ local function Lookup(tag, ...)
 	local outdated = stale and (tag == "LOC_CCB_RESEARCH_FOOTER_TEXT" or tag == "LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH");
 	if not outdated and (not Locale.HasTextKey or Locale.HasTextKey(tag)) then
 		local value = Locale.Lookup(tag, ...);
+		-- v3/v4 热载入保留旧标题时，使用当前语言文件生成的标题。
+		if tag == "LOC_CCB_RESEARCH_PANEL_TITLE" and (value == "额外科文面板" or value == "Extra Science Panel") then
+			return backup[tag][column];
+		end;
 		if value and value ~= "" and value ~= tag then return value; end;
 	end;
 	local pair = backup[tag];
@@ -443,7 +456,7 @@ local function Initialize()
 			Draw(ReadState());
 		end;
 	end);
-	Log("UI panel script loaded【v4.1 · 双栏研究项目】cards=" .. tostring(#cards)
+	Log("UI panel script loaded【v5 · 前沿科学技术研究】cards=" .. tostring(#cards)
 		.. " locale=" .. tostring(localeID) .. " text=" .. (stale and "fallback" or "database")
 		.. " list=" .. Text("LIST") .. " progress=" .. Text("PROGRESS", 0, 3));
 end;

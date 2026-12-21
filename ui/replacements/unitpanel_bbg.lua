@@ -394,11 +394,41 @@ else
 	print("[CCB] recon-spot: AddActionButton is nil, button tint skipped");
 end
 
+-- 2026-12-21 P32。界面只预检，命令由 gameplay 复核完工资格、行动力和蓄力状态。
+local function CCB_CanChargeGdr(unit)
+	if not unit or unit:GetOwner() ~= Game.GetLocalPlayer() then return false end
+	local robot = GameInfo.Units["UNIT_GIANT_DEATH_ROBOT"]
+	if not robot or unit:GetUnitType() ~= robot.Index or unit:GetMovesRemaining() < 3 then return false end
+	if unit:GetProperty("CCB_GDR_CHARGED") == 1 then return false end
+	local player = Players[unit:GetOwner()]
+	local project = GameInfo.Projects["PROJECT_CCB_PARTICLE_CANNON"]
+	if not project or not player or player:GetProperty("CCB_PARTICLE_CANNON_PAID") ~= 1 then return false end
+	return (player:GetStats():GetNumProjectsAdvanced(project.Index) or 0) > 0
+end
+
+local function CCB_AddGdrChargeAction(actions, unit)
+	if not actions or not CCB_CanChargeGdr(unit) then return end
+	local owner, id = unit:GetOwner(), unit:GetID()
+	local function charge()
+		local selected = UI.GetHeadSelectedUnit()
+		if selected and selected:GetID() == id and selected:GetOwner() == owner and CCB_CanChargeGdr(selected) then
+			UnitManager.RequestCommand(selected, UnitCommandTypes.EXECUTE_SCRIPT,
+				{ [UnitCommandTypes.PARAM_NAME] = "CCB_Command_GdrCharge" })
+		end
+	end
+	local tip = Locale.Lookup("LOC_CCB_UNITCOMMAND_GDRCHARGE_NAME")
+		.. "[NEWLINE][NEWLINE]" .. Locale.Lookup("LOC_CCB_UNITCOMMAND_GDRCHARGE_DESC")
+	AddActionToTable(actions, { CategoryInUI = "INPLACE", Icon = "ICON_CCB_UNITCOMMAND_GDRCHARGE" },
+		false, tip, UnitCommandTypes.EXECUTE_SCRIPT, charge, "CCB_GDR_CHARGE")
+end
+
 if GetUnitActionsTable ~= nil then
 	local BASE_CCB_GetUnitActionsTable = GetUnitActionsTable;
 	function GetUnitActionsTable(pUnit)
 		local tActions = BASE_CCB_GetUnitActionsTable(pUnit);
 		-- 用 pcall 兜住：万一这里出错，也不能连累整个动作表（否则整个单位面板会失去所有按钮）
+		local chargeOK, chargeError = pcall(CCB_AddGdrChargeAction, tActions, pUnit);
+		if not chargeOK then print("[CCB-GDRUI] 蓄力动作失败", chargeError); end
 		local bOk = pcall(CCB_AddReconSpotAction, tActions, pUnit);
 		if not bOk then
 			print("[CCB] recon-spot action add failed");

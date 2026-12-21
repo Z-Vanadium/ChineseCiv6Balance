@@ -9161,8 +9161,45 @@
 			<Text>完成「激光」科技后自动获得：防空战斗力 +20（105 → 125）。</Text>
 		</Replace>
 		<!-- ============ 2026-12-15 额外科文面板（研究次数 + 研究项目「高级制导」） ============ -->
+		<!-- 2026-12-21 P32 -->
+		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_NAME" Language="zh_Hans_CN">
+			<Text>高能粒子巨炮</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_SHORT_NAME" Language="zh_Hans_CN">
+			<Text>高能粒子巨炮</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>完成后，末日机甲可消耗全部剩余行动力蓄力（至少需要3点）。下一回合首次远程攻击单位时，战斗力+20。击中敌方末日机甲会使其破损，战斗力-10，持续1回合。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON" Language="zh_Hans_CN">
+			<Text>末日机甲可蓄力，消耗全部剩余行动力（至少3点）。[NEWLINE]下一回合首次远程攻击单位时，战斗力+20。对城市和区域无效。[NEWLINE]击中敌方末日机甲会使其破损，战斗力-10，持续1回合。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_UNITCOMMAND_GDRCHARGE_NAME" Language="zh_Hans_CN">
+			<Text>蓄力</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_UNITCOMMAND_GDRCHARGE_DESC" Language="zh_Hans_CN">
+			<Text>消耗全部剩余行动力（至少3点）。下一回合首次远程攻击单位时，战斗力+20。防御、近战和攻城不会消耗蓄力。[NEWLINE]击中敌方末日机甲会使其破损，战斗力-10，持续1回合。</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_CHARGED_NAME" Language="zh_Hans_CN">
+			<Text>巨炮已蓄力</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_CHARGED_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本回合首次远程攻击单位时，战斗力+20。</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_BREACHED_NAME" Language="zh_Hans_CN">
+			<Text>破损</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_CCB_GDR_BREACHED_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本回合进攻和防御时战斗力-10。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_MOD_GDR_CHARGED_CS_PREVIEW" Language="zh_Hans_CN">
+			<Text>高能粒子巨炮蓄力 +20 [ICON_Strength] 战斗力</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_MOD_GDR_BREACHED_CS_PREVIEW" Language="zh_Hans_CN">
+			<Text>破损 -10 [ICON_Strength] 战斗力</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TITLE" Language="zh_Hans_CN">
-			<Text>额外科文面板</Text>
+			<Text>前沿科学技术研究</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_CHARGES_FMT" Language="zh_Hans_CN">
 			<Text>可用研究点数：{1_Charges}</Text>
@@ -9210,7 +9247,7 @@
 			<Text>关闭</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_RESEARCH_PANEL_TOOLTIP" Language="zh_Hans_CN">
-			<Text>查看研究点数、项目条件与完成效果</Text>
+			<Text>前沿科学技术研究[NEWLINE]查看研究点数、立项条件与项目效果</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME" Language="zh_Hans_CN">
 			<Text>高级制导（立项）</Text>

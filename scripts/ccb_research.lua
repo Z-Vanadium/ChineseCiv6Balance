@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
 --	FILE:   ccb_research.lua
---	PURPOSE: 额外科文面板 · 研究次数（Gameplay 侧 —— 权威记账）
---	         ① 激活「文艺复兴及以后」的大科学家 → 研究次数 +1
+--	PURPOSE: 前沿科学技术研究 · 研究次数（Gameplay 侧 —— 权威记账）
+--	         ① 激活「工业及以后」的大科学家 → 研究次数 +1
 --	         ② 「立项」请求（UI 发的 PlayerOperation/EXECUTE_SCRIPT）→
---	            校验（次数≥1 + 三科技齐 + 未立项 + 金币够）→ 扣金币 →
+--	            校验（次数≥1 + 项目前置齐 + 未立项 + 金币够）→ 扣金币 →
 --	            AttachModifierByID 挂「放行项目」修正器 → 次数 −1、记幂等标记
 --	存储：player:SetProperty  —— 读档/重连后仍在（存档会保存玩家属性）
 --	      CCB_RESEARCH_CHARGES          当前可用次数
@@ -143,7 +143,7 @@ end;
 
 -- ────────────────────────────────────────────────────────────────
 -- 2026-12-18 研究点数（方案 A：每位工业及以后的大科学家 +1 点）+ 多项目立项表
---   所有项目统一：**1 点研究点数** + 金价（UI 用价格探针建筑问引擎，1500 联机速）+ 项目造价 900
+--   所有项目统一：**1 点研究点数** + 金价（UI 用价格探针建筑问引擎，1500 联机速）+ 各自的生产费用（高级制导、铀矿浓缩各 900，高能粒子巨炮 400）
 --   新增项目只要在这张表加一条 + 数据层补项目/放行/完成效果即可
 -- ────────────────────────────────────────────────────────────────
 local PROJECTS = {
@@ -160,6 +160,13 @@ local PROJECTS = {
 		allowModifier = 'CCB_MOD_ALLOW_PROJECT_URANIUM_ENRICH',
 		techs         = { 'TECH_NUCLEAR_FUSION' },   -- 核聚变
 		civic         = 'CIVIC_GLOBALIZATION',       -- 全球化
+	},
+	-- 2026-12-21 P32
+	FOUND_PARTICLE_CANNON = {
+		label         = '高能粒子巨炮',
+		paidProp      = 'CCB_PARTICLE_CANNON_PAID',
+		allowModifier = 'CCB_MOD_ALLOW_PROJECT_PARTICLE_CANNON',
+		techs         = { 'TECH_ADVANCED_POWER_CELLS', 'TECH_NUCLEAR_FUSION' },
 	},
 };
 
@@ -262,7 +269,7 @@ end;
 
 GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBResearchCommand);
 
-print('[CCB-Res] gameplay script loaded【v3 · 研究点数（方案A：工业及以后每位大科学家 +1 点）+ 多项目立项】'
+print('[CCB-Res] gameplay script loaded【v5 · 研究点数（方案A：工业及以后每位大科学家 +1 点）+ 多项目立项】'
 	.. '（所有项目统一 1 点 + 金价；立项请求 → 扣金 + AttachModifierByID + 扣 1 点）；项目：' .. (function()
 		local ks = {};
 		for k in pairs(PROJECTS) do table.insert(ks, k); end;

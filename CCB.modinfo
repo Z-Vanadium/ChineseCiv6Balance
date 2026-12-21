@@ -493,7 +493,7 @@
 			<File>ui/ccb_satellite_panel.lua</File>
 		</AddUserInterfaces>
 
-		<!-- 额外科文面板 · 研究次数 + 研究项目「高级制导」（2026-12-15 用户重启该计划）
+		<!-- 前沿科学技术研究 · 研究点数与项目（2026-12-21 新增 P32）
 		     数据：sql/Base/CCB_ResearchProjects.sql —— LoadOrder **100400**（排在人工林规则 100200、
 		           强化堡垒 100300 之后；BBG_Expanded 100000 之后，自定义文明/领袖的行都已存在）
 		     gameplay：scripts/ccb_research.lua（研究次数权威计数 + 立项扣次数）
@@ -505,6 +505,17 @@
 			</Properties>
 			<File>sql/Base/CCB_ResearchProjects.sql</File>
 		</UpdateDatabase>
+		<!-- 2026-12-21 P32。与 XP2 末日机甲同步启用。 -->
+		<UpdateDatabase id="CCB_ParticleCannon">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>100401</LoadOrder></Properties>
+			<File>sql/XP2/CCB_ParticleCannon.sql</File>
+		</UpdateDatabase>
+		<AddGameplayScripts id="CCB_GdrCannon">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>16028</LoadOrder></Properties>
+			<File>scripts/ccb_gdr_cannon.lua</File>
+		</AddGameplayScripts>
 		<AddGameplayScripts id="CCB_Research_Script">
 			<Properties>
 				<LoadOrder>16022</LoadOrder>
@@ -1497,6 +1508,18 @@
 		</UpdateIcons>
 	<!-- 2026-12-14 「侦查」动作的自绘图标：.dds 必须走 ImportFiles 才会被导入纹理系统
 	     （只放 <Files> 里是不够的 —— 参照工坊可用实现 BetterReportScreen 的 RMI_Imports 写法） -->
+	<ImportFiles id="CCB_FrontierIcons">
+		<File>data/icons/CCB_FrontierBlue.dds</File>
+		<File>data/icons/CCB_FrontierPlus.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@32.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@38.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@40.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@50.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@52.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@70.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@80.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@256.dds</File>
+	</ImportFiles>
 	<ImportFiles id="CCB_ReconSpotIcons">
 		<File>data/icons/CCB_UnitCommand_ReconSpot@38.dds</File>
 		<File>data/icons/CCB_UnitCommand_ReconSpot@40.dds</File>
@@ -2024,6 +2047,18 @@
 		<File>ui/ccb_satellite_panel.lua</File>
 		<File>sql/Base/CCB_ResearchProjects.sql</File>
 		<File>scripts/ccb_research.lua</File>
+		<File>sql/XP2/CCB_ParticleCannon.sql</File>
+		<File>scripts/ccb_gdr_cannon.lua</File>
+		<File>data/icons/CCB_FrontierBlue.dds</File>
+		<File>data/icons/CCB_FrontierPlus.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@32.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@38.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@40.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@50.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@52.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@70.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@80.dds</File>
+		<File>data/icons/CCB_UnitCommand_GdrCharge@256.dds</File>
 		<File>ui/ccb_research_panel.xml</File>
 		<File>ui/ccb_research_panel.lua</File>
 		<File>ui/replacements/launchbar_ccb.lua</File>

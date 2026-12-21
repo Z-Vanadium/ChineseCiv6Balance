@@ -11,6 +11,14 @@
 		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="52"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@52.dds"/>
 		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="80"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@80.dds"/>
 		<Row Name="ICON_ATLAS_CCB_RECONSPOT" IconSize="256" IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_ReconSpot@256.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="32"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@32.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="38"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@38.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="40"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@40.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="50"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@50.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="52"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@52.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="70"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@70.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="80"  IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@80.dds"/>
+		<Row Name="ICON_ATLAS_CCB_GDRCHARGE" IconSize="256" IconsPerRow="1" IconsPerColumn="1" Filename="CCB_UnitCommand_GdrCharge@256.dds"/>
 	</IconTextureAtlases>
 
 	<IconDefinitions>
@@ -31,5 +39,7 @@
 
 		<!-- 2026-12-14 「侦查」动作图标 -->
 		<Row Name="ICON_CCB_UNITCOMMAND_RECONSPOT" Atlas="ICON_ATLAS_CCB_RECONSPOT" Index="0"/>
+		<Row Name="ICON_CCB_UNITCOMMAND_GDRCHARGE" Atlas="ICON_ATLAS_CCB_GDRCHARGE" Index="0"/>
+		<Row Name="ICON_PROJECT_CCB_PARTICLE_CANNON" Atlas="ICON_ATLAS_CCB_GDRCHARGE" Index="0"/>
 	</IconDefinitions>
 </GameInfo>
