@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameInfo>
+    <!-- 2026-12-21 项目使用含 32 / 50 / 70 / 80 / 256 尺寸的项目图集。左上角用科技树图标。 -->
+    <IconDefinitions>
+        <Row Name="ICON_PROJECT_CCB_MILITARY_RECON" Atlas="ICON_ATLAS_PROJECTS" Index="1"/>
+        <Row Name="ICON_PROJECT_CCB_SATELLITE_REORBIT" Atlas="ICON_ATLAS_PROJECTS" Index="1"/>
+    </IconDefinitions>
+</GameInfo>

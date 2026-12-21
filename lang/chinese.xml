@@ -9626,5 +9626,49 @@
 		<Replace Tag="LOC_CCB_RESEARCH_HELP_UNAVAILABLE" Language="zh_Hans_CN">
 			<Text>暂时无法读取项目或立项报价。</Text>
 		</Replace>
+		<!-- 2026-12-21 军事卫星与卫星变轨 -->
+		<Replace Tag="LOC_PROJECT_CCB_MILITARY_RECON_NAME" Language="zh_Hans_CN"><Text>军事卫星</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_MILITARY_RECON_DESCRIPTION" Language="zh_Hans_CN"><Text>完成地球卫星后，每座拥有宇航中心的城市可发射一颗军事卫星。在左上角军事卫星面板选择任意目标格，持续获得周围 5 环视野。范围内己方军事单位 +2 [ICON_Strength] 战斗力，多颗卫星的加成不叠加。发射城失守或被摧毁后卫星失效。</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_NAME" Language="zh_Hans_CN"><Text>卫星变轨</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_DESCRIPTION" Language="zh_Hans_CN"><Text>为本城已部署的军事卫星提供一次重新选点机会。确认新目标后，视野与战斗支援立即转移。选点前原目标保持有效，变轨机会不可累积。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SUPPORT" Language="zh_Hans_CN"><Text>军事卫星支援</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_MODIFIER_DESCRIPTION" Language="zh_Hans_CN"><Text>情报支援 +{Amount} [ICON_Strength] 战斗力</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_EFFECT" Language="zh_Hans_CN"><Text>侦查目标格及周围 5 环，范围内己方军事单位 +2 [ICON_Strength] 战斗力。多颗卫星的加成不叠加。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_TITLE" Language="zh_Hans_CN"><Text>军事卫星</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LIST" Language="zh_Hans_CN"><Text>已发射卫星</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_TOTAL" Language="zh_Hans_CN"><Text>已发射 {1_Num} 颗</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SUMMARY" Language="zh_Hans_CN"><Text>侦查中 {1_Num}    待选点 {2_Num}    可变轨 {3_Num}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NUMBER" Language="zh_Hans_CN"><Text>军事卫星 {1_ID}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NEW" Language="zh_Hans_CN"><Text>待选点</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_ACTIVE" Language="zh_Hans_CN"><Text>侦查中</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_READY" Language="zh_Hans_CN"><Text>可变轨</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_EMPTY" Language="zh_Hans_CN"><Text>尚未发射</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_REQUIRE" Language="zh_Hans_CN"><Text>发射条件</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_BASE" Language="zh_Hans_CN"><Text>发射城市    {1_Name}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_TURN" Language="zh_Hans_CN"><Text>第 {1_Num} 回合发射</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_UNSET" Language="zh_Hans_CN"><Text>尚未指定目标</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_INTRO" Language="zh_Hans_CN"><Text>完成地球卫星后，在拥有宇航中心的城市完成军事卫星项目。每座城市限一颗。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_PICK_HELP" Language="zh_Hans_CN"><Text>点击军事卫星侦查，在世界地图上选择任意单元格并确认。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_OWNER" Language="zh_Hans_CN"><Text>领土归属    {1_Name}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NONE" Language="zh_Hans_CN"><Text>无主地块</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NEAR" Language="zh_Hans_CN"><Text>附近城市    {1_Name}（{2_Num} 格）</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_WATER" Language="zh_Hans_CN"><Text>水域</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_FOOTER" Language="zh_Hans_CN"><Text>发射城市失守或被摧毁后，该卫星的侦查与战斗支援随即终止。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LOCATE" Language="zh_Hans_CN"><Text>定位目标</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SCAN" Language="zh_Hans_CN"><Text>军事卫星侦查</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_RETARGET" Language="zh_Hans_CN"><Text>重新选点</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_CHANGE" Language="zh_Hans_CN"><Text>确认变轨</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_CANCEL" Language="zh_Hans_CN"><Text>取消</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_RETURN" Language="zh_Hans_CN"><Text>返回面板</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_CONFIRM" Language="zh_Hans_CN"><Text>确认侦查</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_FIRST" Language="zh_Hans_CN"><Text>首次选点无需额外生产力。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_COST" Language="zh_Hans_CN"><Text>重新选点需在发射城完成卫星变轨（{1_Num} [ICON_Production]）。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_KEEP" Language="zh_Hans_CN"><Text>确认新目标前保留原区域视野。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_HOVER" Language="zh_Hans_CN"><Text>左键选择目标，右键或 Esc 取消。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LOCKED" Language="zh_Hans_CN"><Text>左键可改选，确认后生效。右键或 Esc 取消。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LOCATED" Language="zh_Hans_CN"><Text>已定位侦查中心，5 秒后隐藏范围。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SAME" Language="zh_Hans_CN"><Text>请选择与当前目标不同的单元格。</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_WAIT" Language="zh_Hans_CN"><Text>正在等待选点确认…</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_RETRY" Language="zh_Hans_CN"><Text>未收到确认，请检查发射城并重试。</Text></Replace>
 </LocalizedText>
 </GameData>

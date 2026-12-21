@@ -5145,5 +5145,49 @@
 		<Replace Tag="LOC_CCB_RESEARCH_HELP_UNAVAILABLE" Language="en_US">
 			<Text>Project data or a valid Gold price is unavailable.</Text>
 		</Replace>
+		<!-- 2026-12-21 军事卫星与卫星变轨 -->
+		<Replace Tag="LOC_PROJECT_CCB_MILITARY_RECON_NAME" Language="en_US"><Text>Military Satellite Recon</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_MILITARY_RECON_DESCRIPTION" Language="en_US"><Text>Launch one military satellite per city with a Spaceport after launching the Earth Satellite. Select any tile in the Military Satellites panel to maintain visibility within 5 tiles. Your military units in range gain +2 [ICON_Strength] Combat Strength. Overlapping satellites do not stack. Losing the launch city ends the mission.</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_NAME" Language="en_US"><Text>Satellite Repositioning</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_DESCRIPTION" Language="en_US"><Text>Choose a new target once for this city's deployed military satellite. Visibility and combat support stay at the old target until you confirm the new one. Only one change can be held at a time.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SUPPORT" Language="en_US"><Text>Military Satellite Support</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_MODIFIER_DESCRIPTION" Language="en_US"><Text>+{Amount} [ICON_Strength] Combat Strength from intelligence support</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_EFFECT" Language="en_US"><Text>Reveals the target and all tiles within 5 tiles. Your military units in range gain +2 [ICON_Strength] Combat Strength. Overlapping coverage grants the bonus only once.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_TITLE" Language="en_US"><Text>Military Satellites</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LIST" Language="en_US"><Text>Launched Satellites</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_TOTAL" Language="en_US"><Text>Satellites launched  {1_Num}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SUMMARY" Language="en_US"><Text>Active {1_Num}     Awaiting target {2_Num}     Ready to move {3_Num}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NUMBER" Language="en_US"><Text>Satellite {1_ID}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NEW" Language="en_US"><Text>Awaiting target</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_ACTIVE" Language="en_US"><Text>Active</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_READY" Language="en_US"><Text>Ready to move</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_EMPTY" Language="en_US"><Text>No satellites</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_REQUIRE" Language="en_US"><Text>Launch requirements</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_BASE" Language="en_US"><Text>Launch city    {1_Name}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_TURN" Language="en_US"><Text>Launched on turn {1_Num}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_UNSET" Language="en_US"><Text>No target selected</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_INTRO" Language="en_US"><Text>Launch the Earth Satellite, then complete Military Satellite Recon in a city with a Spaceport. One per city.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_PICK_HELP" Language="en_US"><Text>Select Satellite Recon, then choose and confirm any tile on the world map.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_OWNER" Language="en_US"><Text>Territory    {1_Name}</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NONE" Language="en_US"><Text>Unclaimed</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_NEAR" Language="en_US"><Text>Nearby city    {1_Name} ({2_Num} tiles)</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_WATER" Language="en_US"><Text>Water</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_FOOTER" Language="en_US"><Text>Losing the launch city ends this satellite’s reconnaissance and combat support.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LOCATE" Language="en_US"><Text>Locate</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SCAN" Language="en_US"><Text>Satellite Recon</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_RETARGET" Language="en_US"><Text>Select New Target</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_CHANGE" Language="en_US"><Text>Confirm Move</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_CANCEL" Language="en_US"><Text>Cancel</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_RETURN" Language="en_US"><Text>Back to Panel</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_CONFIRM" Language="en_US"><Text>Confirm Target</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_FIRST" Language="en_US"><Text>First target selection is free.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_COST" Language="en_US"><Text>Reposition at the launch city for {1_Num} [ICON_Production].</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_KEEP" Language="en_US"><Text>Current coverage stays until confirmed.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_HOVER" Language="en_US"><Text>Click to select a target. Right-click or press Esc to cancel.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LOCKED" Language="en_US"><Text>Click to change the target. Confirm to apply. Right-click or Esc to cancel.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_LOCATED" Language="en_US"><Text>Target centered. The highlight fades after 5 seconds.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_SAME" Language="en_US"><Text>Select a tile other than the current target.</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_WAIT" Language="en_US"><Text>Awaiting confirmation…</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_RETRY" Language="en_US"><Text>No confirmation. Check the launch city and try again.</Text></Replace>
 </LocalizedText>
 </GameData>

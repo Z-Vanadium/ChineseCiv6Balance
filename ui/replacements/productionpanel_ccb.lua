@@ -29,6 +29,49 @@
 --==============================================================================================
 
 include "ProductionPanel";
+include("CCB_SatelliteRules.lua");
+
+-- 2026-12-21 军事卫星：按城市筛选项目，并拦住 X5、Ctrl、普通队列的重复请求。
+local S = CCBSatellite;
+local function SatelliteAvailable(city, project)
+	local player = Players[city:GetOwner()];
+	if project==S.launch then
+		local earth = GameInfo.Projects["PROJECT_LAUNCH_EARTH_SATELLITE"];
+		-- 数据库自身有 ProjectPrereqs。统计不可用时仍交由原版 CanProduce 校验。
+		local stats=player:GetStats();
+		if earth and stats and stats.GetNumProjectsAdvanced and (stats:GetNumProjectsAdvanced(earth.Index) or 0)<1 then return false; end
+	end
+	local sat = S.Find(S.Read(player),city:GetID());
+	if not S.Allowed(project,sat) then return false; end
+	local queue = city:GetBuildQueue();
+	local row = GameInfo.Projects[project];
+	if not row or queue:GetCurrentProductionTypeHash()==row.Hash then return false; end
+	for i=1,queue:GetSize()-1 do
+		local item = queue:GetAt(i);
+		if item and item.Directive==CityProductionDirectives.PROJECT then
+			local other = GameInfo.Projects[item.ProjectType];
+			if other and other.ProjectType==project then return false; end
+		end
+	end
+	return true;
+end
+
+local OriginalProjects = PopulateProjects;
+function PopulateProjects(data, mode, manager)
+	local original, filtered = data.ProjectItems, {};
+	for _, item in ipairs(original) do
+		if item.Type~=S.launch and item.Type~=S.reorbit then
+			filtered[#filtered+1]=item;
+		elseif SatelliteAvailable(data.City,item.Type) then
+			item.IsRepeatable=false;
+			filtered[#filtered+1]=item;
+		end
+	end
+	data.ProjectItems=filtered;
+	OriginalProjects(data, mode, manager);
+	data.ProjectItems=original;
+end
+
 
 -- 2026-12-19 CCB：生产面板打开时，避免开拓者的选址理由残留在生产列表上。
 -- WorldViewIconsManager 会复用同一地块的行，不能销毁子控件。只临时隐藏这组行，
@@ -137,6 +180,10 @@ end
 
 -- ── 覆盖：项目（无需放置）────────────────────────────────────────────────────────────
 function AdvanceProject( city, projectEntry )
+	if projectEntry.Type==S.launch or projectEntry.Type==S.reorbit then
+		if SatelliteAvailable(city,projectEntry.Type) then return fVanillaAdvanceProject(city,projectEntry); end
+		return;
+	end
 	if not CCB_IsMultiActive() then return fVanillaAdvanceProject( city, projectEntry ); end
 	if CheckQueueItemSelected() then return; end
 	CCB_RequestBuild( city, CityOperationTypes.PARAM_PROJECT_TYPE, projectEntry.Hash );

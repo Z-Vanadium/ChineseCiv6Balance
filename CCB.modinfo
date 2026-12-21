@@ -466,6 +466,33 @@
 			<File>ui/ccb_nuke_lens.lua</File>
 		</AddUserInterfaces>
 
+		<!-- 2026-12-21 GS 军事卫星。规则供 Gameplay、生产面板与选点 UI 共用。 -->
+		<ImportFiles id="CCB_Satellite_Rules">
+			<Properties><LoadOrder>16025</LoadOrder></Properties>
+			<File>scripts/CCB_SatelliteRules.lua</File>
+		</ImportFiles>
+		<UpdateDatabase id="CCB_Satellite_DB">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>100500</LoadOrder></Properties>
+			<File>sql/Base/CCB_MilitarySatellite.sql</File>
+		</UpdateDatabase>
+		<UpdateIcons id="CCB_Satellite_Icons">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>16025</LoadOrder></Properties>
+			<File>data/CCB_SatelliteIcons.xml</File>
+		</UpdateIcons>
+		<AddGameplayScripts id="CCB_Satellite_Script">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>16026</LoadOrder></Properties>
+			<File>scripts/ccb_satellite.lua</File>
+		</AddGameplayScripts>
+		<AddUserInterfaces id="CCB_Satellite_UI">
+			<Criteria>XP2</Criteria>
+			<Properties><Context>InGame</Context><LoadOrder>16027</LoadOrder></Properties>
+			<File>ui/ccb_satellite_panel.xml</File>
+			<File>ui/ccb_satellite_panel.lua</File>
+		</AddUserInterfaces>
+
 		<!-- 额外科文面板 · 研究次数 + 研究项目「高级制导」（2026-12-15 用户重启该计划）
 		     数据：sql/Base/CCB_ResearchProjects.sql —— LoadOrder **100400**（排在人工林规则 100200、
 		           强化堡垒 100300 之后；BBG_Expanded 100000 之后，自定义文明/领袖的行都已存在）
@@ -1989,6 +2016,12 @@
 		<File>ui/ccb_gw_probe.xml</File>
 		<File>ui/ccb_gw_probe.lua</File>
 		<!-- 2026-12-15 额外科文面板（研究次数 + 研究项目「高级制导」） -->
+		<File>sql/Base/CCB_MilitarySatellite.sql</File>
+		<File>data/CCB_SatelliteIcons.xml</File>
+		<File>scripts/CCB_SatelliteRules.lua</File>
+		<File>scripts/ccb_satellite.lua</File>
+		<File>ui/ccb_satellite_panel.xml</File>
+		<File>ui/ccb_satellite_panel.lua</File>
 		<File>sql/Base/CCB_ResearchProjects.sql</File>
 		<File>scripts/ccb_research.lua</File>
 		<File>ui/ccb_research_panel.xml</File>

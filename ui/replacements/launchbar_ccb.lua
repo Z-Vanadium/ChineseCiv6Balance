@@ -44,6 +44,22 @@ function LateInitialize()
 	m_uiResearchInstance.LaunchItemIcon:SetTexture("Projects50");	-- 原版现成的「项目」图标
 	m_uiResearchInstance.AlertIndicator:SetHide(true);
 
+	-- 2026-12-21 军事卫星。复用科技树的 38 像素图标，仍由原版计算背板。
+	local satellite = {};
+	ContextPtr:BuildInstanceForControl("LaunchBarItem", satellite, Controls.ButtonStack);
+	satellite.LaunchItemButton:SetTexture("LaunchBar_Hook_GovernmentButton");
+	satellite.LaunchItemButton:SetToolTipString(Locale.Lookup("LOC_CCB_SAT_TITLE"));
+	satellite.LaunchItemIcon:SetIcon("ICON_TECH_SATELLITES", 38);
+	satellite.LaunchItemButton:RegisterCallback(Mouse.eMouseEnter, PlayMouseoverSound);
+	satellite.LaunchItemButton:RegisterCallback(Mouse.eLClick, function()
+		LuaEvents.CCB_SatelliteToggle();
+	end);
+	satellite.AlertIndicator:SetHide(true);
+	local function Alert(ready) satellite.AlertIndicator:SetHide(not ready); end
+	LuaEvents.CCB_SatelliteAlert.Add(Alert);
+	ContextPtr:SetShutdown(function() LuaEvents.CCB_SatelliteAlert.Remove(Alert); end);
+	LuaEvents.CCB_SatelliteRefresh();
+
 	ContextPtr:BuildInstanceForControl("LaunchBarPinInstance", {}, Controls.ButtonStack);
 
 	-- 新拿到研究次数时点亮角标（不弹窗，只提示）

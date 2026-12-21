@@ -422,6 +422,7 @@ local function Initialize()
 	Controls.Found:RegisterCallback(Mouse.eLClick, Found);
 	ContextPtr:SetShutdown(Shutdown);
 	Listen(LuaEvents.CCB_ResearchPanel_Toggle, Toggle);
+	Listen(LuaEvents.CCB_SatelliteToggle, Close); -- 2026-12-21 共用左上角入口区域，避免两个面板重叠。
 	ContextPtr:SetUpdate(Update);
 	Listen(Events.UnitGreatPersonActivated, GreatPerson);
 	Listen(Events.TurnBegin, TurnBegin);
