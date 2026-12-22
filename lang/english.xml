@@ -5194,7 +5194,7 @@
 		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_NAME" Language="en_US"><Text>Satellite Repositioning</Text></Replace>
 		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_DESCRIPTION" Language="en_US"><Text>Choose a new target once for this city's deployed military satellite. Visibility and combat support stay at the old target until you confirm the new one. Only one change can be held at a time.</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_SUPPORT" Language="en_US"><Text>Military Satellite Support</Text></Replace>
-		<Replace Tag="LOC_CCB_SAT_MODIFIER_DESCRIPTION" Language="en_US"><Text>+{Amount} [ICON_Strength] Combat Strength from intelligence support</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_MODIFIER_DESCRIPTION" Language="en_US"><Text>+{Amount} [ICON_Strength] Combat Strength from Military Satellite</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_EFFECT" Language="en_US"><Text>Reveals the target and all tiles within 5 tiles. Your military units in range gain +2 [ICON_Strength] Combat Strength. Overlapping coverage grants the bonus only once.</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_TITLE" Language="en_US"><Text>Military Satellites</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_LIST" Language="en_US"><Text>Launched Satellites</Text></Replace>

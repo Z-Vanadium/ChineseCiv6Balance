@@ -46,6 +46,6 @@ INSERT INTO Modifiers (ModifierId, ModifierType) VALUES
 INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES ('CCB_SATELLITE_STRENGTH', 'Amount', 2);
 INSERT INTO UnitAbilityModifiers (UnitAbilityType, ModifierId) VALUES
     ('ABILITY_CCB_SATELLITE_SUPPORT', 'CCB_SATELLITE_STRENGTH');
--- 预览也可能出现在对手一侧，使用中性词条，隐藏卫星来源及坐标。
+-- 2026-12-22 战斗预览标明军事卫星，数值取 Amount，不包含目标坐标。
 INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
     ('CCB_SATELLITE_STRENGTH', 'Preview', 'LOC_CCB_SAT_MODIFIER_DESCRIPTION');

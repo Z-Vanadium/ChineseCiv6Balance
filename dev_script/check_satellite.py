@@ -62,6 +62,8 @@ for name, language in [("chinese", "zh_Hans_CN"), ("english","en_US")]:
     records = [x for x in xml.iter("Replace") if x.get("Language")==language]
     counts = Counter(x.get("Tag") for x in records)
     assert all(counts[k]==1 for k in required), [(k, counts[k]) for k in required if counts[k]!=1]
+    preview = next(x.findtext("Text") for x in records if x.get("Tag")=="LOC_CCB_SAT_MODIFIER_DESCRIPTION")
+    assert ("军事卫星+{Amount}战斗力" if name=="chinese" else "Military Satellite") in preview
     texts[language] = {x.get("Tag"): sorted(re.findall(r"\{[^}]+\}|\[ICON_\w+\]", x.findtext("Text"))) for x in records if x.get("Tag") in required}
 assert texts["zh_Hans_CN"] == texts["en_US"]
 print("XML, actions, UI controls, icons and localization passed", len(required))
@@ -81,6 +83,9 @@ costs = dict(db.execute("""select ProjectType,Cost*CostMultiplier/100 from Proje
 assert costs == {"PROJECT_CCB_MILITARY_RECON":400,"PROJECT_CCB_SATELLITE_REORBIT":200}
 assert db.execute("select count(*) from TraitModifiers where ModifierId like 'CCB_SATELLITE_%'").fetchone()[0] == 2
 assert db.execute("select count(*) from TypeTags where Type='ABILITY_CCB_SATELLITE_SUPPORT'").fetchone()[0] > 0
+assert db.execute("""select s.Text,cast(a.Value as integer) from ModifierStrings s join ModifierArguments a using(ModifierId)
+    where s.ModifierId='CCB_SATELLITE_STRENGTH' and s.Context='Preview' and a.Name='Amount'""").fetchall() == [
+    ("LOC_CCB_SAT_MODIFIER_DESCRIPTION", 2)]
 missing = db.execute("""select UnitType from Units where (Combat>0 or RangedCombat>0 or Bombard>0)
     and UnitType not in (select Type from TypeTags where Tag in
     (select Tag from TypeTags where Type='ABILITY_CCB_SATELLITE_SUPPORT'))""").fetchall()

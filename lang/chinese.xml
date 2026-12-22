@@ -9675,7 +9675,7 @@
 		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_NAME" Language="zh_Hans_CN"><Text>卫星变轨</Text></Replace>
 		<Replace Tag="LOC_PROJECT_CCB_SATELLITE_REORBIT_DESCRIPTION" Language="zh_Hans_CN"><Text>为本城已部署的军事卫星提供一次重新选点机会。确认新目标后，视野与战斗支援立即转移。选点前原目标保持有效，变轨机会不可累积。</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_SUPPORT" Language="zh_Hans_CN"><Text>军事卫星支援</Text></Replace>
-		<Replace Tag="LOC_CCB_SAT_MODIFIER_DESCRIPTION" Language="zh_Hans_CN"><Text>情报支援 +{Amount} [ICON_Strength] 战斗力</Text></Replace>
+		<Replace Tag="LOC_CCB_SAT_MODIFIER_DESCRIPTION" Language="zh_Hans_CN"><Text>军事卫星+{Amount}战斗力 [ICON_Strength]</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_EFFECT" Language="zh_Hans_CN"><Text>侦查目标格及周围 5 环，范围内己方军事单位 +2 [ICON_Strength] 战斗力。多颗卫星的加成不叠加。</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_TITLE" Language="zh_Hans_CN"><Text>军事卫星</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_LIST" Language="zh_Hans_CN"><Text>已发射卫星</Text></Replace>
