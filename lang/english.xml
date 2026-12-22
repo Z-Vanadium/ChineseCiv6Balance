@@ -4693,6 +4693,12 @@
 		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON" Language="en_US">
 			<Text>Giant Death Robots can spend all remaining Movement (at least 3) to charge.[NEWLINE]The first ranged attack against a unit next turn gains +20 Combat Strength. Cities and districts are excluded.[NEWLINE]An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn.</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_GDR_CHARGED_FLOAT" Language="en_US">
+			<Text>Charged</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_GDR_BREACHED_FLOAT" Language="en_US">
+			<Text>Breached -10 [ICON_Strength]</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_UNITCOMMAND_GDRCHARGE_NAME" Language="en_US">
 			<Text>Charge</Text>
 		</Replace>

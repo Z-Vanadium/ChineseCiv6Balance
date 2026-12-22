@@ -9174,6 +9174,12 @@
 		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON" Language="zh_Hans_CN">
 			<Text>末日机甲可蓄力，消耗全部剩余行动力（至少3点）。[NEWLINE]下一回合首次远程攻击单位时，战斗力+20。对城市和区域无效。[NEWLINE]击中敌方末日机甲会使其破损，战斗力-10，持续1回合。</Text>
 		</Replace>
+		<Replace Tag="LOC_CCB_GDR_CHARGED_FLOAT" Language="zh_Hans_CN">
+			<Text>已蓄能</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_GDR_BREACHED_FLOAT" Language="zh_Hans_CN">
+			<Text>破损 -10 [ICON_Strength]</Text>
+		</Replace>
 		<Replace Tag="LOC_CCB_UNITCOMMAND_GDRCHARGE_NAME" Language="zh_Hans_CN">
 			<Text>蓄力</Text>
 		</Replace>

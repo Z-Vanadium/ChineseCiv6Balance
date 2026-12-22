@@ -516,6 +516,13 @@
 			<Properties><LoadOrder>16028</LoadOrder></Properties>
 			<File>scripts/ccb_gdr_cannon.lua</File>
 		</AddGameplayScripts>
+		<!-- 2026-12-22 P32 v2。独立地图反馈，不覆盖联机工具箱的单位旗帜。 -->
+		<AddUserInterfaces id="CCB_GdrFeedback">
+			<Criteria>XP2</Criteria>
+			<Properties><Context>InGame</Context><LoadOrder>16029</LoadOrder></Properties>
+			<File>ui/ccb_gdr_feedback.xml</File>
+			<File>ui/ccb_gdr_feedback.lua</File>
+		</AddUserInterfaces>
 		<AddGameplayScripts id="CCB_Research_Script">
 			<Properties>
 				<LoadOrder>16022</LoadOrder>
@@ -2048,6 +2055,8 @@
 		<File>scripts/ccb_research.lua</File>
 		<File>sql/XP2/CCB_ParticleCannon.sql</File>
 		<File>scripts/ccb_gdr_cannon.lua</File>
+		<File>ui/ccb_gdr_feedback.xml</File>
+		<File>ui/ccb_gdr_feedback.lua</File>
 		<File>data/icons/CCB_FrontierBlue.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@32.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@38.dds</File>

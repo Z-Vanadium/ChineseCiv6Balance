@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-22 P32。机甲右侧的蓄能指示，不拦截选取与移动。 -->
+<Context>
+    <Container ID="Markers" Size="parent,parent" ConsumeMouse="0"/>
+    <Instance Name="CCB_GdrMarker">
+        <WorldAnchor ID="Anchor">
+            <Container Anchor="C,C" Size="26,26" Offset="27,-9" ConsumeMouse="0">
+                <Image Anchor="C,C" Size="25,25" Texture="CCB_UnitCommand_GdrCharge@32.dds" StretchMode="Fill" ConsumeMouse="0"/>
+                <Image Anchor="C,C" Size="28,28" Texture="Controls_CircleRim40" Color="87,222,255,255" StretchMode="Fill" ConsumeMouse="0"/>
+            </Container>
+        </WorldAnchor>
+    </Instance>
+</Context>
