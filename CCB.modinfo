@@ -1510,7 +1510,6 @@
 	     （只放 <Files> 里是不够的 —— 参照工坊可用实现 BetterReportScreen 的 RMI_Imports 写法） -->
 	<ImportFiles id="CCB_FrontierIcons">
 		<File>data/icons/CCB_FrontierBlue.dds</File>
-		<File>data/icons/CCB_FrontierPlus.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@32.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@38.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@40.dds</File>
@@ -2050,7 +2049,6 @@
 		<File>sql/XP2/CCB_ParticleCannon.sql</File>
 		<File>scripts/ccb_gdr_cannon.lua</File>
 		<File>data/icons/CCB_FrontierBlue.dds</File>
-		<File>data/icons/CCB_FrontierPlus.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@32.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@38.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@40.dds</File>

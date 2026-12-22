@@ -1,4 +1,4 @@
-"""2026-12-21 CCB. Draw the enamel inset, badge and charge glyph. The game supplies the atom."""
+"""CCB toolbar and charge icons. Render the complete research button in a single DDS."""
 from pathlib import Path
 import math
 import struct
@@ -15,25 +15,43 @@ def write(image, name):
     header += struct.pack("<5I",0x1000,0,0,0,0)
     (OUT/name).write_bytes(header + im.tobytes("raw","BGRA"))
 
-def enamel(n, badge=False):
-    size = n*S
-    img = Image.new("RGBA",(size,size))
+def research_button():
+    # 2026-12-22 The 40px image sits inside the game's 49px button frame.
+    size = 40 * S
+    img = Image.new("RGBA", (size, size))
+    draw = ImageDraw.Draw(img)
+
+    def disc(x, y, radius, color):
+        draw.ellipse((round((x-radius)*S), round((y-radius)*S),
+                      round((x+radius)*S)-1, round((y+radius)*S)-1), fill=color)
+
+    disc(20, 20, 20, "#041932")
+    disc(20, 20, 19, "#428ac5")
     for j in range(size):
         for i in range(size):
-            x,y = ((v+.5)*2/size-1 for v in (i,j))
-            r = math.hypot(x,y)
-            if r>1: continue
-            if r>.91: color=(4,17,34)
-            elif r>.81 and badge: color=(255,217,126)
-            elif r>.86 and not badge: color=(18,79,137)
-            else:
-                a = max(0,1-r*r)*.5 + .45*math.exp(-3*(x*x+(y+.55)**2))
-                color=(int(3+11*a),int(19+65*a),int(52+124*a))
-            img.putpixel((i,j),(*color,255))
-    if badge:
-        d=ImageDraw.Draw(img)
-        for x,y in [(3.4,7.5),(7.5,3.4)]:
-            d.rounded_rectangle([int(v*S) for v in (x,y,n-x,n-y)],radius=S//2,fill="#fffbe4")
+            x, y = ((v + .5) / S - 20 for v in (i, j))
+            if x*x + y*y <= 18.25**2:
+                light = math.exp(-((x+4)**2 + (y+10)**2) / 380)
+                img.putpixel((i, j), (int(5+10*light), int(35+56*light), int(83+85*light), 255))
+
+    # Three electron paths, offset slightly to give the permanent plus room.
+    cx, cy = 18.4, 21.35
+    for angle in (0, math.pi/3, -math.pi/3):
+        c, s = math.cos(angle), math.sin(angle)
+        orbit = []
+        for k in range(121):
+            t = math.tau * k / 120
+            x, y = 13.6 * math.cos(t), 5.1 * math.sin(t)
+            orbit.append((round((cx+x*c-y*s)*S), round((cy+x*s+y*c)*S)))
+        draw.line(orbit, fill="white", width=round(1.65*S), joint="curve")
+    disc(cx, cy, 2.35, "white")
+
+    # White plus with a fine warm rim. Only the separate new-points alert is dynamic.
+    disc(31.5, 8.5, 8.5, "#041932")
+    disc(31.5, 8.5, 7.55, "#ffe1a2")
+    disc(31.5, 8.5, 6.6, "#0c407e")
+    for x, y, w, h in ((26, 7, 11, 3), (30, 3, 3, 11)):
+        draw.rounded_rectangle((x*S, y*S, (x+w)*S-1, (y+h)*S-1), radius=S//2, fill="white")
     return img
 
 def charge(n):
@@ -51,7 +69,6 @@ def charge(n):
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True,parents=True)
-    write(enamel(40),"CCB_FrontierBlue.dds")
-    write(enamel(18,True),"CCB_FrontierPlus.dds")
+    write(research_button(), "CCB_FrontierBlue.dds")
     for side in (32,38,40,50,52,70,80,256):
         write(charge(side),f"CCB_UnitCommand_GdrCharge@{side}.dds")

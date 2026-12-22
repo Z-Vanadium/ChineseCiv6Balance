@@ -41,21 +41,12 @@ function LateInitialize()
 	m_uiResearchInstance.LaunchItemButton:RegisterCallback(Mouse.eMouseEnter, PlayMouseoverSound);
 	m_uiResearchInstance.LaunchItemButton:SetTexture("LaunchBar_Hook_GovernmentButton");
 	m_uiResearchInstance.LaunchItemButton:SetToolTipString(Locale.Lookup("LOC_CCB_RESEARCH_PANEL_TOOLTIP"));
-	-- 2026-12-21 保留 49px 动态按钮的状态帧。原版科技图案与右上角加号分层，提醒移到右下。
+	-- 2026-12-22 深蓝底、白色原子和右上加号共用一张贴图，避免 Pin 子层在实机丢失。
+	-- 保留原版 49px 按钮状态帧和独立的右下角新点数提醒。
 	local icon = m_uiResearchInstance.LaunchItemIcon;
 	icon:SetSizeVal(40, 40);
 	icon:SetTexture("CCB_FrontierBlue.dds");
-	local function addLayer(texture, size, x, y)
-		local layer = {};
-		ContextPtr:BuildInstanceForControl("LaunchBarPinInstance", layer, icon);
-		layer.Pin:SetAnchor("C,C");
-		layer.Pin:SetOffsetVal(x, y);
-		layer.Pin:SetSizeVal(size, size);
-		layer.Pin:SetTexture(0, 0, texture);
-		layer.Pin:SetColor(0xffffffff);
-	end;
-	addLayer("LaunchBar_Hook_TechTree", 38, 0, 0);
-	addLayer("CCB_FrontierPlus.dds", 18, 12, -12);
+	icon:SetColor(0xffffffff);
 	m_uiResearchInstance.AlertIndicator:SetAnchor("R,B");
 	m_uiResearchInstance.AlertIndicator:SetHide(true);
 
@@ -84,7 +75,7 @@ function LateInitialize()
 		end;
 	end);
 
-	print('[CCB-ResUI] LaunchBar 按钮已加入（前沿科学技术研究）');
+	print('[CCB-ResUI] LaunchBar 按钮已加入（前沿科学技术研究）FrontierBlue v2');
 
 	-- ④ 最后再让原版刷新视图（会重算背板宽度）
 	CCB_LaunchBar_LateInitializeBase();
