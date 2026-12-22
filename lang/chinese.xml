@@ -1706,7 +1706,7 @@
 		<Text>原子能时代侦察单位。拥有“空投”能力，可移动到离友方单元格7个单元格的位置上（如果从航空港或飞机跑道上执行空投则距离上升为12个单元格）。无需先消灭地面战斗单位即可直接攻击支援单位。[NEWLINE][NEWLINE]即使没有 [icon_promotion] 晋升，忽视来自雨林、树林和丘陵的移动力惩罚，视野可以穿透雨林和树林。</Text>
 		</Replace>
 		<Replace Tag="LOC_UNIT_MOBILE_SAM_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>原子能时代防空支援单位。为相邻1个单元格内的单位提供庇护以躲避空袭和核弹。</Text>
+			<Text>原子能时代防空支援单位。为相邻1个单元格内的单位提供庇护以躲避空袭和核弹。[NEWLINE][NEWLINE]基础 [ICON_ANTIAIR_LARGE] 防空战斗力 105；完成「激光」科技后自动获得晋升「激光制导升级」，[ICON_ANTIAIR_LARGE] 防空战斗力 +20（105 → 125）。</Text>
 		</Replace>
 		<Replace Tag="LOC_UNIT_WARRIOR_MONK_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>高移动力的陆地战斗单位，拥有独特的升级树。[NEWLINE][NEWLINE]获得所有近战单位战斗力加成（对阵抗骑兵除外）。从任何时代的 [ICON_GREATGENERAL] 大将军获得加成。造价随科技和文化进度提升。[NEWLINE][NEWLINE]拥有独特技能“武道”：每解锁一个市政+1 [ICON_Strength] 战斗力（工业时代及之前）。</Text>

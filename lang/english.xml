@@ -1636,7 +1636,7 @@
 		</Replace>
 		<!-- = Mobile SAM = -->
 		<Replace Tag="LOC_UNIT_MOBILE_SAM_DESCRIPTION" Language="en_US">
-  			<Text>Atomic era anti-air support unit. Provides cover from air and nuclear attacks up to 1 hex away from the weapon.</Text>
+  			<Text>Atomic era anti-air support unit. Provides cover from air and nuclear attacks up to 1 hex away from the weapon.[NEWLINE][NEWLINE]Base [ICON_ANTIAIR_LARGE] Anti-Air Strength 105; completing the Lasers technology automatically grants the "Laser Guidance Upgrade" promotion for +20 [ICON_ANTIAIR_LARGE] Anti-Air Strength (105 → 125).</Text>
   		</Replace>
 		<!-- == GDR == -->
 		<Replace Tag="LOC_UNIT_GIANT_DEATH_ROBOT_DESCRIPTION" Language="en_US">
