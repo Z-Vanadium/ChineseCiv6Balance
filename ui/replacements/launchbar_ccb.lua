@@ -42,11 +42,10 @@ function LateInitialize()
 	m_uiResearchInstance.LaunchItemButton:SetTexture("LaunchBar_Hook_GovernmentButton");
 	m_uiResearchInstance.LaunchItemButton:SetToolTipString(Locale.Lookup("LOC_CCB_RESEARCH_PANEL_TOOLTIP"));
 	-- 2026-12-22 深蓝底、白色原子和右上加号共用一张贴图，避免 Pin 子层在实机丢失。
-	-- 保留原版 49px 按钮状态帧和独立的右下角新点数提醒。
+	-- 直接使用贴图自身的颜色和透明度，沿用原版 LaunchItemIcon 的默认色。
 	local icon = m_uiResearchInstance.LaunchItemIcon;
 	icon:SetSizeVal(40, 40);
 	icon:SetTexture("CCB_FrontierBlue.dds");
-	icon:SetColor(0xffffffff);
 	m_uiResearchInstance.AlertIndicator:SetAnchor("R,B");
 	m_uiResearchInstance.AlertIndicator:SetHide(true);
 
@@ -75,7 +74,7 @@ function LateInitialize()
 		end;
 	end);
 
-	print('[CCB-ResUI] LaunchBar 按钮已加入（前沿科学技术研究）FrontierBlue v2');
+	print('[CCB-ResUI] LaunchBar 按钮已加入（前沿科学技术研究）FrontierBlue v3');
 
 	-- ④ 最后再让原版刷新视图（会重算背板宽度）
 	CCB_LaunchBar_LateInitializeBase();

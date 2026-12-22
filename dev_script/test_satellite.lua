@@ -184,6 +184,8 @@ function ContextPtr:BuildInstanceForControl(name,row)
         row.Pin=ctrl()
     elseif name=="LaunchBarItem" then
         row.LaunchItemButton=ctrl();row.LaunchItemIcon=ctrl();row.AlertIndicator=ctrl()
+        function row.LaunchItemIcon:SetTexture(name) self.texture=name end
+        function row.LaunchItemIcon:SetColor(value) self.tint=value end
         items[#items+1]=row
     else for _,k in ipairs(controls) do row[k]=ctrl() end end
 end
@@ -205,6 +207,14 @@ assert(load(panel))()
 assert(load(bar))()
 LateInitialize()
 assert(#items==2 and items[2].AlertIndicator.hidden)
+-- On DX11 an explicit 0xffffffff tint left only the empty button frame.
+local research=items[1]
+assert(research.LaunchItemIcon.texture=="CCB_FrontierBlue.dds")
+assert(rawget(research.LaunchItemIcon,"tint")==nil, "research DDS must keep the default tint")
+LuaEvents.CCB_ResearchPanel_NewCharge()
+assert(not research.AlertIndicator.hidden and items[2].AlertIndicator.hidden)
+research.LaunchItemButton.left()
+assert(research.AlertIndicator.hidden and Controls.Page.hidden)
 local toggle=items[2].LaunchItemButton.left
 toggle()
 assert(not ContextPtr:IsHidden() and not Controls.Page.hidden, "empty satellite panel is invisible")
