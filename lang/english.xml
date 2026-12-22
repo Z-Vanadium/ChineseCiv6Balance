@@ -4794,7 +4794,13 @@
 		</Replace>
 		<!-- 2026-12-19 CCB 城邦外交干预状态 -->
 		<Replace Tag="LOC_CCB_CS_COST" Language="en_US">
-			<Text>Costs {1_Num} Diplomatic Favor.</Text>
+			<Text>Costs {1_Num} [ICON_Favor] Diplomatic Favor based on the world era ({2_Era}).</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_ARMY_COST" Language="en_US">
+			<Text>Costs {1_Num} [ICON_Favor] Diplomatic Favor based on the suzerain’s technology era ({2_Era}).</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_PRICE" Language="en_US">
+			<Text>Price unavailable</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_CD" Language="en_US">
 			<Text>{1_Num} turns left</Text>

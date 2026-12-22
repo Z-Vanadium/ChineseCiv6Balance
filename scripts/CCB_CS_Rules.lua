@@ -7,7 +7,6 @@ function R.Param(name, default)
 	return tonumber(value) or default;
 end
 
-R.Cost = R.Param("FAVOR_COST", 1);
 R.WorldKey = "CCB_CS_DISTRICT_WORLD_ERA";
 R.Cooldown = {
 	ARMY    = { key = "CCB_CS_ARMY_TURN", turns = R.Param("ARMY_COOLDOWN", 10) },
@@ -50,7 +49,7 @@ function R.Choices(id, city)
 	local free = false;
 	for _, name in ipairs(spec) do
 		local row = GameInfo.Districts[name];
-		if row and R.Complete(city, row) then free = true; break; end
+		if row and R.Complete(city, row) then free = true; break end
 	end
 	local choices = {};
 	for _, name in ipairs(free and custom or spec) do
@@ -82,48 +81,84 @@ function R.Favor(id)
 	return nil;
 end
 
--- 第一个返回值是按钮禁用原因。第二个返回值为倒计时或重新计算的执行方案。
+-- 2026-12-22 计价与兵种共用同一科技时代，开局时代为下限。市政不能抬高军价。
+local function TechEra(player)
+	local best = GameInfo.Eras[GameConfiguration.GetStartEra()] or GameInfo.Eras["ERA_ANCIENT"];
+	local known = player:GetTechs();
+	if not best or not known then return nil; end
+	for tech in GameInfo.Technologies() do
+		local era = tech.EraType and GameInfo.Eras[tech.EraType];
+		if era and era.ChronologyIndex > best.ChronologyIndex and known:HasTech(tech.Index) then
+			best = era;
+		end
+	end
+	return best.EraType;
+end
+
+-- 2026-12-22 无论按钮能否使用，都让界面拿到本次报价。命令执行时重新计算。
+-- 区域和城墙使用世界时代，保留玩家时代对修墙的解锁限制。
 function R.Check(id, csID, command)
 	local actor, cs = Players[id], Players[csID];
-	if not actor or not cs or cs:IsMajor() then return "CITY"; end
-	if cs:GetInfluence():GetSuzerain() ~= id then return "NOT_SUZERAIN"; end
-	local cap = cs:GetCities():GetCapitalCity();
-	if not cap then return "CITY"; end
-	local plan = { cap = cap, turn = Game.GetCurrentGameTurn(), world = Game.GetEras():GetCurrentEra() };
+	local plan = { turn = Game.GetCurrentGameTurn(), world = Game.GetEras():GetCurrentEra() };
+	if not actor or not cs or cs:IsMajor() then return "CITY", plan; end
 	local cd = R.Cooldown[command];
+	if not cd and command ~= "DISTRICT" then return "STALE", plan; end
+
+	if command == "ARMY" then
+		plan.priceEra = TechEra(actor);
+	elseif type(plan.world) == "number" and plan.world >= 0 then
+		local era = GameInfo.Eras[plan.world];
+		plan.priceEra = era and era.EraType;
+	end
+	if plan.priceEra then
+		local cost = R.Param("FAVOR_" .. command .. "_" .. plan.priceEra);
+		if cost and cost >= 1 and cost == math.floor(cost) then plan.cost = cost; end
+	end
+
+	if cs:GetInfluence():GetSuzerain() ~= id then return "NOT_SUZERAIN", plan; end
+	plan.cap = cs:GetCities():GetCapitalCity();
+	if not plan.cap then return "CITY", plan; end
+	if not plan.priceEra then return "WORLD", plan; end
+	if not plan.cost then return "PRICE", plan; end
 	if cd then
 		local last = cs:GetProperty(cd.key);
 		if type(last) == "number" then
 			local left = cd.turns - (plan.turn - last);
-			if left > 0 then return "CD", left; end
+			if left > 0 then plan.left = left; return "CD", plan; end
 		end
-	elseif command == "DISTRICT" then
-		if type(plan.world) ~= "number" or plan.world < 0 then return "WORLD"; end
-		if cs:GetProperty(R.WorldKey) == plan.world then return "USED"; end
-	else
-		return "STALE";
+	elseif cs:GetProperty(R.WorldKey) == plan.world then
+		return "USED", plan;
 	end
 	if command == "DEFENSE" then
 		for era, name in ipairs(walls) do
 			local row = GameInfo.Buildings[name];
-			if row and not cap:GetBuildings():HasBuilding(row.Index) then
-				if actor:GetEra() < era then return "WALL" .. era; end
+			if row and not plan.cap:GetBuildings():HasBuilding(row.Index) then
+				if actor:GetEra() < era then return "WALL" .. era, plan; end
 				plan.wall = row;
-				break;
+				break
 			end
 		end
-		if not plan.wall then return "MAX_WALL"; end
+		if not plan.wall then return "MAX_WALL", plan; end
 	elseif command == "DISTRICT" then
-		plan.choices, plan.mode = R.Choices(csID, cap);
-		if not plan.choices then return plan.mode; end
+		plan.choices, plan.mode = R.Choices(csID, plan.cap);
+		if not plan.choices then return plan.mode, plan; end
 	end
 	local favor = R.Favor(id);
-	if favor == nil then return "BALANCE"; end
-	if favor < R.Cost then return "FAVOR"; end
+	if favor == nil then return "BALANCE", plan; end
+	if favor < plan.cost then return "FAVOR", plan; end
 	return nil, plan;
 end
 
 function R.Message(reason, n)
 	if not reason then return ""; end
-	return Locale.Lookup("LOC_CCB_CS_" .. reason, n or R.Cost);
+	if n then return Locale.Lookup("LOC_CCB_CS_" .. reason, n); end
+	return Locale.Lookup("LOC_CCB_CS_" .. reason);
+end
+
+-- 只在 UI 中调用。费用来自与玩法层相同的 R.Check。
+function R.CostText(command, plan)
+	if not plan.cost then return ""; end
+	local era = GameInfo.Eras[plan.priceEra];
+	local tag = command == "ARMY" and "LOC_CCB_CS_ARMY_COST" or "LOC_CCB_CS_COST";
+	return Locale.Lookup(tag, plan.cost, Locale.Lookup(era.Name));
 end

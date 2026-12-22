@@ -6,6 +6,7 @@ local m_btnDefense, m_btnDistrict, m_btnArmy;
 local m_shownCS = -1;
 local m_frames = 0;
 local m_feedback = {};
+local m_displayedEra = {};
 local function CCB_Log(s) print("[CCB-CS] " .. tostring(s)); end
 
 -- 用传入的实际发令者编号读取余额，联机时不能改成查询本地玩家。
@@ -31,6 +32,11 @@ local function CCB_SendCommand(command, chosen, chooserCS, chooserWorld, chooser
 	if not id or id < 0 or target < 0 then return; end
 	local reason, plan = R.Check(id, target, command);
 	if reason then ShowResult(id, target, command, reason); return; end
+	-- 时代在按钮刷新与点击之间变化时，让玩家先看到新价。
+	if m_displayedEra[command] ~= plan.priceEra then
+		ShowResult(id, target, command, "STALE");
+		return;
+	end
 	if chosen then
 		if chooserCS ~= target or chooserWorld ~= plan.world or chooserTurn ~= plan.turn or plan.mode ~= "CUSTOM" then
 			ShowResult(id, target, command, "STALE");
@@ -43,7 +49,7 @@ local function CCB_SendCommand(command, chosen, chooserCS, chooserWorld, chooser
 	m_feedback[command] = nil;
 	UI.RequestPlayerOperation(id, PlayerOperations.EXECUTE_SCRIPT, {
 		OnStart = "OnPlayerCommandSetObjectState", ccbCSCommand = command, csPlayerID = target,
-		playerID = id, turn = plan.turn, world = plan.world, mode = plan.mode, districtType = chosen
+		playerID = id, turn = plan.turn, world = plan.world, priceEra = plan.priceEra, mode = plan.mode, districtType = chosen
 	});
 end
 
@@ -186,24 +192,28 @@ end
 
 -- ===========================================================================
 local function RefreshButton(btn, command, id, csID)
-	local reason, info = R.Check(id, csID, command);
+	local reason, plan = R.Check(id, csID, command);
+	m_displayedEra[command] = plan.priceEra;
 	local feedback = m_feedback[command];
 	local label = Locale.Lookup("LOC_CCB_CS_" .. command .. "_BUTTON");
 	local hint = Locale.Lookup("LOC_CCB_CS_" .. command .. "_TOOLTIP");
-	local cost = Locale.Lookup("LOC_CCB_CS_COST", R.Cost);
+	local cost = R.CostText(command, plan);
 	local note = "";
 	if reason then
-		note = R.Message(reason, info);
+		note = R.Message(reason, plan.left);
 	elseif feedback and feedback.expires > m_frames then
 		note = R.Message(feedback.code);
 	end
 	if note ~= "" then
 		label = label .. " · " .. note;
 		hint = note .. "[NEWLINE]" .. hint;
+	elseif plan.cost then
+		label = label .. "  [ICON_Favor] " .. tostring(plan.cost);
 	end
 	btn:SetText(label);
 	btn:SetDisabled(reason ~= nil);
-	btn:SetToolTipString(hint .. "[NEWLINE]" .. cost);
+	if cost ~= "" then hint = hint .. "[NEWLINE]" .. cost; end
+	btn:SetToolTipString(hint);
 end
 
 local function CCB_Tick()
@@ -214,7 +224,7 @@ local function CCB_Tick()
 	if id and id >= 0 and single and name and not single:IsHidden() then
 		csID = CCB_FindCityStateByName(name:GetText());
 	end
-	if m_shownCS ~= csID then m_feedback = {}; m_shownCS = csID; end
+	if m_shownCS ~= csID then m_feedback = {}; m_displayedEra = {}; m_shownCS = csID; end
 	if csID < 0 or not CCB_EnsureButtons() then return; end
 	RefreshButton(m_btnDefense, "DEFENSE", id, csID);
 	RefreshButton(m_btnDistrict, "DISTRICT", id, csID);
@@ -241,4 +251,4 @@ end
 ContextPtr:SetHide(false);
 ContextPtr:SetUpdate(CCB_OnUpdate);
 ContextPtr:SetShutdown(Shutdown);
-CCB_Log("城邦详情页 v2 就绪");
+CCB_Log("城邦详情页 v3 就绪");

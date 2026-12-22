@@ -9275,7 +9275,13 @@
 		</Replace>
 		<!-- 2026-12-19 CCB 城邦外交干预状态 -->
 		<Replace Tag="LOC_CCB_CS_COST" Language="zh_Hans_CN">
-			<Text>消耗 {1_Num} 点外交支持。</Text>
+			<Text>按世界时代（{2_Era}）计费，消耗 {1_Num} 点 [ICON_Favor] 外交支持。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_ARMY_COST" Language="zh_Hans_CN">
+			<Text>按宗主国科技时代（{2_Era}）计费，消耗 {1_Num} 点 [ICON_Favor] 外交支持。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_CS_PRICE" Language="zh_Hans_CN">
+			<Text>费用不可用</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_CS_CD" Language="zh_Hans_CN">
 			<Text>剩余{1_Num}回合</Text>

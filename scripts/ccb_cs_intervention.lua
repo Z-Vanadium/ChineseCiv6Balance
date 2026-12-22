@@ -78,18 +78,6 @@ local armies = {
 	ERA_FUTURE       = { "UNIT_MECHANIZED_INFANTRY", "UNIT_MECHANIZED_INFANTRY" }
 };
 
-local function TechEra(player)
-	local best = GameInfo.Eras[GameConfiguration.GetStartEra()] or GameInfo.Eras["ERA_ANCIENT"];
-	local known = player:GetTechs();
-	for tech in GameInfo.Technologies() do
-		local era = tech.EraType and GameInfo.Eras[tech.EraType];
-		if era and era.ChronologyIndex > best.ChronologyIndex and known:HasTech(tech.Index) then
-			best = era;
-		end
-	end
-	return best.EraType;
-end
-
 -- 从市中心按六边形逐环遍历，固定方向，去掉边界环绕造成的重复格。
 local function Nearby(city)
 	local center = Map.GetPlot(city:GetX(), city:GetY());
@@ -122,7 +110,7 @@ local function LandSlot(plot, csID)
 end
 
 local function DoArmy(id, csID, plan)
-	local era = TechEra(Players[id]);
+	local era = plan.priceEra; -- 同一份方案决定本次费用和兵种
 	local names = armies[era];
 	if not names then return false, "UNITS"; end
 	local slots = {};
@@ -153,7 +141,7 @@ local function DoArmy(id, csID, plan)
 						created[i] = unit;
 						used[p:GetIndex()] = true;
 						unit:SetProperty(PROP_GIFT_UNIT, 1);
-						break;
+						break
 					end
 				end
 			end
@@ -271,17 +259,19 @@ local function Process(id, csID, command, args)
 	if args.playerID ~= id or args.turn ~= Game.GetCurrentGameTurn() then return "STALE"; end
 	local minor = false;
 	for _, candidate in ipairs(PlayerManager.GetAliveMinorIDs()) do
-		if candidate == csID then minor = true; break; end
+		if candidate == csID then minor = true; break end
 	end
 	if not minor then return "CITY"; end
 	local reason, plan = R.Check(id, csID, command);
 	if reason then return reason; end
+	-- 2026-12-22 报价时代只用于拒绝过期操作。金额只取玩法层重新生成的方案。
+	if args.priceEra ~= plan.priceEra then return "STALE"; end
 	if command == "DISTRICT" then
 		if args.world ~= plan.world or args.mode ~= plan.mode then return "STALE"; end
 		if plan.mode == "CUSTOM" then
 			local found = false;
 			for _, name in ipairs(plan.choices) do
-				if name == args.districtType then found = true; break; end
+				if name == args.districtType then found = true; break end
 			end
 			if not found then return "STALE"; end
 			plan.choices = { args.districtType };
@@ -291,11 +281,13 @@ local function Process(id, csID, command, args)
 	end
 
 	local actor, cs = Players[id], Players[csID];
-	if not ChangeFavor(actor, -R.Cost) then return "PAY"; end
+	if not ChangeFavor(actor, -plan.cost) then return "PAY"; end
 	local ok, done, why = pcall(Execute, id, csID, command, plan);
 	if not ok or not done then
 		if not ok then Log("执行异常 " .. tostring(done)); end
-		if not ChangeFavor(actor, R.Cost) then return "REFUND"; end
+		if not ChangeFavor(actor, plan.cost) then return "REFUND"; end
+		Log(string.format("已退款 %s 玩家=%d 城邦=%d 计价时代=%s 费用=%d",
+			command, id, csID, plan.priceEra, plan.cost));
 		return why or "BUILD";
 	end
 	if command == "DISTRICT" then
@@ -303,8 +295,8 @@ local function Process(id, csID, command, args)
 	else
 		cs:SetProperty(R.Cooldown[command].key, plan.turn);
 	end
-	Log(string.format("成功 %s 玩家=%d 城邦=%d 回合=%d 世界时代=%s 费用=%d",
-		command, id, csID, plan.turn, tostring(plan.world), R.Cost));
+	Log(string.format("成功 %s 玩家=%d 城邦=%d 回合=%d 世界时代=%s 计价时代=%s 费用=%d",
+		command, id, csID, plan.turn, tostring(plan.world), plan.priceEra, plan.cost));
 end
 
 local function OnCCBCSCommand(id, args)
@@ -411,5 +403,5 @@ local function OnTurnStarted()
 end
 
 GameEvents.OnGameTurnStarted.Add(OnTurnStarted);
-Log(string.format("城邦干预 v2 就绪 费用=%d 防线=%d 军队=%d 区域=每城邦每世界时代一次 资源=T%d起每种%d",
-	R.Cost, R.Cooldown.DEFENSE.turns, R.Cooldown.ARMY.turns, R.Param("RESOURCE_START_TURN",31), R.Param("RESOURCE_AMOUNT",2)));
+Log(string.format("城邦干预 v3 就绪 按时代收费 防线=%d 军队=%d 区域=每城邦每世界时代一次 资源=T%d起每种%d",
+	R.Cooldown.DEFENSE.turns, R.Cooldown.ARMY.turns, R.Param("RESOURCE_START_TURN",31), R.Param("RESOURCE_AMOUNT",2)));

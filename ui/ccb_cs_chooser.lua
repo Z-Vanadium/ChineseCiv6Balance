@@ -29,6 +29,9 @@ local function CCB_OpenChooser(csPlayerID, world, turn)
 	local reason, plan = R.Check(Game.GetLocalPlayer(), csPlayerID, "DISTRICT");
 	if reason or plan.mode ~= "CUSTOM" or plan.world ~= world or plan.turn ~= turn then return; end
 	local candidates = plan.choices;
+	-- 2026-12-22 打开自选页不扣费，确认后仍由玩法层复核。
+	local cost = R.CostText("DISTRICT", plan);
+	Controls.CCB_CSChooserTitle:SetText(Locale.Lookup("LOC_CCB_CS_CHOOSER_TITLE") .. "  [ICON_Favor] " .. tostring(plan.cost));
 	m_csID, m_world, m_turn = csPlayerID, world, turn;
 
 	-- 填行（复用实例池，多出来的隐藏）
@@ -38,6 +41,7 @@ local function CCB_OpenChooser(csPlayerID, world, turn)
 			local row = GameInfo.Districts[dName];
 			local label = Locale.Lookup((row ~= nil and row.Name) or dName);
 			inst.Button:SetText(label);
+			inst.Button:SetToolTipString(cost);
 			local chosen = dName;   -- 每个循环捕获自己的值
 			inst.Button:RegisterCallback( Mouse.eLClick, function() CCB_Pick(chosen); end );
 			inst.Button:SetHide(false);
@@ -87,4 +91,4 @@ pcall(function() ContextPtr:SetHide(true); end );
 ContextPtr:SetShutdown(function()
 	LuaEvents.CCB_CSChooser_Open.Remove(CCB_OpenChooser);
 end);
-CCB_Log("自选区域 v2 就绪");
+CCB_Log("自选区域 v3 就绪");
