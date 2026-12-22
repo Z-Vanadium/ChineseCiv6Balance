@@ -23,6 +23,53 @@ local function Stage(s)
 end
 local function Title(s) return T("NUMBER", string.format("%02d",s.serial)); end
 
+-- 2026-12-22 常驻标记只读本地玩家已生效的目标。待变轨时保留旧点，候选点只走 Paint。
+local markers, mounted, lastCount = {}, false, 0;
+local function HideMarkers()
+    if C.MarkerLayer then C.MarkerLayer:SetHide(true); end
+    lastCount=0;
+end
+local function SyncMarkers(list)
+    if not C.MarkerLayer then return; end -- 兼容热加载期间尚未更新的 XML
+    local player=Local();
+    if not player or (GameConfiguration.IsHotseat() and not player:IsTurnActive()) then
+        HideMarkers(); return;
+    end
+    local plots, counts = {}, {};
+    for _,s in ipairs(list) do
+        local i=s.target;
+        if i>=0 and i<Map.GetPlotCount() then
+            if not counts[i] then plots[#plots+1]=i; end
+            counts[i]=(counts[i] or 0)+1;
+        end
+    end
+    if #plots>0 and not mounted then
+        local world=ContextPtr:LookUpControl("/InGame/WorldViewControls");
+        if world then C.MarkerLayer:ChangeParent(world); mounted=true; end
+    end
+    for n,i in ipairs(plots) do
+        local m=markers[n];
+        if not m then
+            m={};
+            ContextPtr:BuildInstanceForControl("SatelliteMarker",m,C.MarkerLayer);
+            m.Icon:SetIcon("ICON_TECH_SATELLITES",30);
+            markers[n]=m;
+        end
+        local p=Map.GetPlotByIndex(i);
+        local x,y,z=UI.GridToWorld(p:GetX(),p:GetY());
+        m.Anchor:SetWorldPositionVal(x,y,z or 0);
+        m.Badge:SetHide(counts[i]==1);
+        if counts[i]>1 then m.Count:SetText(tostring(counts[i])); end
+        m.Anchor:SetHide(false);
+    end
+    for n=#plots+1,#markers do markers[n].Anchor:SetHide(true); end
+    C.MarkerLayer:SetHide(#plots==0);
+    if #plots~=lastCount then
+        lastCount=#plots;
+        Log("markers="..lastCount.." world="..tostring(mounted));
+    end
+end
+
 -- 只借用调试高亮（原版 TunerUIRiverPanel 的调用方式）。缺失时使用 GS 电力范围描边。
 -- 仅在选点或短时定位期间绘制。没有任何视野写操作。
 local function Clear()
@@ -89,6 +136,8 @@ local function Alert(list)
     LuaEvents.CCB_SatelliteAlert(ready>0 or #list>active);
     C.Total:SetText(T("TOTAL",#list));
     C.Summary:SetText(T("SUMMARY",active,#list-active,ready));
+    local ok,err=pcall(SyncMarkers,list);
+    if not ok then HideMarkers(); Log("marker error "..tostring(err)); end
 end
 
 local function Geography(p, id)
@@ -310,7 +359,7 @@ local function Input(input)
     return false;
 end
 
--- 更新角标、跨回合和联机确认。不在隐藏期间构造列表或调用地图绘制。
+-- 面板关闭时仅在数据变化后更新角标和常驻标记，不重建卡片或绘制临时范围。
 local function Update(dt)
     if mode=="pick" and not candidate then
         local i=Cursor();
@@ -324,7 +373,10 @@ local function Update(dt)
     if poll<0.25 then return; end
     poll=0;
     local player=Local();
-    if not player then return; end
+    if not player then
+        if lastCount>0 then HideMarkers(); lastRaw=nil; end
+        return;
+    end
     local raw=player:GetProperty(S.key);
     local changed=raw~=lastRaw;
     if pending and (changed or pending.elapsed>6) then
@@ -354,6 +406,7 @@ local function Refresh()
 end
 local function Reset()
     Close();
+    HideMarkers();
     lastRaw=nil; selected=nil; pending=nil; current=nil; message=nil;
     C.ListScroll:SetScrollValue(0);
     LuaEvents.CCB_SatelliteAlert(false);
@@ -374,15 +427,21 @@ ContextPtr:SetHide(false);
 ContextPtr:SetUpdate(Update);
 ContextPtr:SetShutdown(function()
     Clear(); ContextPtr:ClearUpdate();
+    HideMarkers();
+    if mounted then C.MarkerLayer:ChangeParent(C.MarkerHost); end
     for _,l in ipairs(listeners) do l[1].Remove(l[2]); end
 end);
 Listen(LuaEvents.CCB_SatelliteToggle,Toggle);
 Listen(LuaEvents.CCB_SatelliteRefresh,Refresh);
 Listen(LuaEvents.CCB_ResearchPanel_Toggle,Close);
 Listen(Events.LocalPlayerChanged,Reset);
-Listen(Events.LocalPlayerTurnEnd,Close);
+Listen(Events.LocalPlayerTurnEnd,function()
+    Close();
+    if GameConfiguration.IsHotseat() then HideMarkers(); end
+end);
+Listen(Events.LoadGameViewStateDone,Refresh);
 Listen(Events.LocalPlayerTurnBegin,Refresh);
 Listen(Events.SystemUpdateUI,function(e)
     if mode=="panel" and e==SystemUpdateUI.ScreenResize then Layout(); Draw(); end
 end);
-Log("panel v1.1 loaded");
+Log("panel v1.2 loaded markerLayer="..tostring(C.MarkerLayer~=nil));

@@ -174,12 +174,19 @@ local function ctrl()
 end
 for _,k in ipairs(controls) do Controls[k]=ctrl() end
 Controls.ButtonStack=ctrl()
-local items={}
+local items,markers,world={},{},ctrl()
+GameConfiguration={IsHotseat=no}
+function ContextPtr:LookUpControl(path)
+    assert(path=="/InGame/WorldViewControls")
+    return world
+end
+function Controls.MarkerLayer:ChangeParent(parent) self.parent=parent end
+UI.GridToWorld=function(x,y) return x,y,7 end
 -- InGame.lua loads AddUserInterfaces contexts hidden, independent of the child controls.
 ContextPtr.hidden=true
 function ContextPtr:SetHide(hidden) self.hidden=hidden end
 function ContextPtr:IsHidden() return self.hidden end
-function ContextPtr:BuildInstanceForControl(name,row)
+function ContextPtr:BuildInstanceForControl(name,row,parent)
     if name=="LaunchBarPinInstance" then
         row.Pin=ctrl()
     elseif name=="LaunchBarItem" then
@@ -187,6 +194,14 @@ function ContextPtr:BuildInstanceForControl(name,row)
         function row.LaunchItemIcon:SetTexture(name) self.texture=name end
         function row.LaunchItemIcon:SetColor(value) self.tint=value end
         items[#items+1]=row
+    elseif name=="SatelliteMarker" then
+        assert(parent==Controls.MarkerLayer)
+        row.Anchor=ctrl();row.Icon=ctrl();row.Badge=ctrl();row.Count=ctrl()
+        function row.Icon:SetIcon(name,size) self.icon=name;self.size=size end
+        function row.Anchor:SetWorldPositionVal(x,y,z)
+            assert(z==7);self.target=idx(x,y)
+        end
+        markers[#markers+1]=row
     else for _,k in ipairs(controls) do row[k]=ctrl() end end
 end
 function ContextPtr:SetUpdate(f) self.tick=f end
@@ -204,6 +219,8 @@ local cursor=0
 UI.GetCursorPlotID=function() return cursor end
 UI.RequestPlayerOperation=function(id,op,args) GameEvents[args.OnStart](id,args) end
 assert(load(panel))()
+-- The harness shares one ContextPtr between the two independent UI contexts.
+local panelShutdown=ContextPtr.shutdown
 assert(load(bar))()
 LateInitialize()
 assert(#items==2 and items[2].AlertIndicator.hidden)
@@ -233,14 +250,54 @@ Controls.PickMap.left()
 assert(get(3).target==-1 and not Controls.Confirm.disabled)
 Controls.PickMap.right()
 assert(get(3).ready and not Controls.Page.hidden and Controls.PickMap.hidden)
-Controls.Action.left();Controls.PickMap.left();Controls.Confirm.left();ContextPtr.tick(.5)
+assert(#markers==0 and Controls.MarkerLayer.hidden)
+Controls.Action.left();Controls.PickMap.left();Controls.Confirm.left()
+assert(#markers==0)
+ContextPtr.tick(.5)
 assert(get(3).target==0 and not get(3).ready and listed()==move and items[2].AlertIndicator.hidden)
+local mark=markers[1]
+assert(#markers==1 and mark.Anchor.target==0 and mark.Badge.hidden and not mark.Anchor.hidden)
+assert(mark.Icon.icon=="ICON_TECH_SATELLITES" and mark.Icon.size==30)
+assert(not Controls.MarkerLayer.hidden and Controls.MarkerLayer.parent==world)
 Controls.Action.left();assert(not Controls.Strip.hidden);Controls.Confirm.left()
 project(3,2);ContextPtr.tick(.5);assert(listed()=="OTHER")
 Controls.Action.left();Controls.PickMap.left();assert(Controls.Confirm.disabled)
 cursor=b;Controls.PickMap.left();assert(v.c[0]==1 and v.c[b]==0)
-Controls.Confirm.left();ContextPtr.tick(.5)
+assert(mark.Anchor.target==0 and not Controls.MarkerLayer.hidden)
+local request=UI.RequestPlayerOperation
+UI.RequestPlayerOperation=nothing
+Controls.Confirm.left();ContextPtr.tick(7)
+assert(get(3).target==0 and mark.Anchor.target==0 and not Controls.MarkerLayer.hidden)
+UI.RequestPlayerOperation=request
+Controls.Action.left();Controls.PickMap.left();Controls.Confirm.left()
+assert(mark.Anchor.target==0)
+ContextPtr.tick(.5)
 assert(v.c[0]==0 and v.c[b]==1 and get(3).target==b and listed()==move)
+assert(#markers==1 and mark.Anchor.target==b)
+Controls.Close.left()
+assert(not Controls.MarkerLayer.hidden and Controls.Page.hidden)
+local raw=p:GetProperty(CCBSatellite.key)
+p:SetProperty(CCBSatellite.key,raw.."4,1,164,100,"..b..",0,0;")
+ContextPtr.tick(.5)
+assert(#markers==1 and not mark.Badge.hidden and mark.Count.text=="2")
+p:SetProperty(CCBSatellite.key,raw.."4,1,164,100,"..c..",0,0;")
+ContextPtr.tick(.5)
+assert(#markers==2 and mark.Badge.hidden and markers[2].Anchor.target==c and not markers[2].Anchor.hidden)
+p:SetProperty(CCBSatellite.key,raw);ContextPtr.tick(.5)
+assert(markers[2].Anchor.hidden and not mark.Anchor.hidden)
+p:SetProperty(CCBSatellite.key,nil);ContextPtr.tick(.5)
+assert(Controls.MarkerLayer.hidden)
+p:SetProperty(CCBSatellite.key,raw);Events.LoadGameViewStateDone()
+assert(not Controls.MarkerLayer.hidden and mark.Anchor.target==b)
+GameConfiguration.IsHotseat=yes
+Events.LocalPlayerTurnEnd();assert(Controls.MarkerLayer.hidden)
+Events.LocalPlayerTurnBegin();assert(not Controls.MarkerLayer.hidden)
 localID=1;Events.LocalPlayerChanged()
-assert(Controls.Page.hidden and Controls.PickMap.hidden and items[2].AlertIndicator.hidden)
+assert(Controls.MarkerLayer.hidden and Controls.Page.hidden and Controls.PickMap.hidden and items[2].AlertIndicator.hidden)
+ContextPtr.tick(.5);assert(Controls.MarkerLayer.hidden)
+localID=0;Events.LocalPlayerChanged();ContextPtr.tick(.5)
+assert(not Controls.MarkerLayer.hidden and mark.Anchor.target==b)
+panelShutdown()
+assert(Controls.MarkerLayer.hidden and Controls.MarkerLayer.parent==Controls.MarkerHost)
+print("Satellite markers: pending, timeout, plot zero, reorbit, stacking, loss, restore, local visibility and shutdown passed")
 print("Production X5 and queue, launch bar, hidden context, empty panel, reopen, HUD selection, cancel, locate, reorbit and player switch passed")

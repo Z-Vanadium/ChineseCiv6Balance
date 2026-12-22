@@ -44,6 +44,11 @@ def read(path):
 
 ui = read(PANEL.with_suffix(".lua"))
 layout = ET.parse(PANEL.with_suffix(".xml"))
+assert layout.find(".//Container[@ID='MarkerLayer']").get("Hidden") == "1"
+marker = layout.find("./Instance[@Name='SatelliteMarker']/WorldAnchor")
+assert marker is not None and {n.get("ID") for n in marker.iter()} >= {"Anchor","Icon","Badge","Count"}
+assert all(n.tag in {"WorldAnchor","Image","Label"} and n.get("ConsumeMouseOver") != "1" for n in marker.iter())
+assert "MapPin" not in ui + read(PANEL.with_suffix(".xml"))
 for control in ("Page", "PickMap", "Strip"):
     assert layout.find(f"./*[@ID='{control}']").get("Hidden") == "1", control
 ids = {n.get("ID") for n in layout.iter() if n.get("ID")}
