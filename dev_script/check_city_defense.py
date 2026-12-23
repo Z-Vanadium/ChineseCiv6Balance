@@ -75,24 +75,30 @@ assert rows("""select t.CollectionType,t.EffectType,i.CollectionType,i.EffectTyp
  ('COLLECTION_PLAYER_CITIES','EFFECT_ATTACH_MODIFIER','COLLECTION_OWNER','EFFECT_ADJUST_CITY_INNER_DEFENSE',20)]
 assert set(rows("""select a.Value from Modifiers m join RequirementSetRequirements s on s.RequirementSetId=m.SubjectRequirementSetId
  join RequirementArguments a using(RequirementId) where m.ModifierId='CCB_MOD_ALLOW_PROJECT_CITY_DEFENSE'"""))=={("TECH_SMART_MATERIALS",),("CIVIC_NEAR_FUTURE_GOVERNANCE",)}
-assert dict((k,(g,c)) for k,g,c in rows("""select GameSpeedType,b.Cost*CostMultiplier*Value/100,p.Cost*CostMultiplier/100
- from Projects p,Buildings b, GameSpeeds,GlobalParameters gp where p.ProjectType='PROJECT_CCB_CITY_DEFENSE'
- and p.MaxPlayerInstances=1 and p.UnlocksFromEffect=1 and b.BuildingType='BUILDING_CCB_RESEARCH_CITY_DEFENSE'
- and b.MustPurchase=1 and b.InternalOnly=1 and b.PurchaseYield is null and gp.Name='GOLD_PURCHASE_MULTIPLIER'
- and GameSpeedType in ('GAMESPEED_ONLINE','GAMESPEED_STANDARD')"""))=={'GAMESPEED_ONLINE':(3000,500),'GAMESPEED_STANDARD':(6000,1000)}
+assert dict(rows("""select GameSpeedType, p.Cost*CostMultiplier/100 from Projects p, GameSpeeds
+ where p.ProjectType='PROJECT_CCB_CITY_DEFENSE' and p.MaxPlayerInstances=1 and p.UnlocksFromEffect=1
+ and GameSpeedType in ('GAMESPEED_ONLINE','GAMESPEED_STANDARD')"""))=={'GAMESPEED_ONLINE':500,'GAMESPEED_STANDARD':1000}
+assert rows("""select Cost,MustPurchase,InternalOnly,PurchaseYield from Buildings
+ where BuildingType='BUILDING_CCB_RESEARCH_CITY_DEFENSE'""")==[(1500,1,1,None)]
 print("P33 GS, dependencies, display, XML, tags, costs and city modifier chain passed")
 # The snapshot predates changes to the other three cards. Re-read their actual INSERTs
 # into an isolated table so that the launch UI is tested against the current costs.
 db.execute("create temp table CardPrices as select * from Projects where 0")
+db.execute("create temp table ProbePrices as select * from Buildings where 0")
 for path in ("sql/Base/CCB_ResearchProjects.sql","sql/XP2/CCB_ParticleCannon.sql","sql/XP2/CCB_CityDefense.sql"):
     data = re.sub(r"--[^\n]*","",read(path))
     for block in re.findall(r"INSERT\s+INTO\s+Projects\s*\(.*?;",data,re.I|re.S):
         db.execute(block.replace("Projects","CardPrices",1))
+    for block in re.findall(r"INSERT\s+INTO\s+Buildings\s*\(.*?;",data,re.I|re.S):
+        db.execute(block.replace("Buildings","ProbePrices",1))
+probes = dict(rows("select BuildingType, Cost from ProbePrices where BuildingType like 'BUILDING_CCB_RESEARCH_%'"))
+print("Research probe costs from current SQL",probes)
 costs = dict(rows("select ProjectType, Cost from CardPrices where ProjectType like 'PROJECT_CCB_%'"))
 assert len(costs)==4 and costs["PROJECT_CCB_CITY_DEFENSE"]==1000
 print("Production costs at Online speed", {k:v//2 for k,v in costs.items()})
 lua=LuaRuntime()
 lua.globals().cardPrices=lua.table_from(costs)
+lua.globals().probeCosts=lua.table_from(probes)
 production=read("ui/replacements/productionpanel_ccb.lua")
 lua.globals().advance=re.search(r"(?ms)^function AdvanceProject\(.*?^end$",production).group()
 for key,path in {"research":"scripts/ccb_research.lua","panel":"ui/ccb_research_panel.lua",

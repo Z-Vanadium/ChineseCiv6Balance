@@ -3,10 +3,11 @@ INSERT INTO Types (Type,Kind) VALUES
     ('BUILDING_CCB_RESEARCH_CITY_DEFENSE','KIND_BUILDING'),
     ('PROJECT_CCB_CITY_DEFENSE','KIND_PROJECT');
 
+-- 2026-12-23 调整。联机实测探针 Cost 3000 报价 6000 金，减半后目标为无折扣 3000 金。
 INSERT INTO Buildings (BuildingType, Name, Description, Cost, MaxPlayerInstances,
     PrereqDistrict, MustPurchase, InternalOnly)
 VALUES ('BUILDING_CCB_RESEARCH_CITY_DEFENSE', 'LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_NAME',
-    'LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_DESCRIPTION', 3000, 1, 'DISTRICT_CITY_CENTER', 1, 1);
+    'LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_DESCRIPTION', 1500, 1, 'DISTRICT_CITY_CENTER', 1, 1);
 
 -- 标准 1000 锤，联机 500 锤。付费时只开放生产，全国效果在完工后生效。
 INSERT INTO Projects (ProjectType, Name, ShortName, Description, Cost, CostProgressionModel,

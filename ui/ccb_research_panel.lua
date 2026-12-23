@@ -66,7 +66,7 @@ local backup = {
 	LOC_CCB_RESEARCH_EFFECT_GUIDANCE = { "陆军远程单位、攻城单位和海军远程单位的 [ICON_Strength] 战斗力 +3。[NEWLINE]潜艇与核潜艇也享受此加成，进攻和防守时均生效。", "Land ranged, siege and naval ranged units gain +3 [ICON_Strength] Combat Strength.[NEWLINE]This includes Submarines and Nuclear Submarines and applies to both attack and defense." },
 	LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH = { "每座拥有已改良铀矿的城市每回合额外获得 +2 [ICON_Resource_Uranium] 铀。[NEWLINE]每座拥有机场的城市每回合额外获得 +1 [ICON_Resource_Uranium] 铀。两项效果可叠加。", "Cities with an improved Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn.[NEWLINE]Cities with an Airport gain +1 [ICON_Resource_Uranium] Uranium per turn. Both bonuses can apply in the same city." },
 	LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON = { "末日机甲可蓄力，消耗全部剩余行动力（至少3点）。[NEWLINE]下一回合首次远程攻击单位时，战斗力+20。对城市和区域无效。[NEWLINE]击中敌方末日机甲会使其破损，战斗力-10，持续1回合。", "Giant Death Robots can spend all remaining Movement (at least 3) to charge.[NEWLINE]The first ranged attack against a unit next turn gains +20 Combat Strength. Cities and districts are excluded.[NEWLINE]An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn." },
-	LOC_CCB_RESEARCH_EFFECT_CITY_DEFENSE = { "所有城市防御力 +20，永久显示能量护盾。[NEWLINE]每次核爆分别扣除城市和城墙各自生命值上限的 50%。无法阻止辐射。", "All cities gain +20 City Defense Strength and a permanent energy shield.[NEWLINE]Each nuclear blast removes half the maximum HP of the city and its outer defenses separately. Does not prevent fallout." },
+	LOC_CCB_RESEARCH_EFFECT_CITY_DEFENSE = { "所有城市获得能量护盾，防御力+20。获得大规模杀伤武器的抗性。", "All cities gain an energy shield, +20 City Defense Strength, and resistance to weapons of mass destruction." },
 	LOC_CCB_RESEARCH_ESTIMATE = { "约 {1_Value}", "~{1_Value}" },
 	LOC_CCB_RESEARCH_FOOTER_TEXT = { "激活工业时代及以后的大科学家可获得 1 点研究点数。立项后，任选一座城市生产该项目。", "Activate a Great Scientist from the Industrial Era or later to earn 1 Research Point. Any city can produce a funded project." },
 	LOC_CCB_RESEARCH_FOOTER_ESTIMATE = { "预估费用按当前游戏速度计算。建立首都后，立项金币按实际购买折扣计算。", "Estimates use the current game speed. Found your capital to see the actual Gold cost after discounts." },
@@ -155,7 +155,9 @@ local function Quote(capital, scale, name)
 	local quote, estimate;
 	if probe then
 		local multiplier = tonumber(GlobalParameters.GOLD_PURCHASE_MULTIPLIER);
-		if multiplier then estimate = math.floor(probe.Cost * scale * multiplier + 0.5); end;
+		-- 2026-12-23 联机 P33 探针 1500 实报 3000，未建首都时的估价同样不再折半。
+		local estimateScale = (name == "BUILDING_CCB_RESEARCH_CITY_DEFENSE" and scale == 0.5) and 1 or scale;
+		if multiplier then estimate = math.floor(probe.Cost * estimateScale * multiplier + 0.5); end;
 	end;
 	if capital and probe and GOLD then
 		local ok, value = pcall(function()

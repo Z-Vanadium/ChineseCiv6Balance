@@ -14,7 +14,7 @@ local function bus()
     end})
 end
 Events=bus();GameEvents=bus();LuaEvents=bus()
-local myID,seen,speed,price=0,false,50,3000
+local myID,seen,speed,price=0,false,50,nil
 Game={GetLocalPlayer=function() return myID end}
 GameConfiguration={IsHotseat=no,GetGameSpeedType=function() return speed end}
 PlayerTypes={NONE=-1}
@@ -23,8 +23,15 @@ UnitOperationTypes={WMD_STRIKE=7}
 CityCommandTypes={WMD_STRIKE=8}
 GlobalParameters={GOLD_PURCHASE_MULTIPLIER=2}
 local tech=setmetatable({},{__index=function(_,k) return {Name=k,Index=k} end})
-GameInfo={Buildings={BUILDING_CCB_RESEARCH_ADV_GUIDANCE={Hash=11,Cost=1500},
-    BUILDING_CCB_RESEARCH_CITY_DEFENSE={Hash=12,Cost=3000}},
+local probes={}
+local byHash={}
+for name,cost in pairs(probeCosts) do
+    local hash=#byHash+1
+    probes[name]={Hash=hash,Cost=cost}
+    byHash[hash]=probes[name]
+end
+local defenseProbe=assert(probes.BUILDING_CCB_RESEARCH_CITY_DEFENSE)
+GameInfo={Buildings=probes,
     Technologies=tech,Civics=tech,Yields={YIELD_GOLD={Index=0}},
     GameSpeeds={[50]={CostMultiplier=50},[100]={CostMultiplier=100}},
     Projects={},UnitOperations={},WMDs={[0]={BlastRadius=1},[1]={BlastRadius=2}}}
@@ -60,7 +67,12 @@ end
 local function city(p,x)
     local c={owner=p.id,x=x,hp={[0]=0,[1]=0},max={[0]=200,[1]=300}}
     c.GetGold=function(self) return self end;c.GetBuildQueue=c.GetGold
-    function c:GetPurchaseCost(_,hash) return hash==12 and price or 30*speed end
+    function c:GetPurchaseCost(_,hash)
+        -- 2026-12-23 联机实测，探针 1500 报 3000，3000 报 6000。模拟引擎独立于 UI 估价。
+        if hash==defenseProbe.Hash and price then return price end
+        assert(speed==50)
+        return 2*assert(byHash[hash]).Cost
+    end
     function c:GetProjectCost(i) return GameInfo.Projects[i].Cost*speed/100 end
     function c:GetID() return self.x end
     c.GetX=c.GetID;c.GetY=function() return 5 end
@@ -126,19 +138,26 @@ local function cost(i,g,h)
     assert(panelUI.Gold.text=="[ICON_Gold] "..g, panelUI.Gold.text)
     assert(panelUI.Production.text=="[ICON_Production] "..math.floor(h),panelUI.Production.text)
 end
-cost(1,1500,cardPrices.PROJECT_CCB_ADV_GUIDANCE/2);cost(4,3000,500)
-cost(3,1500,cardPrices.PROJECT_CCB_PARTICLE_CANNON/2);cost(2,1500,cardPrices.PROJECT_CCB_URANIUM_ENRICH/2)
-speed=100;price=6000;cost(4,6000,1000)
-speed=50;price=3000
+local guidance=probes.BUILDING_CCB_RESEARCH_ADV_GUIDANCE
+local cannon=probes.BUILDING_CCB_RESEARCH_PARTICLE_CANNON or guidance
+cost(1,2*guidance.Cost,cardPrices.PROJECT_CCB_ADV_GUIDANCE/2);cost(4,3000,500)
+assert(panelUI.Effect.text=="所有城市获得能量护盾，防御力+20。获得大规模杀伤武器的抗性。")
+cost(3,2*cannon.Cost,cardPrices.PROJECT_CCB_PARTICLE_CANNON/2)
+cost(2,2*guidance.Cost,cardPrices.PROJECT_CCB_URANIUM_ENRICH/2)
+p.cities[1]=nil;cards[4].Select.click()
+assert(panelUI.Found.disabled and panelUI.Gold.text:find("3000",1,true),panelUI.Gold.text)
+speed=100;cards[4].Select.click();assert(panelUI.Production.text:find("1000",1,true))
+speed=50;p.cities[1]=a
+price=2550;cost(4,2550,500);price=nil
 p.lockTech=true;cost(4,3000,500);assert(panelUI.Found.disabled)
 p.lockTech=nil;p.lockCivic=true;cost(4,3000,500);assert(panelUI.Found.disabled)
 p.lockCivic=nil;cost(4,3000,500);assert(not panelUI.Found.disabled)
 price=2950;panelUI.Found.click();assert(p.gold==7000)
-price=3000;cost(4,3000,500)
+price=nil;cost(4,3000,500)
 local function request(id,cost)
     OnCCBResearchCommand(0,{playerID=id,ccbResearch="FOUND_CITY_DEFENSE",gold=cost,probe="BUILDING_CCB_RESEARCH_CITY_DEFENSE"})
 end
-request(1,3000);request(0,1500);assert(enemy.gold==7000 and p.gold==7000)
+request(1,3000);request(0,1500);request(0,6000);assert(enemy.gold==7000 and p.gold==7000)
 p.fail=true;request(0,3000);p.fail=nil;assert(p.gold==7000)
 local attach=p.AttachModifierByID
 p.AttachModifierByID=no;request(0,3000);p.AttachModifierByID=attach;assert(p.gold==7000)
