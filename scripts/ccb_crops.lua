@@ -62,7 +62,8 @@ local function relocate()
     if not height or height < 2 or Map.GetPlotCount() ~= width * height then return false end
     local plains = GameInfo.Terrains.TERRAIN_PLAINS.Index
     local hills = {}
-    for _, name in ipairs({"TERRAIN_PLAINS_HILLS","TERRAIN_GRASS_HILLS","TERRAIN_TUNDRA_HILLS"}) do
+    -- 2026-12-22 用户定案：南瓜不再在冻土丘陵出生（与 sql/Base/CCB_Crops.sql 的 Resource_ValidTerrains 保持一致）。
+    for _, name in ipairs({"TERRAIN_PLAINS_HILLS","TERRAIN_GRASS_HILLS"}) do
         hills[GameInfo.Terrains[name].Index] = true
     end
     local rules = {

@@ -17,10 +17,11 @@ INSERT INTO Resource_YieldChanges (ResourceType, YieldType, YieldChange) VALUES
     ('RESOURCE_CCB_POTATO',  'YIELD_FOOD', 1);
 
 -- 只允许裸地，不登记任何 Resource_ValidFeatures。土豆的平原专指 PLAINS。
+-- 2026-12-22 用户定案：南瓜**不再**在冻土丘陵出生（删掉 TERRAIN_TUNDRA_HILLS 行，裸冻土平原本来就没登记过）。
+--            草原丘陵 / 平原丘陵不变。scripts/ccb_crops.lua 的允许地形表要同步（否则迁移逻辑仍把冻土丘陵当合法）。
 INSERT INTO Resource_ValidTerrains (ResourceType, TerrainType) VALUES
     ('RESOURCE_CCB_PUMPKIN', 'TERRAIN_GRASS_HILLS'),
     ('RESOURCE_CCB_PUMPKIN', 'TERRAIN_PLAINS_HILLS'),
-    ('RESOURCE_CCB_PUMPKIN', 'TERRAIN_TUNDRA_HILLS'),
     ('RESOURCE_CCB_POTATO',  'TERRAIN_PLAINS');
 
 -- 走农场的资源白名单，不提前开放普通空丘陵。保留原版农场的住房、相邻和工人逻辑。
