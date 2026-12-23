@@ -24,6 +24,15 @@ INSERT OR IGNORE INTO Features_XP2 (FeatureType, Volcano, ValidWonderPlacement, 
 SELECT 'FEATURE_CCB_POPLAR', Volcano, ValidWonderPlacement, ValidDistrictPlacement, Eruptable, ValidForReplacement FROM Features_XP2 WHERE FeatureType = 'FEATURE_FOREST';
 
 -- ---------------------------------------------------------------------------------------------
+-- 2026-12-22 用户定案：**胡杨林不能与任何资源同格**（沙漠 / 沙漠丘陵上的加成、奢侈品、战略资源一律不共存）
+--   ① 数据层（这里）：NoResource=1 ⇒ 该特征格不放资源、资源格上也不放该特征
+--      （原版唯一使用者是自然奇观 FEATURE_TORRES_DEL_PAINE，语义即"不与资源同格"）
+--   ② 脚本层：scripts/ccb_poplar_mapgen.lua 选候选时按 plot:GetResourceType() ~= -1 直接排除
+--   若发现 NoResource=1 带来意外副作用，把它 UPDATE 回 0 即可，脚本层的过滤仍然生效。
+-- ---------------------------------------------------------------------------------------------
+UPDATE Features SET NoResource=1 WHERE FeatureType='FEATURE_CCB_POPLAR';
+
+-- ---------------------------------------------------------------------------------------------
 -- 可放置地形：**只此两行** —— 沙漠平原、沙漠丘陵
 -- ---------------------------------------------------------------------------------------------
 INSERT OR IGNORE INTO Feature_ValidTerrains (FeatureType, TerrainType) VALUES

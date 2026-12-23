@@ -13,6 +13,11 @@
 --       · 只种一次：`Game:GetProperty` 会随存档保存；**旧存档读进来会补种一次**（正好方便验证）。
 --   ⚠ 特征本身的可放置地形（Feature_ValidTerrains）已经限定为沙漠平原/沙漠丘陵，
 --     所以别的 MOD 也不可能把它放到草原上；这里再挡一次保证不误伤。
+--
+--   ★ 2026-12-22 用户定案（新增限制）：**胡杨林不能与资源同格** —— 沙漠 / 沙漠丘陵上凡已有
+--     加成资源、奢侈品资源或战略资源的地块，一律不作为候选（三者一视同仁，按
+--     `plot:GetResourceType() ~= -1` 判定）。数据层同时把 `Features.NoResource` 置 1
+--     （sql/Base/CCB_Poplar.sql），双保险：别的生成器 / 世界编辑器也不会把资源塞进胡杨林格。
 --==============================================================================================
 local PROP_DONE = "CCB_Poplar_Spawned_v2"
 -- ⚠ 标记名带版本号：上一版把 CCB_Poplar_Spawned 写进存档了；不改名的话旧存档读进来会直接 return。
@@ -41,11 +46,21 @@ local function InitIndexes()
 	return true
 end
 
+-- 2026-12-22：被「地块已有资源」挡掉的候选计数（只用于日志诊断）
+local g_blockedByResource = 0
+
 local function CanHavePoplar(plot)
 	if plot == nil then return false end
 	local terrain = plot:GetTerrainType()
 	if terrain ~= g_DESERT and terrain ~= g_DESERT_HILLS then return false end
 	if plot:GetFeatureType() ~= -1 then return false end          -- 已有特征（绿洲等）不动
+	-- ★ 2026-12-22 用户定案：与任何资源同格都不允许（加成 / 奢侈品 / 战略一视同仁）
+	local okR, resource = pcall(function() return plot:GetResourceType() end)
+	if not okR then return false end
+	if resource ~= nil and resource ~= -1 then
+		g_blockedByResource = g_blockedByResource + 1
+		return false
+	end
 	local ok, can = pcall(function() return TerrainBuilder.CanHaveFeature(plot, g_POPLAR) end)
 	if not ok then return false end
 	if can == false then return false end
@@ -65,6 +80,7 @@ local function PlacePoplarForest()
 	end
 
 	-- 1) 收集沙漠候选地块
+	g_blockedByResource = 0
 	local candidates = {}
 	local total = Map.GetPlotCount()
 	for i = 0, total - 1 do
@@ -76,7 +92,7 @@ local function PlacePoplarForest()
 
 	local nCand = #candidates
 	if nCand == 0 then
-		print("[CCB-Poplar] 这张图没有可种的沙漠地块")
+		print(string.format("[CCB-Poplar] 这张图没有可种的沙漠地块（其中因已有资源被排除 %d 块）", g_blockedByResource))
 		return true
 	end
 
@@ -113,8 +129,8 @@ local function PlacePoplarForest()
 		end
 	end
 
-	print(string.format("[CCB-Poplar] 沙漠候选 %d 块 → 种下胡杨林 %d 块（%.1f%%）",
-		nCand, placed, (placed * 100.0) / nCand))
+	print(string.format("[CCB-Poplar] 沙漠候选 %d 块（因已有资源排除 %d 块）→ 种下胡杨林 %d 块（%.1f%%）",
+		nCand, g_blockedByResource, placed, (placed * 100.0) / nCand))
 
 	return true
 end
