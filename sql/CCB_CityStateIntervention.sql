@@ -9,8 +9,6 @@ VALUES ('CCB_MOD_CS_URBAN_DEFENSES', 'DefenseValue', '300');
 INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES
 ('CCB_CS_WALL_COOLDOWN', 10),
 ('CCB_CS_ARMY_COOLDOWN', 10),
-('CCB_CS_RESOURCE_START_TURN', 31),
-('CCB_CS_RESOURCE_AMOUNT', 2),
 ('CCB_CS_GRANT_DISTRICT_PREREQ', 1);
 
 -- 2026-12-22 二次调价。为世界议会和城邦任务协商保留预算，初版费用减半，奇数向下取整。

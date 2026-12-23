@@ -360,37 +360,12 @@ local function DoGiftUnitCompensation(csPlayerID, pCS)
 	end
 end
 
--- 2026-12-19 对齐 GS 顶栏回合。只在正常回合开始发放，读档不补发过去回合。
-local function DisplayTurn(turn)
-	if GameCapabilities and GameCapabilities.HasCapability("CAPABILITY_DISPLAY_NORMALIZED_TURN") then
-		return turn - GameConfiguration.GetStartTurn() + 1;
-	end
-	return turn;
-end
-
-local strategic = { "RESOURCE_HORSES", "RESOURCE_IRON", "RESOURCE_NITER", "RESOURCE_OIL" };
-local function Supply(cs, turn)
-	if DisplayTurn(turn) < R.Param("RESOURCE_START_TURN", 31) then return; end
-	local amount = R.Param("RESOURCE_AMOUNT", 2);
-	local resources = cs:GetResources();
-	for _, name in ipairs(strategic) do
-		local row = GameInfo.Resources[name];
-		local key = "CCB_CS_SUPPLY_" .. name;
-		if row and cs:GetProperty(key) ~= turn then
-			local ok, err = pcall(function() resources:ChangeResourceAmount(row.Index, amount); end);
-			if ok then cs:SetProperty(key, turn);
-			else Log("战略资源发放失败 " .. name .. " " .. tostring(err)); end
-		end
-	end
-end
-
+-- 2026-12-23 移除 T31 战略资源补正，保留钢铁城防与赠兵军费补偿。
 local function OnTurnStarted()
 	local turn = Game.GetCurrentGameTurn();
 	for _, id in ipairs(PlayerManager.GetAliveMinorIDs()) do
 		local cs = Players[id];
 		if cs then
-			local ok, err = pcall(Supply, cs, turn);
-			if not ok then Log("城邦补给异常 " .. tostring(err)); end
 			local cap = cs:GetCities():GetCapitalCity();
 			if cap then pcall(DoUrbanDefensesFor, id, cs, cap); end
 			if cs:GetProperty("CCB_CS_UPKEEP_TURN") ~= turn then
@@ -403,5 +378,5 @@ local function OnTurnStarted()
 end
 
 GameEvents.OnGameTurnStarted.Add(OnTurnStarted);
-Log(string.format("城邦干预 v3 就绪 按时代收费 防线=%d 军队=%d 区域=每城邦每世界时代一次 资源=T%d起每种%d",
-	R.Cooldown.DEFENSE.turns, R.Cooldown.ARMY.turns, R.Param("RESOURCE_START_TURN",31), R.Param("RESOURCE_AMOUNT",2)));
+Log(string.format("城邦干预 v3 就绪 按时代收费 防线=%d 军队=%d 区域=每城邦每世界时代一次",
+	R.Cooldown.DEFENSE.turns, R.Cooldown.ARMY.turns));
