@@ -493,11 +493,11 @@
 			<File>ui/ccb_satellite_panel.lua</File>
 		</AddUserInterfaces>
 
-		<!-- 前沿科学技术研究 · 研究点数与项目（2026-12-21 新增 P32）
+		<!-- 前沿科学技术研究 · 研究点数与项目（2026-12-23 新增 P33）
 		     数据：sql/Base/CCB_ResearchProjects.sql —— LoadOrder **100400**（排在人工林规则 100200、
 		           强化堡垒 100300 之后；BBG_Expanded 100000 之后，自定义文明/领袖的行都已存在）
 		     gameplay：scripts/ccb_research.lua（研究次数权威计数 + 立项扣次数）
-		     UI：ui/ccb_research_panel.xml + .lua（面板 + 立项按钮，走标准金币购买命令）
+		     UI：ui/ccb_research_panel.xml + .lua（按项目读取首都购买报价，交由 Gameplay 结算）
 		     ⚠ 三者都要在 <Files> 里登记（见下方 Files 段），否则引擎拒绝该 action。 -->
 		<UpdateDatabase id="CCB_ResearchProjects">
 			<Properties>
@@ -522,6 +522,33 @@
 			<Properties><Context>InGame</Context><LoadOrder>16029</LoadOrder></Properties>
 			<File>ui/ccb_gdr_feedback.xml</File>
 			<File>ui/ccb_gdr_feedback.lua</File>
+		</AddUserInterfaces>
+		<!-- 2026-12-22 P33 近未来城市防御工程。美术沿用已登记的 XP2 资源依赖。 -->
+		<UpdateDatabase id="CCB_CityDefense">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>100402</LoadOrder></Properties>
+			<File>sql/XP2/CCB_CityDefense.sql</File>
+		</UpdateDatabase>
+		<UpdateIcons id="CCB_CityDefense_Icons">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>16033</LoadOrder></Properties>
+			<File>data/CCB_CityDefenseIcons.xml</File>
+		</UpdateIcons>
+		<AddGameplayScripts id="CCB_CityDefense_Script">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>16030</LoadOrder></Properties>
+			<File>scripts/ccb_city_defense.lua</File>
+		</AddGameplayScripts>
+		<ImportFiles id="CCB_CityShield_Texture">
+			<Criteria>XP2</Criteria>
+			<Properties><LoadOrder>16031</LoadOrder></Properties>
+			<File>data/icons/CCB_CityShield.dds</File>
+		</ImportFiles>
+		<AddUserInterfaces id="CCB_CityDefense_UI">
+			<Criteria>XP2</Criteria>
+			<Properties><Context>InGame</Context><LoadOrder>16032</LoadOrder></Properties>
+			<File>ui/ccb_city_defense.xml</File>
+			<File>ui/ccb_city_defense.lua</File>
 		</AddUserInterfaces>
 		<AddGameplayScripts id="CCB_Research_Script">
 			<Properties>
@@ -2058,6 +2085,13 @@
 		<File>ui/ccb_gdr_feedback.xml</File>
 		<File>ui/ccb_gdr_feedback.lua</File>
 		<File>data/icons/CCB_FrontierBlue.dds</File>
+		<File>sql/XP2/CCB_CityDefense.sql</File>
+		<File>scripts/ccb_city_defense.lua</File>
+		<File>data/CCB_CityDefenseIcons.xml</File>
+		<File>data/icons/CCB_CityShield.dds</File>
+		<File>ui/ccb_city_defense.xml</File>
+		<File>ui/ccb_city_defense.lua</File>
+		<File>ArtDefs/VFX.artdef</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@32.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@38.dds</File>
 		<File>data/icons/CCB_UnitCommand_GdrCharge@40.dds</File>

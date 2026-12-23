@@ -4681,6 +4681,13 @@
 		</Replace>
 		<!-- ============ 2026-12-15 Extra Science/Civics Panel (Research Charges + project "Advanced Guidance") ============ -->
 		<!-- 2026-12-21 P32 -->
+		<!-- 2026-12-22 P33 -->
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_NAME" Language="en_US"><Text>Near-Future City Defense (Funding)</Text></Replace>
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_DESCRIPTION" Language="en_US"><Text>Used to calculate the cost of funding Near-Future City Defense.</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_CITY_DEFENSE_NAME" Language="en_US"><Text>Near-Future City Defense</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_CITY_DEFENSE_SHORT_NAME" Language="en_US"><Text>Future Defense</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_CITY_DEFENSE_DESCRIPTION" Language="en_US"><Text>All cities gain a golden shield and +20 City Defense Strength. Each nuclear blast removes 50% of the maximum hit points of the city and of its outer defenses separately, down to zero. Fallout, population loss and other blast effects are unchanged.</Text></Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_CITY_DEFENSE" Language="en_US"><Text>All cities gain +20 City Defense Strength and a permanent energy shield.[NEWLINE]Each nuclear blast removes half the maximum HP of the city and its outer defenses separately. Does not prevent fallout.</Text></Replace>
 		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_NAME" Language="en_US">
 			<Text>High-Energy Particle Cannon</Text>
 		</Replace>

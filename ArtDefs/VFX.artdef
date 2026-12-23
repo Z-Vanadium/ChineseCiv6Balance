@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 2026-12-22 P33。按名称引用 GS 力场，不改机甲的附件或原版特效集合。 -->
+<AssetObjects..ArtDefSet>
+    <m_Version><major>4</major><minor>0</minor><build>474</build><revision>813</revision></m_Version>
+    <m_TemplateName text="VFX"/>
+    <m_RootCollections>
+        <Element>
+            <m_CollectionName text="NormalVFX"/>
+            <m_ReplaceMergedCollectionElements>false</m_ReplaceMergedCollectionElements>
+            <Element>
+                <m_Fields>
+                    <m_Values>
+                        <Element class="AssetObjects..BLPEntryValue">
+                            <m_EntryName text="FX_GDR_Force_Field"/>
+                            <m_XLPClass text="VFX"/>
+                            <m_XLPPath text="VFX_A.xlp"/>
+                            <m_BLPPackage text="VFX_A"/>
+                            <m_LibraryName text="VFX"/>
+                            <m_ParamName text="Asset"/>
+                        </Element>
+                        <Element class="AssetObjects..StringValue">
+                            <m_Value text=""/>
+                            <m_ParamName text="Audio"/>
+                        </Element>
+                    </m_Values>
+                </m_Fields>
+                <m_ChildCollections/>
+                <m_Name text="CCB_CITY_SHIELD_ACTIVATE"/>
+                <m_AppendMergedParameterCollections>false</m_AppendMergedParameterCollections>
+            </Element>
+        </Element>
+    </m_RootCollections>
+</AssetObjects..ArtDefSet>

@@ -168,6 +168,14 @@ local PROJECTS = {
 		allowModifier = 'CCB_MOD_ALLOW_PROJECT_PARTICLE_CANNON',
 		techs         = { 'TECH_ADVANCED_POWER_CELLS', 'TECH_NUCLEAR_FUSION' },
 	},
+	-- 2026-12-22 P33，扣款不代表已完成工程。
+	FOUND_CITY_DEFENSE = {
+		label = '近未来城市防御工程',
+		paidProp = 'CCB_CITY_DEFENSE_CHARGE_PAID',
+		allowModifier = 'CCB_MOD_ALLOW_PROJECT_CITY_DEFENSE',
+		project = 'PROJECT_CCB_CITY_DEFENSE', probe = 'BUILDING_CCB_RESEARCH_CITY_DEFENSE',
+		techs = { 'TECH_SMART_MATERIALS' }, civic = 'CIVIC_NEAR_FUTURE_GOVERNANCE',
+	},
 };
 
 -- ⚠ 2026-12-15 排障教训：UI 那边点了按钮、日志里 `已发立项请求` 有了，但这里一行日志都没有 ——
@@ -197,8 +205,9 @@ function OnCCBResearchCommand(ePlayer, params)
 	print(string.format('[CCB-Res] 收到立项请求：%s ePlayer=%s playerID=%s 金价=%s',
 		tostring(project.label), tostring(ePlayer), tostring(params.playerID), tostring(params.gold)));
 
-	local playerID = params.playerID;
-	if playerID == nil then playerID = ePlayer; end;
+	if params.playerID ~= nil and params.playerID ~= ePlayer then return; end;
+	local playerID = ePlayer;
+	if project.project and not GameInfo.Projects[project.project] then return; end;
 	local pPlayer = Players[playerID];
 	if not IsRealPlayer(pPlayer) then
 		print('[CCB-Res] 立项被拒：玩家无效 ' .. tostring(playerID));
@@ -230,11 +239,27 @@ function OnCCBResearchCommand(ePlayer, params)
 
 	-- 金价：UI 用 city:GetGold():GetPurchaseCost(YIELD_GOLD, hash) 读出来的（会受折价影响）
 	local price = tonumber(params.gold);
-	if price == nil or price < PRICE_FLOOR or price > PRICE_CEIL then
+	if not price or price ~= math.floor(price) or price < PRICE_FLOOR or price > PRICE_CEIL then
 		print('[CCB-Res] 立项被拒：金价异常 ' .. tostring(params.gold));
 		return;
 	end;
 
+	-- 2026-12-23 每张卡绑定报价建筑。仅在 Gameplay 能取到真实报价时复核金额。
+	-- 有的上下文没有 GetGold，基础估价不能覆盖 UI 已取得的总督或政策折扣。
+	local probeName = project.probe or "BUILDING_CCB_RESEARCH_ADV_GUIDANCE";
+	if (project.probe or params.probe) and params.probe ~= probeName then return; end;
+	if project.probe then
+		local row = GameInfo.Buildings[probeName];
+		if not row then return; end;
+		local ok, expected = pcall(function()
+			local capital = pPlayer:GetCities():GetCapitalCity();
+			return capital:GetGold():GetPurchaseCost(GameInfo.Yields["YIELD_GOLD"].Index, row.Hash);
+		end);
+		if ok and type(expected) == "number" and expected > 0 and expected ~= price then
+			print('[CCB-Res] P33 报价变更，拒绝扣款 '..tostring(price)..' / '..tostring(expected));
+			return;
+		end;
+	end;
 	local okT, gold = pcall(function() return pPlayer:GetTreasury():GetGoldBalance(); end);
 	if not okT or gold == nil or gold < price then
 		print(string.format('[CCB-Res] 立项被拒：金币不足（需要 %d，现有 %s）',
@@ -244,16 +269,17 @@ function OnCCBResearchCommand(ePlayer, params)
 
 	-- ② 扣金币
 	local okGold, errGold = pcall(function()
-		pPlayer:GetTreasury():ChangeGoldBalance(-price);
+		return pPlayer:GetTreasury():ChangeGoldBalance(-price);
 	end);
-	if not okGold then
+	if not okGold or errGold == false then
 		print('[CCB-Res] 立项失败：扣金币出错 ' .. tostring(errGold));
 		return;
 	end;
 
 	-- ③ 挂放行修正器（项目从此出现在任意城市的项目列表里）
-	local okMod, errMod = pcall(function() pPlayer:AttachModifierByID(project.allowModifier); end);
-	if not okMod then
+	local okMod, errMod = pcall(function() return pPlayer:AttachModifierByID(project.allowModifier); end);
+	if not okMod or errMod == false then
+		pPlayer:GetTreasury():ChangeGoldBalance(price);
 		print('[CCB-Res] 立项失败：挂放行修正器出错 ' .. tostring(errMod));
 		return;
 	end;
@@ -269,7 +295,7 @@ end;
 
 GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBResearchCommand);
 
-print('[CCB-Res] gameplay script loaded【v5 · 研究点数（方案A：工业及以后每位大科学家 +1 点）+ 多项目立项】'
+print('[CCB-Res] gameplay script loaded【v6 · 研究点数（方案A：工业及以后每位大科学家 +1 点）+ 多项目立项】'
 	.. '（所有项目统一 1 点 + 金价；立项请求 → 扣金 + AttachModifierByID + 扣 1 点）；项目：' .. (function()
 		local ks = {};
 		for k in pairs(PROJECTS) do table.insert(ks, k); end;

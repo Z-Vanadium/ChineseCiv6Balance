@@ -180,6 +180,8 @@ end
 
 -- ── 覆盖：项目（无需放置）────────────────────────────────────────────────────────────
 function AdvanceProject( city, projectEntry )
+	-- 2026-12-23 P33 每玩家限一次，X5 和 Ctrl 连点也只向原版提交一次。
+	if projectEntry.Type=="PROJECT_CCB_CITY_DEFENSE" then return fVanillaAdvanceProject(city,projectEntry); end
 	if projectEntry.Type==S.launch or projectEntry.Type==S.reorbit then
 		if SatelliteAvailable(city,projectEntry.Type) then return fVanillaAdvanceProject(city,projectEntry); end
 		return;

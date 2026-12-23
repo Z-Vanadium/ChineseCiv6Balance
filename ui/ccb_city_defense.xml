@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-22 P33。按世界单位缩放，无按钮、无点击层。 -->
+<Context>
+    <Container ID="Host" Size="parent,parent" ConsumeMouse="0">
+        <Container ID="Shields" Size="parent,parent" ConsumeMouse="0" Hidden="1"/>
+    </Container>
+    <Instance Name="CityShield">
+        <WorldAnchor ID="Anchor" Scaling="1" UnitsPerPixel="0.10" Billboard="1">
+            <AlphaAnim Anchor="C,C" Size="512,512" Cycle="Bounce" Speed="0.42" AlphaStart="0.80" AlphaEnd="1">
+                <Image ID="Ring" Anchor="C,C" Size="512,512" StretchMode="Fill" ConsumeMouse="0" Texture="CCB_CityShield.dds"/>
+            </AlphaAnim>
+        </WorldAnchor>
+    </Instance>
+</Context>

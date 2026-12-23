@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameInfo>
+    <!-- 2026-12-23 城市生产列表使用原版防御工程图标。研究面板使用智能材料科技图标。 -->
+    <IconDefinitions>
+        <Row Name="ICON_PROJECT_CCB_CITY_DEFENSE" Atlas="ICON_ATLAS_PROJECTS" Index="0"/>
+    </IconDefinitions>
+</GameInfo>

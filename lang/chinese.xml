@@ -9162,6 +9162,13 @@
 		</Replace>
 		<!-- ============ 2026-12-15 额外科文面板（研究次数 + 研究项目「高级制导」） ============ -->
 		<!-- 2026-12-21 P32 -->
+		<!-- 2026-12-22 P33 -->
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_NAME" Language="zh_Hans_CN"><Text>近未来城市防御工程（立项）</Text></Replace>
+		<Replace Tag="LOC_BUILDING_CCB_RESEARCH_CITY_DEFENSE_DESCRIPTION" Language="zh_Hans_CN"><Text>用于计算近未来城市防御工程的立项费用。</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_CITY_DEFENSE_NAME" Language="zh_Hans_CN"><Text>近未来城市防御工程</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_CITY_DEFENSE_SHORT_NAME" Language="zh_Hans_CN"><Text>近未来城防</Text></Replace>
+		<Replace Tag="LOC_PROJECT_CCB_CITY_DEFENSE_DESCRIPTION" Language="zh_Hans_CN"><Text>所有城市获得金色护盾，城市防御力 +20。每次遭受核爆时，城市与城墙分别损失各自生命值上限的 50%，最低降至 0。辐射、人口损失及其他核爆效果不变。</Text></Replace>
+		<Replace Tag="LOC_CCB_RESEARCH_EFFECT_CITY_DEFENSE" Language="zh_Hans_CN"><Text>所有城市防御力 +20，永久显示能量护盾。[NEWLINE]每次核爆分别扣除城市和城墙各自生命值上限的 50%。无法阻止辐射。</Text></Replace>
 		<Replace Tag="LOC_PROJECT_CCB_PARTICLE_CANNON_NAME" Language="zh_Hans_CN">
 			<Text>高能粒子巨炮</Text>
 		</Replace>

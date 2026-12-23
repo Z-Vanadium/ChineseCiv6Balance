@@ -192,7 +192,9 @@
 		</Element>
 		<Element>
 			<ConsumerName text="VFX"/>
-			<ArtDefDependencyPaths/>
+			<ArtDefDependencyPaths>
+				<Element text="VFX.artdef"/>
+			</ArtDefDependencyPaths>
 			<LibraryDependencies>
 				<Element text="VFX"/>
 				<Element text="Light"/>
@@ -455,6 +457,10 @@
 			<ArtDefDependencyPaths>
 				<Element text="Landmarks.artdef"/>
 			</ArtDefDependencyPaths>
+		</Element>
+		<Element>
+			<ArtDefPath text="VFX.artdef"/>
+			<ArtDefDependencyPaths/>
 		</Element>
 	</ArtDefDependencies>
 	<LibraryDependencies>

@@ -1,7 +1,7 @@
--- 2026-12-21 CCB 1.9 · 前沿科学技术研究 v5。左栏只选项目，右栏唯一按钮发立项请求。
+-- 2026-12-21 CCB 1.9 · 前沿科学技术研究 v6。左栏只选项目，右栏唯一按钮发立项请求。
 -- 结算及玩家属性仍归 scripts/ccb_research.lua，列表顺序与存档无关。
 local POINTS = "CCB_RESEARCH_CHARGES";
-local PROBE = GameInfo.Buildings["BUILDING_CCB_RESEARCH_ADV_GUIDANCE"];
+local DEFAULT_PROBE = "BUILDING_CCB_RESEARCH_ADV_GUIDANCE";
 local GOLD = GameInfo.Yields["YIELD_GOLD"];
 local POINT_COST = 1;
 local PROJECTS = {
@@ -25,6 +25,16 @@ local PROJECTS = {
 		techs = { "TECH_ADVANCED_POWER_CELLS", "TECH_NUCLEAR_FUSION" },
 	},
 };
+
+-- 2026-12-22 P33 仅随 GS 加载。旧数据库及非 GS 对局不展示未登记的卡片。
+if GameInfo.Projects["PROJECT_CCB_CITY_DEFENSE"] then
+	PROJECTS[#PROJECTS+1] = {
+		key = "FOUND_CITY_DEFENSE", project = "PROJECT_CCB_CITY_DEFENSE",
+		paid = "CCB_CITY_DEFENSE_CHARGE_PAID", icon = "ICON_TECH_SMART_MATERIALS",
+		probe = "BUILDING_CCB_RESEARCH_CITY_DEFENSE", effect = "LOC_CCB_RESEARCH_EFFECT_CITY_DEFENSE",
+		techs = { "TECH_SMART_MATERIALS" }, civic = "CIVIC_NEAR_FUTURE_GOVERNANCE",
+	};
+end;
 
 local cards, rows = {}, {};
 local selected, pending, visible = 1, nil, false;
@@ -56,6 +66,7 @@ local backup = {
 	LOC_CCB_RESEARCH_EFFECT_GUIDANCE = { "陆军远程单位、攻城单位和海军远程单位的 [ICON_Strength] 战斗力 +3。[NEWLINE]潜艇与核潜艇也享受此加成，进攻和防守时均生效。", "Land ranged, siege and naval ranged units gain +3 [ICON_Strength] Combat Strength.[NEWLINE]This includes Submarines and Nuclear Submarines and applies to both attack and defense." },
 	LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH = { "每座拥有已改良铀矿的城市每回合额外获得 +2 [ICON_Resource_Uranium] 铀。[NEWLINE]每座拥有机场的城市每回合额外获得 +1 [ICON_Resource_Uranium] 铀。两项效果可叠加。", "Cities with an improved Uranium mine gain +2 [ICON_Resource_Uranium] Uranium per turn.[NEWLINE]Cities with an Airport gain +1 [ICON_Resource_Uranium] Uranium per turn. Both bonuses can apply in the same city." },
 	LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON = { "末日机甲可蓄力，消耗全部剩余行动力（至少3点）。[NEWLINE]下一回合首次远程攻击单位时，战斗力+20。对城市和区域无效。[NEWLINE]击中敌方末日机甲会使其破损，战斗力-10，持续1回合。", "Giant Death Robots can spend all remaining Movement (at least 3) to charge.[NEWLINE]The first ranged attack against a unit next turn gains +20 Combat Strength. Cities and districts are excluded.[NEWLINE]An enemy Giant Death Robot hit by this attack loses 10 Combat Strength for 1 turn." },
+	LOC_CCB_RESEARCH_EFFECT_CITY_DEFENSE = { "所有城市防御力 +20，永久显示能量护盾。[NEWLINE]每次核爆分别扣除城市和城墙各自生命值上限的 50%。无法阻止辐射。", "All cities gain +20 City Defense Strength and a permanent energy shield.[NEWLINE]Each nuclear blast removes half the maximum HP of the city and its outer defenses separately. Does not prevent fallout." },
 	LOC_CCB_RESEARCH_ESTIMATE = { "约 {1_Value}", "~{1_Value}" },
 	LOC_CCB_RESEARCH_FOOTER_TEXT = { "激活工业时代及以后的大科学家可获得 1 点研究点数。立项后，任选一座城市生产该项目。", "Activate a Great Scientist from the Industrial Era or later to earn 1 Research Point. Any city can produce a funded project." },
 	LOC_CCB_RESEARCH_FOOTER_ESTIMATE = { "预估费用按当前游戏速度计算。建立首都后，立项金币按实际购买折扣计算。", "Estimates use the current game speed. Found your capital to see the actual Gold cost after discounts." },
@@ -82,6 +93,7 @@ local backup = {
 	LOC_PROJECT_CCB_ADV_GUIDANCE_NAME = { "高级制导", "Advanced Guidance" },
 	LOC_PROJECT_CCB_URANIUM_ENRICH_NAME = { "铀矿浓缩技术", "Uranium Enrichment" },
 	LOC_PROJECT_CCB_PARTICLE_CANNON_NAME = { "高能粒子巨炮", "High-Energy Particle Cannon" },
+	LOC_PROJECT_CCB_CITY_DEFENSE_NAME = { "近未来城市防御工程", "Near-Future City Defense" },
 };
 -- END GENERATED RESEARCH TEXT
 
@@ -135,18 +147,23 @@ local function Costs(player)
 		local ok, city = pcall(function() return cities:GetCapitalCity(); end);
 		if ok then capital = city; end;
 	end;
+	return capital, scale;
+end;
+
+local function Quote(capital, scale, name)
+	local probe = GameInfo.Buildings[name];
 	local quote, estimate;
-	if PROBE then
+	if probe then
 		local multiplier = tonumber(GlobalParameters.GOLD_PURCHASE_MULTIPLIER);
-		if multiplier then estimate = math.floor(PROBE.Cost * scale * multiplier + 0.5); end;
+		if multiplier then estimate = math.floor(probe.Cost * scale * multiplier + 0.5); end;
 	end;
-	if capital and PROBE and GOLD then
+	if capital and probe and GOLD then
 		local ok, value = pcall(function()
-			return capital:GetGold():GetPurchaseCost(GOLD.Index, PROBE.Hash);
+			return capital:GetGold():GetPurchaseCost(GOLD.Index, probe.Hash);
 		end);
 		if ok and type(value) == "number" and value >= 100 and value <= 1000000 then quote = value; end;
 	end;
-	return capital, quote, estimate, scale;
+	return { price = quote, estimate = estimate };
 end;
 
 local function Production(state, project)
@@ -186,11 +203,15 @@ local function ReadState()
 	if not player then return nil; end;
 	local state = { id = id, points = player:GetProperty(POINTS) or 0,
 		gold = math.floor(player:GetTreasury():GetGoldBalance()), projects = {} };
-	state.city, state.price, state.estimate, state.scale = Costs(player);
+	state.city, state.scale = Costs(player);
+	local quotes = {};
 	if pending and pending.player ~= id then pending = nil; end;
 	for index, def in ipairs(PROJECTS) do
 		local data = GameInfo.Projects[def.project];
+		local name = def.probe or DEFAULT_PROBE;
+		quotes[name] = quotes[name] or Quote(state.city, state.scale, name);
 		local entry = { data = data, paid = player:GetProperty(def.paid) == 1,
+			price = quotes[name].price, estimate = quotes[name].estimate,
 			complete = false, requirements = {}, count = 0 };
 		if entry.paid and pending and pending.index == index then
 			pending = nil;
@@ -199,7 +220,8 @@ local function ReadState()
 		end;
 		if entry.paid and data then
 			local ok, n = pcall(function() return player:GetStats():GetNumProjectsAdvanced(data.Index); end);
-			entry.complete = ok and n ~= nil and n > 0;
+			entry.complete = (ok and n ~= nil and n > 0)
+				or (def.key == "FOUND_CITY_DEFENSE" and player:GetProperty("CCB_CITY_DEFENSE_DONE") == 1);
 		end;
 		for _, tech in ipairs(def.techs) do Prerequisite(player, entry, "TECH", tech); end;
 		if def.civic then Prerequisite(player, entry, "CIVIC", def.civic); end;
@@ -218,8 +240,8 @@ local function Status(state, index)
 	if not state.city then return "NO_CITY"; end;
 	if state.points < POINT_COST then return "NO_POINT"; end;
 	if item.count < #item.requirements then return "LOCKED"; end;
-	if not state.price then return "UNAVAILABLE"; end;
-	if state.gold < state.price then return "NO_GOLD"; end;
+	if not item.price then return "UNAVAILABLE"; end;
+	if state.gold < item.price then return "NO_GOLD"; end;
 	return "READY";
 end;
 
@@ -276,7 +298,7 @@ end;
 local function Draw(state)
 	if not state then return; end;
 	dirty = false;
-	lastPrice = state.price;
+	lastPrice = state.projects[selected].price;
 	Controls.Balance:SetText(Text("CHARGES_FMT", state.points));
 	Controls.Treasury:SetText(Text("TREASURY", state.gold));
 	for index, card in ipairs(cards) do
@@ -287,7 +309,7 @@ local function Draw(state)
 	end;
 	local item = state.projects[selected];
 	local status = Status(state, selected);
-	local price = state.price and tostring(state.price) or (state.estimate and Text("ESTIMATE", state.estimate) or "—");
+	local price = item.price and tostring(item.price) or (item.estimate and Text("ESTIMATE", item.estimate) or "—");
 	Controls.ProjectName:SetText(cards[selected].titleText);
 	Controls.Stage:SetText(Text("STATE_" .. status));
 	Controls.Points:SetText(tostring(POINT_COST));
@@ -298,7 +320,7 @@ local function Draw(state)
 	Controls.Reason:SetText(reason);
 	Controls.Found:SetDisabled(status ~= "READY");
 	Controls.Found:SetToolTipString(reason);
-	Controls.Footer:SetText(Text(state.price and "FOOTER_TEXT" or "FOOTER_ESTIMATE"));
+	Controls.Footer:SetText(Text(item.price and "FOOTER_TEXT" or "FOOTER_ESTIMATE"));
 end;
 
 local function Pick(index)
@@ -324,7 +346,7 @@ end;
 local function Found()
 	if not visible or pending then return; end;
 	local state = ReadState();
-	if not state or Status(state, selected) ~= "READY" or state.price ~= lastPrice then
+	if not state or Status(state, selected) ~= "READY" or state.projects[selected].price ~= lastPrice then
 		-- 价格或资格在查看期间发生变化时先刷新，不能按玩家没看过的报价提交。
 		Draw(state);
 		return;
@@ -335,14 +357,14 @@ local function Found()
 	local ok, result = pcall(function()
 		return UI.RequestPlayerOperation(state.id, PlayerOperations.EXECUTE_SCRIPT, {
 			OnStart = "OnPlayerCommandSetObjectState", ccbResearch = def.key,
-			playerID = state.id, gold = state.price,
+			playerID = state.id, gold = state.projects[selected].price, probe = def.probe or DEFAULT_PROBE,
 		});
 	end);
 	if not ok or result == false then
 		pending = nil;
 		Log("立项请求发送失败 " .. def.key .. " " .. tostring(result));
 	else
-		Log("已发立项请求 " .. def.key .. " gold=" .. tostring(state.price));
+		Log("已发立项请求 " .. def.key .. " gold=" .. tostring(state.projects[selected].price));
 	end;
 	Draw(ReadState());
 end;
@@ -361,7 +383,7 @@ local function Toggle()
 	Layout();
 	Draw(state);
 	Log("打开双栏面板 " .. PROJECTS[selected].key .. " points=" .. tostring(state.points)
-		.. " gold=" .. tostring(state.price) .. " base=" .. tostring(state.estimate));
+		.. " gold=" .. tostring(state.projects[selected].price) .. " base=" .. tostring(state.projects[selected].estimate));
 end;
 
 -- 仅在可见且有事件或待确认请求时刷新。无须每帧重建列表，隐藏期间的确认在重开时读取。
@@ -444,6 +466,7 @@ local function Initialize()
 	Listen(Events.ResearchCompleted, MarkDirty);
 	Listen(Events.CityAddedToMap, MarkDirty);
 	Listen(Events.CityProductionCompleted, MarkDirty);
+	Listen(Events.CityProjectCompleted, MarkDirty);
 	Listen(Events.LocalPlayerChanged, function()
 		Close();
 		selected, pending, lastPrice = 1, nil, nil;
@@ -456,7 +479,7 @@ local function Initialize()
 			Draw(ReadState());
 		end;
 	end);
-	Log("UI panel script loaded【v5 · 前沿科学技术研究】cards=" .. tostring(#cards)
+	Log("UI panel script loaded【v6 · 前沿科学技术研究】cards=" .. tostring(#cards)
 		.. " locale=" .. tostring(localeID) .. " text=" .. (stale and "fallback" or "database")
 		.. " list=" .. Text("LIST") .. " progress=" .. Text("PROGRESS", 0, 3));
 end;
