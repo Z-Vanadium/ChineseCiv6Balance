@@ -1329,7 +1329,16 @@
 		     现有 .dep 继续引用合并的 environment/clutter 与战略视图 ccb_plantedforest
 		     2026-10-14 追加：本 .dep 的 `Improvements` consumer 现在也声明 ArtDefs/Improvements.artdef
 		     （= 强化堡垒 CCB_IMPROVEMENT_REINFORCED_FORT 的美术条目，整段照抄原版 IMPROVEMENT_FORT、
-		       模型用原版 LM_FORT → 引用原版现成资产，**无需重新 Cook**） -->
+		       模型用原版 LM_FORT → 引用原版现成资产，**无需重新 Cook**）
+		     ★ 2026-12-24：.dep 的 <ID> 改为 1.9 线专属 **CCB_PlantedForestArt19 / 60789478-7a3d-4795-bcab-dcc410422f34**
+		       （原来是与 1.6/1.7b/1.8 共用的 EmptyMod1 模板 GUID 009de54b-…）
+		       → 玩家同时启用旧 CCB 与 1.9 BETA 时，art 文件不再互相顶掉：
+		          旧的那份只引用 strategicview/ccb_plantedforest.blp，1.9 新增的
+		          environment/clutter.blp（胡杨/南瓜/土豆 3D）、UI/CCB_CropIcons.blp（百科图）、
+		          strategicview/ccb_poplarforest.blp、landmarks/tilebases.blp、landmarks/ccb_farmbase.blp
+		          此前会整批不加载（ArtDef.log 只有一条 Added art file → 玩家报「美术不显示」）。
+		       ⚠ .dep 文件名与本 <UpdateArt id> 故意不变（art\ 下的检查/部署脚本按它们引用）；
+		         ⚠ 以后重新 Cook 这份 art 时别把 <ID> 覆盖回 EmptyMod1 的 009de54b-…。 -->
 		<UpdateArt id="CCB_PlantedForestArt">
 			<Properties>
 				<LoadOrder>11615</LoadOrder>
