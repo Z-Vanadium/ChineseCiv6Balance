@@ -1,16 +1,28 @@
 -- 2026-12-21 新增 P32。立项只放行生产，完工授予机甲蓄力资格。没有常驻战力奖励。
+-- 2026-12-22 用户调价，2026-12-23 再调：造价 400 → 500 → 600（联机速 200 → 250 → 300）。
+-- 2026-12-23 本项目改用独立的价格探针（原与高级制导共用 1500 探针 ⇒ 3000 金）。
+--   引擎 GetPurchaseCost 不乘速度系数：金币 = 探针 Cost × GOLD_PURCHASE_MULTIPLIER(2)。
+--   本探针 1000 → 立项金币 2000；仅用于报价，建筑本身不显示、不可购买。
 INSERT INTO Types (Type, Kind) VALUES
     ('PROJECT_CCB_PARTICLE_CANNON', 'KIND_PROJECT'),
+    ('BUILDING_CCB_RESEARCH_PARTICLE_CANNON', 'KIND_BUILDING'),
     ('ABILITY_CCB_GDR_CANNON', 'KIND_ABILITY'),
     ('ABILITY_CCB_GDR_CHARGED', 'KIND_ABILITY'),
     ('ABILITY_CCB_GDR_BREACHED', 'KIND_ABILITY');
+
+-- 价格探针：InternalOnly + MustPurchase + 无 PurchaseYield ⇒ 生产列表与购买列表都看不到它。
+-- 名称复用项目自己的文案键（建筑永不显示），不新增语言文件条目。
+INSERT INTO Buildings (BuildingType, Name, Description, Cost, MaxPlayerInstances,
+    PrereqDistrict, MustPurchase, InternalOnly)
+VALUES ('BUILDING_CCB_RESEARCH_PARTICLE_CANNON', 'LOC_PROJECT_CCB_PARTICLE_CANNON_NAME',
+    'LOC_PROJECT_CCB_PARTICLE_CANNON_DESCRIPTION', 1000, 1, 'DISTRICT_CITY_CENTER', 1, 1);
 
 INSERT INTO Projects (ProjectType, Name, ShortName, Description, Cost,
     CostProgressionModel, CostProgressionParam1, SpaceRace, OuterDefenseRepair, WMD,
     MaxPlayerInstances, UnlocksFromEffect) VALUES
     ('PROJECT_CCB_PARTICLE_CANNON', 'LOC_PROJECT_CCB_PARTICLE_CANNON_NAME',
      'LOC_PROJECT_CCB_PARTICLE_CANNON_SHORT_NAME', 'LOC_PROJECT_CCB_PARTICLE_CANNON_DESCRIPTION',
-     400, 'NO_PROGRESSION_MODEL', 0, 0, 0, 0, 1, 1);
+     600, 'NO_PROGRESSION_MODEL', 0, 0, 0, 0, 1, 1);
 
 INSERT INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, Permanent) VALUES
     ('ABILITY_CCB_GDR_CANNON', 'LOC_PROJECT_CCB_PARTICLE_CANNON_NAME', 'LOC_PROJECT_CCB_PARTICLE_CANNON_DESCRIPTION', 1, 0),

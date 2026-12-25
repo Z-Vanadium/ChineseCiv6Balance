@@ -143,7 +143,8 @@ end;
 
 -- ────────────────────────────────────────────────────────────────
 -- 2026-12-18 研究点数（方案 A：每位工业及以后的大科学家 +1 点）+ 多项目立项表
---   所有项目统一：**1 点研究点数** + 金价（UI 用价格探针建筑问引擎，1500 联机速）+ 各自的生产费用（高级制导、铀矿浓缩各 900，高能粒子巨炮 400）
+--   所有项目统一：**1 点研究点数** + 金价（UI 用价格探针建筑问引擎；2026-12-23 实测：金币 = 探针 Cost × GOLD_PURCHASE_MULTIPLIER(2)，**不乘游戏速度系数**）
+--   生产费用（2026-12-23 现值，标准速基准）：高级制导 400 / 铀矿浓缩 400 / 高能粒子巨炮 600；金价：前两项 1500（共用 750 探针）/ 巨炮 2000（独立 1000 探针）
 --   新增项目只要在这张表加一条 + 数据层补项目/放行/完成效果即可
 -- ────────────────────────────────────────────────────────────────
 local PROJECTS = {
@@ -161,11 +162,12 @@ local PROJECTS = {
 		techs         = { 'TECH_NUCLEAR_FUSION' },   -- 核聚变
 		civic         = 'CIVIC_GLOBALIZATION',       -- 全球化
 	},
-	-- 2026-12-21 P32
+	-- 2026-12-21 P32；2026-12-23 改用独立价格探针（1000 → 2000 金）
 	FOUND_PARTICLE_CANNON = {
 		label         = '高能粒子巨炮',
 		paidProp      = 'CCB_PARTICLE_CANNON_PAID',
 		allowModifier = 'CCB_MOD_ALLOW_PROJECT_PARTICLE_CANNON',
+		probe         = 'BUILDING_CCB_RESEARCH_PARTICLE_CANNON',
 		techs         = { 'TECH_ADVANCED_POWER_CELLS', 'TECH_NUCLEAR_FUSION' },
 	},
 	-- 2026-12-22 P33，扣款不代表已完成工程。

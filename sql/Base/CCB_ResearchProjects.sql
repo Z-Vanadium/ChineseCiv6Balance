@@ -5,7 +5,7 @@
 --       docs\额外科文面板_研究项目设计.md（15 个项目的内容设计）
 --
 -- 用户 2026-12-15 拍板：次数消耗制 / 本轮只做「高级制导」/ 与「地球卫星 +3」可叠加 /
---   砍掉 ICBM 射程 12→18 / 1500 金随速度自动缩放 / 项目造价 900（联机速 450）/
+--   砍掉 ICBM 射程 12→18 / 1500 金随速度自动缩放 / 项目造价 900（联机速 450，**2026-12-22 已下调为 400 / 联机 200**）/
 --   每玩家一次、任意城市可造 / 接受 AI 拿不到。入口 = 左上角 LaunchBar 常驻按钮 + 非致命窗口。
 --
 -- ★★ 2026-12-15 实机反馈后改的架构（重要）
@@ -64,7 +64,8 @@ VALUES
 	('BUILDING_CCB_RESEARCH_ADV_GUIDANCE',
 	 'LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_NAME',
 	 'LOC_BUILDING_CCB_RESEARCH_ADV_GUIDANCE_DESCRIPTION',
-	 1500,   -- 联机速 750 × GOLD_PURCHASE_MULTIPLIER(2) = 1500 金；标准速 3000 金
+	 750,    -- 2026-12-23 实测修正：引擎 GetPurchaseCost 不乘速度系数，金币 = Cost × GOLD_PURCHASE_MULTIPLIER(2)。
+	         --   本探针 750 → 立项金币 1500（高级制导、铀矿浓缩共用）；原 1500 → 3000 金已下调
 	 1, -1,
 	 0, 'DISTRICT_CITY_CENTER', 0, 0,
 	 0, 0, 0, 0,
@@ -109,7 +110,7 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
 -- 2. 项目本体
 --    UnlocksFromEffect=1 ⇒ 默认不出现，只有挂着上面那条修正器的玩家看得到
 --    MaxPlayerInstances=1 ⇒ 每玩家只能做一次（做完就不再出现）
---    造价 900（联机速 450）= 与 PROJECT_LAUNCH_EARTH_SATELLITE 同价；
+--    造价 400（联机速 200）。2026-12-22 用户调价，原 900（联机 450）；
 --    NO_PROGRESSION_MODEL ⇒ 不随游戏进度涨价（太空竞赛几个项目也是它）
 -- ────────────────────────────────────────────────────────────────
 INSERT INTO Types (Type, Kind) VALUES
@@ -124,7 +125,7 @@ VALUES
 	 'LOC_PROJECT_CCB_ADV_GUIDANCE_NAME',
 	 'LOC_PROJECT_CCB_ADV_GUIDANCE_SHORT_NAME',
 	 'LOC_PROJECT_CCB_ADV_GUIDANCE_DESCRIPTION',
-	 900,
+	 400,
 	 'NO_PROGRESSION_MODEL', 0,
 	 0, 0, 0, 1, 1);
 
@@ -196,7 +197,7 @@ INSERT INTO ProjectCompletionModifiers (ProjectType, ModifierId) VALUES
 -- ============================================================================
 -- 2026-12-18 P31：铀矿浓缩技术（用户定案）
 --   前置：科技 核聚变 `TECH_NUCLEAR_FUSION` + 市政 全球化 `CIVIC_GLOBALIZATION`
---   点数成本：1 点（用户：所有项目统一 1 点）；金价 1500 / 造价 900（沿用高级制导，联机速 450）
+--   点数成本：1 点（用户：所有项目统一 1 点）；金价 1500 / 造价 400（沿用高级制导，联机速 200；2026-12-22 由 900 下调）
 --   完成效果（挂 ProjectCompletionModifiers）：
 --     ① 每座「有已改良铀矿」的城市 **+2 铀/回合**
 --     ② 每座有「机场 BUILDING_AIRPORT」的城市 **+1 铀/回合**
@@ -216,7 +217,7 @@ VALUES
 	 'LOC_PROJECT_CCB_URANIUM_ENRICH_NAME',
 	 'LOC_PROJECT_CCB_URANIUM_ENRICH_SHORT_NAME',
 	 'LOC_PROJECT_CCB_URANIUM_ENRICH_DESCRIPTION',
-	 900,
+	 400,
 	 'NO_PROGRESSION_MODEL', 0,
 	 0, 0, 0, 1, 1);
 

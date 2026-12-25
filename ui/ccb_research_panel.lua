@@ -17,10 +17,11 @@ local PROJECTS = {
 		effect = "LOC_CCB_RESEARCH_EFFECT_URANIUM_ENRICH",
 		techs = { "TECH_NUCLEAR_FUSION" }, civic = "CIVIC_GLOBALIZATION",
 	},
-	-- 2026-12-21 P32
+	-- 2026-12-21 P32；2026-12-23 改用独立价格探针（1000 → 2000 金）
 	{
 		key = "FOUND_PARTICLE_CANNON", project = "PROJECT_CCB_PARTICLE_CANNON",
 		paid = "CCB_PARTICLE_CANNON_PAID", icon = "ICON_TECH_ADVANCED_POWER_CELLS",
+		probe = "BUILDING_CCB_RESEARCH_PARTICLE_CANNON",
 		effect = "LOC_CCB_RESEARCH_EFFECT_PARTICLE_CANNON",
 		techs = { "TECH_ADVANCED_POWER_CELLS", "TECH_NUCLEAR_FUSION" },
 	},
@@ -155,9 +156,9 @@ local function Quote(capital, scale, name)
 	local quote, estimate;
 	if probe then
 		local multiplier = tonumber(GlobalParameters.GOLD_PURCHASE_MULTIPLIER);
-		-- 2026-12-23 联机 P33 探针 1500 实报 3000，未建首都时的估价同样不再折半。
-		local estimateScale = (name == "BUILDING_CCB_RESEARCH_CITY_DEFENSE" and scale == 0.5) and 1 or scale;
-		if multiplier then estimate = math.floor(probe.Cost * estimateScale * multiplier + 0.5); end;
+		-- 2026-12-23 实测修正：引擎 GetPurchaseCost 报建筑购买价时**不乘**游戏速度系数
+		-- （联机速探针 1500 → 实际扣 3000 金），估算要与之一致 ⇒ 不再乘 scale。
+		if multiplier then estimate = math.floor(probe.Cost * multiplier + 0.5); end;
 	end;
 	if capital and probe and GOLD then
 		local ok, value = pcall(function()
