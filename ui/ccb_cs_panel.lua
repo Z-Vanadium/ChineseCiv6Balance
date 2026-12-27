@@ -25,11 +25,38 @@ local function ShowResult(id, csID, command, reason)
 end
 
 ExposedMembers.CCB_CS_ReadFavor = ReadFavor;
-ExposedMembers.CCB_CS_Result = ShowResult;
+-- 2026-12-27 只在本地帧循环读取结果，玩法层不再调用界面函数刷新按钮。
+local m_pending;
+local function Busy()
+	local p = m_pending;
+	if not p then return false; end
+	local reply = ExposedMembers[R.ReplyKey(p.id)];
+	if reply and reply.token == p.token and reply.turn == p.turn and reply.cs == p.cs
+		and reply.command == p.command then
+		m_pending = nil;
+		CCB_Log("回执 " .. p.command .. " 结果=" .. tostring(reply.reason or "OK"));
+		ShowResult(p.id, p.cs, p.command, reply.reason);
+	elseif p.turn ~= Game.GetCurrentGameTurn() or p.id ~= Game.GetLocalPlayer() or m_frames >= p.expires then
+		-- 超时只解锁本地按钮，绝不自动重发、扣款或退款。
+		m_pending = nil;
+		CCB_Log("回执等待结束 " .. p.command);
+	end
+	return m_pending ~= nil;
+end
+
+-- 详情页每十帧刷新一次。切换城邦后不向上一座城邦发令。
+local function StillSelected(target)
+	local view = ContextPtr:LookUpControl("/InGame/CityStates/SingleCityState");
+	local label = ContextPtr:LookUpControl("/InGame/CityStates/CityStateName");
+	local cfg = PlayerConfigurations[target];
+	return view and not view:IsHidden() and label and cfg
+		and label:GetText() == Locale.ToUpper(cfg:GetCivilizationShortDescription());
+end
 
 local function CCB_SendCommand(command, chosen, chooserCS, chooserWorld, chooserTurn)
+	if Busy() then return; end
 	local id, target = Game.GetLocalPlayer(), m_shownCS;
-	if not id or id < 0 or target < 0 then return; end
+	if not id or id < 0 or target < 0 or not StillSelected(target) then return; end
 	local reason, plan = R.Check(id, target, command);
 	if reason then ShowResult(id, target, command, reason); return; end
 	-- 时代在按钮刷新与点击之间变化时，让玩家先看到新价。
@@ -47,10 +74,23 @@ local function CCB_SendCommand(command, chosen, chooserCS, chooserWorld, chooser
 		return;
 	end
 	m_feedback[command] = nil;
-	UI.RequestPlayerOperation(id, PlayerOperations.EXECUTE_SCRIPT, {
-		OnStart = "OnPlayerCommandSetObjectState", ccbCSCommand = command, csPlayerID = target,
-		playerID = id, turn = plan.turn, world = plan.world, priceEra = plan.priceEra, mode = plan.mode, districtType = chosen
-	});
+	local previous = ExposedMembers[R.ReplyKey(id)];
+	local token = m_frames + 1;
+	if previous and previous.token == token then token = token + 1; end
+	m_pending = { id=id, cs=target, command=command, turn=plan.turn, token=token, expires=m_frames+300 };
+	CCB_Log(string.format("发送 %s 玩家=%d 城邦=%d 回合=%d 序号=%d", command, id, target, plan.turn, token));
+	local ok, sent = pcall(function()
+		return UI.RequestPlayerOperation(id, PlayerOperations.EXECUTE_SCRIPT, {
+			OnStart = R.Event, ccbCSCommand = command, csPlayerID = target, token = token,
+			playerID = id, turn = plan.turn, world = plan.world, priceEra = plan.priceEra,
+			mode = plan.mode, districtType = chosen
+		});
+	end);
+	if not ok or sent == false then
+		m_pending = nil;
+		CCB_Log("发送失败 " .. tostring(sent));
+		ShowResult(id, target, command, "STALE");
+	end
 end
 
 local function Choose(name, csID, world, turn)
@@ -211,12 +251,13 @@ local function RefreshButton(btn, command, id, csID)
 		label = label .. "  [ICON_Favor] " .. tostring(plan.cost);
 	end
 	btn:SetText(label);
-	btn:SetDisabled(reason ~= nil);
+	btn:SetDisabled(reason ~= nil or m_pending ~= nil);
 	if cost ~= "" then hint = hint .. "[NEWLINE]" .. cost; end
 	btn:SetToolTipString(hint);
 end
 
 local function CCB_Tick()
+	Busy();
 	local single = ContextPtr:LookUpControl("/InGame/CityStates/SingleCityState");
 	local name = ContextPtr:LookUpControl("/InGame/CityStates/CityStateName");
 	local id = Game.GetLocalPlayer();
@@ -245,10 +286,9 @@ end
 local function Shutdown()
 	LuaEvents.CCB_CSChooser_Pick.Remove(Choose);
 	if ExposedMembers.CCB_CS_ReadFavor == ReadFavor then ExposedMembers.CCB_CS_ReadFavor = nil; end
-	if ExposedMembers.CCB_CS_Result == ShowResult then ExposedMembers.CCB_CS_Result = nil; end
 end
 
 ContextPtr:SetHide(false);
 ContextPtr:SetUpdate(CCB_OnUpdate);
 ContextPtr:SetShutdown(Shutdown);
-CCB_Log("城邦详情页 v3 就绪");
+CCB_Log("城邦详情页 v4 就绪");

@@ -1,6 +1,9 @@
 -- 2026-12-19 CCB。详情页、自选页、玩法层共用，只读取游戏状态。
 CCB_CS_Rules = {};
 local R = CCB_CS_Rules;
+-- 2026-12-27 只使用独立事件。回执仅供 UI 轮询，不写入存档。
+R.Event = "CCB_CityStateIntervention";
+function R.ReplyKey(id) return "CCB_CS_Reply_" .. tostring(id); end
 
 function R.Param(name, default)
 	local value = GlobalParameters and GlobalParameters["CCB_CS_" .. name];
@@ -60,23 +63,27 @@ function R.Choices(id, city)
 	return choices, free and "CUSTOM" or "AUTO";
 end
 
--- GS 的玩法 Player 可能不提供 GetFavor。最后用 UI 的只读接口按发令者编号查游戏状态。
--- 不接收命令参数里的费用、余额或界面本地玩家编号。
-function R.Favor(id)
+-- 2026-12-27 优先由游戏核心读余额。GS 没有对应方法时才调用只读桥。
+-- UI 自身绝不回调，失效读数拒绝执行，不信任命令携带的费用或余额。
+function R.Favor(id, trace)
 	local player = Players[id];
 	if not player then return nil; end
-	if player.GetFavor then
-		local ok, value = pcall(function() return player:GetFavor(); end);
-		if ok and type(value) == "number" then return value; end
+	local function Read(source, fn, self)
+		if not fn then return nil; end
+		if trace then trace("余额读取 " .. source); end
+		local ok, value = pcall(fn, self);
+		if ok and type(value) == "number" and value == value then return value; end
+		return nil;
 	end
+	local amount = Read("Player", player.GetFavor, player);
+	if amount ~= nil then return amount; end
 	local dip = player:GetDiplomacy();
-	if dip and dip.GetFavor then
-		local ok, value = pcall(function() return dip:GetFavor(); end);
-		if ok and type(value) == "number" then return value; end
+	if dip then
+		amount = Read("Diplomacy", dip.GetFavor, dip);
+		if amount ~= nil then return amount; end
 	end
-	if ExposedMembers and ExposedMembers.CCB_CS_ReadFavor then
-		local ok, value = pcall(ExposedMembers.CCB_CS_ReadFavor, id);
-		if ok and type(value) == "number" then return value; end
+	if trace and ExposedMembers then
+		return Read("UI", ExposedMembers.CCB_CS_ReadFavor, id);
 	end
 	return nil;
 end
@@ -97,7 +104,7 @@ end
 
 -- 2026-12-22 无论按钮能否使用，都让界面拿到本次报价。命令执行时重新计算。
 -- 区域和城墙使用世界时代，保留玩家时代对修墙的解锁限制。
-function R.Check(id, csID, command)
+function R.Check(id, csID, command, trace)
 	local actor, cs = Players[id], Players[csID];
 	local plan = { turn = Game.GetCurrentGameTurn(), world = Game.GetEras():GetCurrentEra() };
 	if not actor or not cs or cs:IsMajor() then return "CITY", plan; end
@@ -143,7 +150,7 @@ function R.Check(id, csID, command)
 		plan.choices, plan.mode = R.Choices(csID, plan.cap);
 		if not plan.choices then return plan.mode, plan; end
 	end
-	local favor = R.Favor(id);
+	local favor = R.Favor(id, trace);
 	if favor == nil then return "BALANCE", plan; end
 	if favor < plan.cost then return "FAVOR", plan; end
 	return nil, plan;

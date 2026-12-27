@@ -19,49 +19,18 @@ local function HasBuilding(city, name)
 	return row and city and city:GetBuildings():HasBuilding(row.Index);
 end
 
+-- 2026-12-27 与 bbg_script 一样按建筑 Index 直接授予。绝不推进或结束 AI 的当前生产。
 local function GrantBuilding(city, row)
-	if city == nil or row == nil then return false end
-
-	-- 主方案：进队列 + 立刻完工（探针 S0 已验证这两个 API 在 gameplay 可用）
-	local queue = nil;
-	pcall(function() queue = city:GetBuildQueue(); end );
-	if queue ~= nil then
-		pcall(function() queue:CreateBuilding(row.Index); end );
-		pcall(function() queue:FinishProgress(); end );
-		if HasBuilding(city, row.BuildingType) then
-			Log("城墙已建成（CreateBuilding + FinishProgress）: " .. row.BuildingType);
-			return true;
-		end
-	end
-
-	-- 兜底 1：CreateIncompleteBuilding(hash, plotIndex, 100)
-	local plotIndex = -1;
-	pcall(function()
-		local plot = Map.GetPlot(city:GetX(), city:GetY());
-		if plot ~= nil then plotIndex = plot:GetIndex(); end
-	end );
-	if queue ~= nil and plotIndex >= 0 then
-		pcall(function() queue:CreateIncompleteBuilding(row.Hash, plotIndex, 100); end );
-		if HasBuilding(city, row.BuildingType) then
-			Log("城墙已建成（CreateIncompleteBuilding）: " .. row.BuildingType);
-			return true;
-		end
-	end
-
-	-- 兜底 2：WorldBuilder 直接造（游戏实时库/编辑器脚本里用的那一套）
-	local okWb, wbRes = pcall(function()
-		local cm = WorldBuilder.CityManager();
-		local wbCity = cm:GetCity(city:GetOwner(), city:GetID());
-		if wbCity == nil then return "GetCity=nil" end
-		cm:CreateBuilding(wbCity, row.BuildingType, 100, plotIndex);
-		return "ok";
-	end );
-	if HasBuilding(city, row.BuildingType) then
-		Log("城墙已建成（WorldBuilder）: " .. row.BuildingType);
-		return true;
-	end
-	Log(string.format("⚠ 城墙未能建成：%s（WorldBuilder 返回 %s）", row.BuildingType, tostring(wbRes)));
-	return false;
+	if not city or not row or not row.Index or row.Index < 0 then return false, "BUILD"; end
+	local queue = city:GetBuildQueue();
+	if not queue or not queue.CreateBuilding then return false, "BUILD"; end
+	Log("修墙开始 " .. row.BuildingType);
+	local ok, result = pcall(function() return queue:CreateBuilding(row.Index); end);
+	local built = HasBuilding(city, row.BuildingType);
+	Log("修墙回查 " .. row.BuildingType .. " 完成=" .. tostring(built) .. " 返回=" .. tostring(result));
+	if not ok then Log("修墙接口异常 " .. tostring(result)); end
+	if not built then return false, "BUILD"; end
+	return true;
 end
 
 -- 2026-12-19 按宗主国已完成科技的最高时代选兵，跨时代提前研究也计入。
@@ -101,81 +70,132 @@ local function Nearby(city)
 	return plots;
 end
 
+-- 2026-12-27 两个空位和兵种均先验证，生成前再查。避免创建失败时换接口重复生成。
 local function LandSlot(plot, csID)
 	if plot:GetOwner() ~= csID or plot:IsWater() or plot:IsMountain() or plot:IsImpassable() then return false; end
-	for _, unit in ipairs(Units.GetUnitsInPlot(plot) or {}) do
-		if unit:GetOwner() ~= csID or unit:GetCombat() > 0 then return false; end
-	end
-	return true;
+	if plot.GetUnitCount and plot:GetUnitCount() > 0 then return false; end
+	local units = Units.GetUnitsInPlot(plot);
+	return units == nil or next(units) == nil;
 end
 
-local function DoArmy(id, csID, plan)
-	local era = plan.priceEra; -- 同一份方案决定本次费用和兵种
-	local names = armies[era];
-	if not names then return false, "UNITS"; end
-	local slots = {};
-	for _, p in ipairs(Nearby(plan.cap)) do
-		if LandSlot(p, csID) then table.insert(slots, p); end
+local function PlanArmy(csID, plan)
+	local names = armies[plan.priceEra];
+	if not names or not UnitManager or not UnitManager.InitUnit or not UnitManager.Kill then return "UNITS"; end
+	for _, name in ipairs(names) do
+		local row = GameInfo.Units[name];
+		if not row or not row.Index or row.Index < 0 then return "UNITS"; end
 	end
-	if #slots < 2 then return false, "SLOTS"; end
+	plan.slots = {};
+	for _, plot in ipairs(Nearby(plan.cap)) do
+		if LandSlot(plot, csID) then
+			table.insert(plan.slots, plot);
+			if #plan.slots == 2 then return nil; end
+		end
+	end
+	return "SLOTS";
+end
 
+local function DoArmy(csID, plan)
+	local names = armies[plan.priceEra];
 	local units = Players[csID]:GetUnits();
 	local created = {};
 	local function SpawnPair()
-		local used = {};
 		for i, name in ipairs(names) do
-			local row = GameInfo.Units[name];
-			if not row then return false; end
-			for _, p in ipairs(slots) do
-				if not used[p:GetIndex()] then
-					local ok, _, uid = pcall(function()
-						return WorldBuilder.UnitManager():Create(row.Index, csID, p);
-					end);
-					local unit = ok and uid ~= nil and units:FindID(uid) or nil;
-					-- 沿用旧版第二种创建接口。已经返回 ID 时不重复创建。
-					if not unit and (not ok or uid == nil) and units.Create then
-						local alt, result = pcall(function() return units:Create(row.Index, p); end);
-						if alt and result then unit = result; end
-					end
-					if unit then
-						created[i] = unit;
-						used[p:GetIndex()] = true;
-						unit:SetProperty(PROP_GIFT_UNIT, 1);
-						break
-					end
-				end
-			end
-			if not created[i] then return false; end
+			local p = plan.slots[i];
+			if not LandSlot(p, csID) then return false; end
+			Log(string.format("出兵开始 城邦=%d 序号=%d 类型=%s 地块=%d", csID, i, name, p:GetIndex()));
+			-- 原版 AustraliaScenario.lua 的 Gameplay 入口，指定玩家、兵种和坐标。
+			local unit = UnitManager.InitUnit(csID, name, p:GetX(), p:GetY());
+			if not unit or unit:GetOwner() ~= csID then return false; end
+			local uid = unit:GetID();
+			if not uid or uid < 0 or uid == created[1] then return false; end
+			created[i] = uid;
+			local live = units:FindID(uid);
+			if not live or live:GetType() ~= GameInfo.Units[name].Index
+				or live:GetX() ~= p:GetX() or live:GetY() ~= p:GetY() then return false; end
+			live:SetProperty(PROP_GIFT_UNIT, 1);
+			Log("出兵回查 单位=" .. tostring(uid));
 		end
 		return true;
 	end
 	local ok, done = pcall(SpawnPair);
-	if not ok or not done then
-		for _, unit in ipairs(created) do
-			local removed, err = pcall(function() units:Destroy(unit); end);
-			if not removed then Log("出兵回滚失败 " .. tostring(err)); end
-		end
-		Log("未能完整出兵 " .. tostring(done));
-		return false, "UNITS";
+	if ok and done then return true; end
+	-- 只按本次返回的城邦单位 ID 逆序回滚，删除后不再访问旧句柄。
+	for i = #created, 1, -1 do
+		local uid = created[i];
+		Log("出兵回滚 单位=" .. tostring(uid));
+		local okKill, removed = pcall(function()
+			local unit = units:FindID(uid);
+			if unit and unit:GetOwner() == csID then UnitManager.Kill(unit); end
+			return units:FindID(uid) == nil;
+		end);
+		if not okKill or not removed then Log("出兵回滚失败 " .. tostring(removed)); end
 	end
-	Log(string.format("组建军队 城邦=%d 科技时代=%s 单位=%s,%s", csID, era, names[1], names[2]));
+	Log("未能完整出兵 " .. tostring(done));
+	return false, "UNITS";
+end
+
+-- 2026-12-27 先筛选城邦实际可用的地块。仅最终放置使用已实测的 Gameplay 接口。
+local function CanTry(plot, csID, cap, row)
+	if plot:GetOwner() ~= csID or plot:IsCity() or plot:IsNaturalWonder() then return false; end
+	if plot:IsMountain() or plot:IsImpassable() or plot:GetDistrictType() >= 0 then return false; end
+	if plot.GetWonderType and (plot:GetWonderType() or -1) >= 0 then return false; end
+	if Cities and Cities.GetPlotPurchaseCity then
+		local city = Cities.GetPlotPurchaseCity(plot);
+		if city and (city:GetOwner() ~= csID or city:GetID() ~= cap:GetID()) then return false; end
+	end
+	local res = plot:GetResourceType();
+	if res and res >= 0 then
+		local info = GameInfo.Resources[res];
+		if not info or info.ResourceClassType ~= "RESOURCECLASS_BONUS" then return false; end
+	end
+	local name = row.DistrictType;
+	local harbor = name == "DISTRICT_HARBOR";
+	if plot:IsWater() ~= harbor then return false; end
+	if harbor and not plot:IsLake() and plot:GetTerrainType() ~= GameInfo.Terrains.TERRAIN_COAST.Index then
+		return false;
+	end
+	local aqueduct = name == "DISTRICT_AQUEDUCT";
+	local noCity = name == "DISTRICT_ENCAMPMENT" or row.NoAdjacentCity == true or row.NoAdjacentCity == 1;
+	if not (harbor or aqueduct or noCity) then return true; end
+	local land, byCapital, water = false, false, false;
+	for dir = 0, 5 do
+		local adj = Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), dir);
+		if adj then
+			if noCity and adj:IsCity() then return false; end
+			if not adj:IsWater() then land = true; end
+			if adj:GetX() == cap:GetX() and adj:GetY() == cap:GetY() then
+				byCapital = true;
+			elseif aqueduct then
+				local index = adj:GetFeatureType();
+				local feature = index and index >= 0 and GameInfo.Features[index];
+				if adj:IsMountain() or adj:IsLake() or (feature and feature.FeatureType == "FEATURE_OASIS") then
+					water = true;
+				end
+			end
+		end
+	end
+	if harbor then return land; end
+	-- 河流与市中心是否共用唯一的河边等细则由引擎终审。
+	if aqueduct then return byCapital and (water or plot:IsRiver()); end
 	return true;
 end
 
--- 2026-12-19 只在首都辖地尝试。采用原版 BlackDeathScenario_Support.lua 的
--- gameplay 签名 (city, district.Index, 100, plotIndex)，不走有崩溃记录的生产队列入口。
-local function CanTry(plot, csID, cap, row)
-	if plot:GetOwner() ~= csID or plot:IsCity() or plot:IsNaturalWonder() then return false; end
-	if Cities and Cities.GetPlotPurchaseCity then
-		local owner = Cities.GetPlotPurchaseCity(plot);
-		if owner and owner:GetID() ~= cap:GetID() then return false; end
+local function PlanDistrict(csID, plan)
+	local plots = Nearby(plan.cap);
+	plan.sites = {};
+	for _, name in ipairs(plan.choices) do
+		local row = GameInfo.Districts[name];
+		-- 已开工的同类区域也不重复创建，不接管 AI 的在建项目。
+		if row and row.Index and row.Index >= 0 and not plan.cap:GetDistricts():HasDistrict(row.Index) then
+			local sites = {};
+			for _, plot in ipairs(plots) do
+				if CanTry(plot, csID, plan.cap, row) then table.insert(sites, plot); end
+			end
+			if #sites > 0 then table.insert(plan.sites, {row=row, plots=sites}); end
+		end
 	end
-	local existing = plot:GetDistrictType();
-	if existing >= 0 then return existing == row.Index; end
-	if plot:IsWater() ~= (row.DistrictType == "DISTRICT_HARBOR") then return false; end
-	if plot:IsMountain() or plot:IsImpassable() then return false; end
-	if plot.GetWonderType and (plot:GetWonderType() or -1) >= 0 then return false; end
-	return true;
+	if #plan.sites == 0 then return "SITE"; end
 end
 
 local function PlaceDistrict(csID, cap, row, plots)
@@ -183,19 +203,20 @@ local function PlaceDistrict(csID, cap, row, plots)
 	local tech, civic;
 	local function Try()
 		for _, plot in ipairs(plots) do
+			if cap:GetDistricts():HasDistrict(row.Index) then return false, "BUILD"; end
 			if CanTry(plot, csID, cap, row) then
+				Log(string.format("区域开始 城邦=%d 类型=%s 地块=%d", csID, row.DistrictType, plot:GetIndex()));
 				local ok, status, need = pcall(function()
 					return WorldBuilder.CityManager():CreateDistrict(cap, row.Index, 100, plot:GetIndex());
 				end);
-				if not ok then
-					Log("区域放置接口失败 " .. tostring(status));
-					return false, "BUILD";
-				end
 				if R.Complete(cap, row) then
 					Log(string.format("区域完工 城邦=%d 区域=%s 地块=%d", csID, row.DistrictType, plot:GetIndex()));
 					return true;
 				end
-				if status == true then return false, "BUILD"; end
+				if not ok or status == true then
+					Log("区域放置未确认 " .. tostring(status));
+					return false, "BUILD";
+				end
 				if type(need) == "table" then
 					if (need.NeededPopulation or 0) > cap:GetPopulation() then
 						reason = "POP";
@@ -214,6 +235,7 @@ local function PlaceDistrict(csID, cap, row, plots)
 	if R.Param("GRANT_DISTRICT_PREREQ", 1) ~= 1 then return false, "PREREQ"; end
 	local t = row.PrereqTech and GameInfo.Technologies[row.PrereqTech];
 	local c = row.PrereqCivic and GameInfo.Civics[row.PrereqCivic];
+	Log(string.format("区域前置检查 城邦=%d 类型=%s", csID, row.DistrictType));
 	local pm = WorldBuilder.PlayerManager();
 	if tech and t and tech == t.Index and not HasTech(csID, row.PrereqTech) then
 		pm:SetPlayerHasTech(csID, tech, 100);
@@ -227,10 +249,9 @@ local function PlaceDistrict(csID, cap, row, plots)
 end
 
 local function DoDistrict(csID, plan)
-	local plots = Nearby(plan.cap);
 	local failure = "SITE";
-	for _, name in ipairs(plan.choices) do
-		local ok, why = PlaceDistrict(csID, plan.cap, GameInfo.Districts[name], plots);
+	for _, site in ipairs(plan.sites) do
+		local ok, why = PlaceDistrict(csID, plan.cap, site.row, site.plots);
 		if ok then return true; end
 		if why == "BUILD" then return false, why; end
 		if why ~= "SITE" then failure = why; end
@@ -249,10 +270,10 @@ local function ChangeFavor(player, delta)
 	return true;
 end
 
-local function Execute(id, csID, command, plan)
-	if command == "ARMY" then return DoArmy(id, csID, plan); end
+local function Execute(csID, command, plan)
+	if command == "ARMY" then return DoArmy(csID, plan); end
 	if command == "DISTRICT" then return DoDistrict(csID, plan); end
-	return GrantBuilding(plan.cap, plan.wall), "BUILD";
+	return GrantBuilding(plan.cap, plan.wall);
 end
 
 local function Process(id, csID, command, args)
@@ -262,9 +283,9 @@ local function Process(id, csID, command, args)
 		if candidate == csID then minor = true; break end
 	end
 	if not minor then return "CITY"; end
-	local reason, plan = R.Check(id, csID, command);
+	local reason, plan = R.Check(id, csID, command, Log);
 	if reason then return reason; end
-	-- 2026-12-22 报价时代只用于拒绝过期操作。金额只取玩法层重新生成的方案。
+	if plan.cap:GetOwner() ~= csID then return "CITY"; end
 	if args.priceEra ~= plan.priceEra then return "STALE"; end
 	if command == "DISTRICT" then
 		if args.world ~= plan.world or args.mode ~= plan.mode then return "STALE"; end
@@ -278,18 +299,26 @@ local function Process(id, csID, command, args)
 		elseif args.districtType ~= nil then
 			return "STALE";
 		end
+		reason = PlanDistrict(csID, plan);
+	elseif command == "ARMY" then
+		reason = PlanArmy(csID, plan);
 	end
+	if reason then return reason; end
 
 	local actor, cs = Players[id], Players[csID];
+	Log(string.format("预检通过 %s 计价时代=%s 开始扣费=%d", command, plan.priceEra, plan.cost));
 	if not ChangeFavor(actor, -plan.cost) then return "PAY"; end
-	local ok, done, why = pcall(Execute, id, csID, command, plan);
+	Log("已扣费，开始执行 " .. command);
+	local ok, done, why = pcall(Execute, csID, command, plan);
 	if not ok or not done then
 		if not ok then Log("执行异常 " .. tostring(done)); end
+		Log("开始退款 " .. command);
 		if not ChangeFavor(actor, plan.cost) then return "REFUND"; end
 		Log(string.format("已退款 %s 玩家=%d 城邦=%d 计价时代=%s 费用=%d",
 			command, id, csID, plan.priceEra, plan.cost));
 		return why or "BUILD";
 	end
+	Log("写入冷却 " .. command);
 	if command == "DISTRICT" then
 		cs:SetProperty(R.WorldKey, plan.world);
 	else
@@ -304,18 +333,19 @@ local function OnCCBCSCommand(id, args)
 	local command, csID = args.ccbCSCommand, args.csPlayerID;
 	if command ~= "ARMY" and command ~= "DISTRICT" and command ~= "DEFENSE" then return; end
 	if type(csID) ~= "number" or type(id) ~= "number" or id < 0 or not Players[id] then return; end
+	Log(string.format("收到 %s 玩家=%d 城邦=%d 回合=%s 序号=%s", command, id, csID, tostring(args.turn), tostring(args.token)));
 	local ok, reason = pcall(Process, id, csID, command, args);
 	if not ok then Log("命令异常 " .. tostring(reason)); reason = "BUILD"; end
 	if reason then
 		Log(string.format("拒绝 %s 玩家=%d 城邦=%d 原因=%s", command, id, csID, reason));
 	end
-	-- 仅显示结果，不让本地界面回调决定执行是否成功。
-	if ExposedMembers and ExposedMembers.CCB_CS_Result then
-		pcall(ExposedMembers.CCB_CS_Result, id, csID, command, reason);
+	-- 2026-12-27 不在 GameCore 的操作事件里回调 UI。回执序号只关联界面，不参与规则。
+	if ExposedMembers and type(args.token) == "number" then
+		ExposedMembers[R.ReplyKey(id)] = { command=command, cs=csID, turn=args.turn, token=args.token, reason=reason };
 	end
 end
 
-GameEvents.OnPlayerCommandSetObjectState.Add(OnCCBCSCommand);
+GameEvents.CCB_CityStateIntervention.Add(OnCCBCSCommand);
 
 local function DoUrbanDefensesFor(csPlayerID, pCS, cap)
 	local suz = GetSuzerain(csPlayerID);
@@ -378,5 +408,5 @@ local function OnTurnStarted()
 end
 
 GameEvents.OnGameTurnStarted.Add(OnTurnStarted);
-Log(string.format("城邦干预 v3 就绪 按时代收费 防线=%d 军队=%d 区域=每城邦每世界时代一次",
+Log(string.format("城邦干预 v4 就绪 按时代收费 防线=%d 军队=%d 区域=每城邦每世界时代一次",
 	R.Cooldown.DEFENSE.turns, R.Cooldown.ARMY.turns));
