@@ -85,10 +85,24 @@ UPDATE RandomEvent_Frequencies SET OccurrencesPerGame=0 WHERE RandomEventType='R
 UPDATE RandomEvent_Frequencies SET OccurrencesPerGame=0 WHERE RandomEventType='RANDOM_EVENT_DROUGHT_MAJOR';
 UPDATE RandomEvent_Frequencies SET OccurrencesPerGame=0 WHERE RandomEventType='RANDOM_EVENT_DROUGHT_EXTREME';
 
--- 30/09/24 forest fire can only give production (jungles) or food (woods)
-DELETE FROM RandomEvent_Yields WHERE RandomEventType='RANDOM_EVENT_JUNGLE_FIRE' AND FeatureType='FEATURE_BURNT_JUNGLE';
-DELETE FROM RandomEvent_Yields WHERE RandomEventType='RANDOM_EVENT_FOREST_FIRE' AND FeatureType='FEATURE_BURNT_FOREST';
-UPDATE RandomEvent_Yields SET YieldType='YIELD_FOOD' WHERE RandomEventType='RANDOM_EVENT_FOREST_FIRE' AND FeatureType='FEATURE_FOREST';
+-- 2026-12-27 林火统一按每格每次重生结算 1 点。起火资格在 RandomEvent_Features。
+-- 清理旧版派生目标，避免同一事件多次替换地貌。火场、焦木仅负责过渡，保留原始 Turn。
+DELETE FROM RandomEvent_Yields
+WHERE RandomEventType IN ('RANDOM_EVENT_FOREST_FIRE', 'RANDOM_EVENT_FOREST_FIRE_TRIGGERED')
+  AND FeatureType IN ('FEATURE_CCB_PLANTED_FOREST', 'FEATURE_CCB_POPLAR');
+
+UPDATE RandomEvent_Yields SET Amount=0
+WHERE RandomEventType IN ('RANDOM_EVENT_FOREST_FIRE', 'RANDOM_EVENT_FOREST_FIRE_TRIGGERED',
+                          'RANDOM_EVENT_JUNGLE_FIRE', 'RANDOM_EVENT_JUNGLE_FIRE_TRIGGERED')
+  AND Amount<>0;
+
+-- 主键含 YieldType。若已存在目标键，OR IGNORE 保留该键，其余同阶段行维持零奖励。
+UPDATE OR IGNORE RandomEvent_Yields SET YieldType='YIELD_FOOD', Amount=1, Percentage=100
+WHERE RandomEventType IN ('RANDOM_EVENT_FOREST_FIRE', 'RANDOM_EVENT_FOREST_FIRE_TRIGGERED')
+  AND FeatureType='FEATURE_FOREST';
+UPDATE OR IGNORE RandomEvent_Yields SET YieldType='YIELD_PRODUCTION', Amount=1, Percentage=100
+WHERE RandomEventType IN ('RANDOM_EVENT_JUNGLE_FIRE', 'RANDOM_EVENT_JUNGLE_FIRE_TRIGGERED')
+  AND FeatureType='FEATURE_JUNGLE';
 
 -- 02/12/24 yields from flood reduced by 25%
 UPDATE RandomEvent_Yields SET Percentage=Percentage*.75 WHERE RandomEventType LIKE '%FLOOD%';

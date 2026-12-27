@@ -6,8 +6,20 @@ local function feature(name)
 end
 local forest = feature("FEATURE_FOREST")
 local planted = feature("FEATURE_CCB_PLANTED_FOREST")
+-- 2026-12-27 林火奖励只由数据库结算。缓存上次看到的健康树种，火场期间把来源写进存档。
+local fireKey = "CCB_FIRE_ORIGIN"
+local species, previous = {}, {}
+for _, name in ipairs({"FEATURE_FOREST", "FEATURE_CCB_PLANTED_FOREST", "FEATURE_CCB_POPLAR", "FEATURE_JUNGLE"}) do
+    local id = feature(name)
+    if id then species[id] = name end
+end
 local burning = feature("FEATURE_BURNING_FOREST")
 local burnt = feature("FEATURE_BURNT_FOREST")
+local jungleFire = feature("FEATURE_BURNING_JUNGLE")
+local jungleAsh = feature("FEATURE_BURNT_JUNGLE")
+local function isFire(f)
+    return f ~= nil and (f == burning or f == burnt or f == jungleFire or f == jungleAsh)
+end
 local plantOp = GameInfo.UnitOperations["UNITOPERATION_PLANT_FOREST"]
 local removeOp = GameInfo.UnitOperations["UNITOPERATION_REMOVE_FEATURE"]
 local marker = "CCB_PLANTED_FOREST"  -- 兼容旧档的 1。0 仅用于记住正在燃烧的天然林。
@@ -33,32 +45,75 @@ local function replace(plot, index, target, reason)
     return true
 end
 
+local function poplarSite(plot)
+    if not plot.GetTerrainType or not GameInfo.Terrains then return false end
+    local terrain = GameInfo.Terrains[plot:GetTerrainType()]
+    if not terrain or (terrain.TerrainType ~= "TERRAIN_DESERT" and terrain.TerrainType ~= "TERRAIN_DESERT_HILLS") then
+        return false
+    end
+    -- 与 ccb_poplar_mapgen.lua 使用相同的无资源判断。
+    local ok, resource = pcall(function() return plot:GetResourceType() end)
+    return ok and (resource == nil or resource == -1)
+end
+
+local function originAtFire(plot, index, f, old)
+    if previous[index] then return previous[index] end
+    if old == 1 then return "FEATURE_CCB_PLANTED_FOREST" end
+    if f == jungleFire or f == jungleAsh then return "FEATURE_JUNGLE" end
+    -- 旧档在火场中首次加载，没有火前快照。CCB 三种树林里只有胡杨能长在无资源沙漠。
+    if feature("FEATURE_CCB_POPLAR") and poplarSite(plot) then return "FEATURE_CCB_POPLAR" end
+    return "FEATURE_FOREST"
+end
+
 local function sync(plot, sweep)
     if not plot then return end
     local index = plot:GetIndex()
     if changing[index] then return end
     local f = plot:GetFeatureType()
     local old = plot:GetProperty(marker)
-    if f == burning or f == burnt then
-        -- 火灾跨回合、跨存档。旧档中没有人工林标志的火场按天然林保留。
+    local origin = plot:GetProperty(fireKey)
+    if isFire(f) then
         pending[index] = nil
-        if old ~= 1 then setMarker(plot, old, 0) end
-        tracked[index] = true
-    elseif f == forest or f == planted then
-        local byBuilder = pending[index] ~= nil
-        local artificial = byBuilder or old == 1 or (f == planted and old ~= 0)
-        local target = artificial and planted or forest
-        if f ~= target then
-            local reason = byBuilder and "plant" or (artificial and "regrow-planted" or "regrow-natural")
-            if not replace(plot, index, target, reason) then return end
+        if not origin then
+            origin = originAtFire(plot, index, f, old)
+            plot:SetProperty(fireKey, origin)
         end
-        pending[index] = nil
-        setMarker(plot, old, artificial and 1 or nil)
-        tracked[index] = artificial or nil
+        -- 同一场火的燃烧、焦木与重复事件共用首个来源。
+        previous[index] = origin
+        tracked[index] = true
+        if origin == "FEATURE_FOREST" then setMarker(plot, old, 0) end
+        return
+    end
+
+    local current = species[f]
+    if current then
+        local byBuilder = pending[index] ~= nil and (f == forest or f == planted)
+        local target, reason = f, nil
+        if origin then
+            local saved = feature(origin)
+            if saved and species[saved] and (origin ~= "FEATURE_CCB_POPLAR" or poplarSite(plot)) then
+                target = saved
+                reason = "regrow-" .. origin
+            end
+        elseif f == forest or f == planted then
+            -- 兼容旧档人工林属性，以及植树指令与 FeatureAddedToMap 两种先后次序。
+            local artificial = byBuilder or old == 1 or (f == planted and old ~= 0)
+            target = artificial and planted or forest
+            reason = byBuilder and "plant" or (artificial and "regrow-planted" or "regrow-natural")
+        end
+        if f ~= target and not replace(plot, index, target, reason) then
+            tracked[index] = true
+            return
+        end
+        pending[index], tracked[index] = nil, nil
+        previous[index] = species[target]
+        setMarker(plot, old, target == planted and 1 or nil)
+        if origin then plot:SetProperty(fireKey, nil) end
     elseif sweep then
-        -- 砍伐、清除或建区后清理旧标志。忽略事件中暂时被移除的中间态。
+        -- 砍伐、清除或建区后清理来源。事件里暂时移除的中间态等回合巡检确认。
+        previous[index], tracked[index] = nil, nil
         setMarker(plot, old, nil)
-        tracked[index] = nil
+        if origin then plot:SetProperty(fireKey, nil) end
     end
 end
 
@@ -93,7 +148,8 @@ local function onOperation(playerID, unitID, operation)
         sync(plot, false)
     else
         pending[i] = nil
-        tracked[i] = nil
+        previous[i], tracked[i] = nil, nil
+        if plot:GetProperty(fireKey) then plot:SetProperty(fireKey, nil) end
         setMarker(plot, plot:GetProperty(marker), nil)
     end
 end
@@ -123,7 +179,8 @@ GameEvents.OnGameTurnStarted.Add(function()
         local plot = Map.GetPlotByIndex(i)
         if plot then
             local f = plot:GetFeatureType()
-            if first or tracked[i] or pending[i] or f == planted or f == burning or f == burnt then
+            -- 同步未收到 FeatureAddedToMap 的变化，不给每格每回合写属性。
+            if first or tracked[i] or pending[i] or isFire(f) or previous[i] ~= species[f] then
                 sync(plot, true)
             end
         end
@@ -132,4 +189,4 @@ GameEvents.OnGameTurnStarted.Add(function()
     pending, lastPlots = {}, {}
     first = false
 end)
-print("[CCB-Planted] v2 植树操作识别与灾后来源恢复已加载")
+print("[CCB-Planted] v3 林火单次奖励与树种恢复已加载")

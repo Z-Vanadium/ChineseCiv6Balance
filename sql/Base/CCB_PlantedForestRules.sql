@@ -131,8 +131,11 @@ INSERT INTO RandomEvent_Features (RandomEventType, FeatureType)
 SELECT RandomEventType, 'FEATURE_CCB_PLANTED_FOREST' FROM RandomEvent_Features WHERE FeatureType = 'FEATURE_FOREST';
 
 DELETE FROM RandomEvent_Yields WHERE FeatureType = 'FEATURE_CCB_PLANTED_FOREST';
+-- 2026-12-27 林火只复制起火资格，重生目标和奖励由 new_bbg_disasters.sql 统一处理。
 INSERT INTO RandomEvent_Yields (RandomEventType, YieldType, FeatureType, Percentage, ReplaceFeature, Amount, Turn)
-SELECT RandomEventType, YieldType, 'FEATURE_CCB_PLANTED_FOREST', Percentage, ReplaceFeature, Amount, Turn FROM RandomEvent_Yields WHERE FeatureType = 'FEATURE_FOREST';
+SELECT RandomEventType, YieldType, 'FEATURE_CCB_PLANTED_FOREST', Percentage, ReplaceFeature, Amount, Turn FROM RandomEvent_Yields
+WHERE FeatureType = 'FEATURE_FOREST'
+  AND RandomEventType NOT IN ('RANDOM_EVENT_FOREST_FIRE', 'RANDOM_EVENT_FOREST_FIRE_TRIGGERED');
 
 DELETE FROM Feature_AdjacentFeatures WHERE FeatureTypeAdjacent = 'FEATURE_CCB_PLANTED_FOREST';
 INSERT INTO Feature_AdjacentFeatures (FeatureType, FeatureTypeAdjacent)

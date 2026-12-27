@@ -54,8 +54,11 @@ INSERT OR IGNORE INTO District_RequiredFeatures (DistrictType, FeatureType)
 SELECT DistrictType, 'FEATURE_CCB_POPLAR' FROM District_RequiredFeatures WHERE FeatureType = 'FEATURE_FOREST';
 INSERT OR IGNORE INTO RandomEvent_Features (RandomEventType, FeatureType)
 SELECT RandomEventType, 'FEATURE_CCB_POPLAR' FROM RandomEvent_Features WHERE FeatureType = 'FEATURE_FOREST';
+-- 2026-12-27 林火只复制起火资格，重生目标和奖励由 new_bbg_disasters.sql 统一处理。
 INSERT OR IGNORE INTO RandomEvent_Yields (RandomEventType, YieldType, FeatureType, Percentage, ReplaceFeature, Amount, Turn)
-SELECT RandomEventType, YieldType, 'FEATURE_CCB_POPLAR', Percentage, ReplaceFeature, Amount, Turn FROM RandomEvent_Yields WHERE FeatureType = 'FEATURE_FOREST';
+SELECT RandomEventType, YieldType, 'FEATURE_CCB_POPLAR', Percentage, ReplaceFeature, Amount, Turn FROM RandomEvent_Yields
+WHERE FeatureType = 'FEATURE_FOREST'
+  AND RandomEventType NOT IN ('RANDOM_EVENT_FOREST_FIRE', 'RANDOM_EVENT_FOREST_FIRE_TRIGGERED');
 INSERT OR IGNORE INTO Feature_AdjacentFeatures (FeatureType, FeatureTypeAdjacent)
 SELECT FeatureType, 'FEATURE_CCB_POPLAR' FROM Feature_AdjacentFeatures WHERE FeatureTypeAdjacent = 'FEATURE_FOREST';
 -- 相邻加成表主键是独立 ID → 必须改写，否则被 OR IGNORE 吞掉
@@ -63,12 +66,13 @@ INSERT OR IGNORE INTO Adjacency_YieldChanges (ID, Description, YieldType, YieldC
 SELECT 'CCBPL_' || ID, Description, YieldType, YieldChange, TilesRequired, OtherDistrictAdjacent, AdjacentSeaResource, AdjacentTerrain, 'FEATURE_CCB_POPLAR', AdjacentRiver, AdjacentWonder, AdjacentNaturalWonder, AdjacentImprovement, AdjacentDistrict, PrereqCivic, PrereqTech, ObsoleteCivic, ObsoleteTech, AdjacentResource, AdjacentResourceClass, Self FROM Adjacency_YieldChanges WHERE AdjacentFeature = 'FEATURE_FOREST';
 
 -- ---------------------------------------------------------------------------------------------
--- 灾害补正对齐（照 CCB_PlantedForest.sql 的教训：这里 LoadOrder 11630 晚于灾害规则 11642？——
---   **不是**：11630 < 11642，复制时拿到的还是原版取值，所以同样要显式对齐成 CCB 口径
---   「树林新生补食物 +1 / 持续 6 回合」。一行一特征，引擎按地块当前特征取行，不会叠加。
--- ---------------------------------------------------------------------------------------------
-UPDATE RandomEvent_Yields SET YieldType='YIELD_FOOD', Amount=1, Turn=6
-	WHERE RandomEventType='RANDOM_EVENT_FOREST_FIRE' AND FeatureType='FEATURE_CCB_POPLAR';
+-- 2026-12-27 胡杨沿用树林的火场。只允许燃烧与焦木这两个中间阶段出现在胡杨合法地形。
+-- 普通树林与人工林的地形表不变，重生时由 ccb_planted_forest.lua 恢复胡杨。
+INSERT OR IGNORE INTO Feature_ValidTerrains (FeatureType, TerrainType)
+SELECT f.FeatureType, t.TerrainType
+FROM Features f CROSS JOIN Feature_ValidTerrains t
+WHERE f.FeatureType IN ('FEATURE_BURNING_FOREST', 'FEATURE_BURNT_FOREST')
+  AND t.FeatureType='FEATURE_CCB_POPLAR' AND t.TerrainType IN ('TERRAIN_DESERT', 'TERRAIN_DESERT_HILLS');
 
 -- ---------------------------------------------------------------------------------------------
 -- 规则别名：让「地块是树林」的判定也认胡杨 —— 与人工林共用 CCB_CLASS_TREES 这条类别 tag
