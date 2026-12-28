@@ -79,12 +79,13 @@ print("loaded")
 		if iData ~= iFishingBoat then return end
 
 		local pUnit = UnitManager.GetUnit(iPlayer, iUnit)
+		if not pUnit then return end
 		local iPlotIndex = pUnit:GetProperty(sJahazi_Key)
 
 		if (not iPlotIndex) or (iPlotIndex < 0) then return end
 		local pPlot = Map.GetPlotByIndex(iPlotIndex)
 
-		pPlot:SetProperty(sJahazi_Key, 1)
+		if pPlot then pPlot:SetProperty(sJahazi_Key, 1) end
 	end
 	---------------------------
 	function OnJahaziMoved(iPlayer, iUnit)
@@ -106,6 +107,7 @@ print("loaded")
 	---------------------------
 	function OnImprovementRemovedFromMap(iX, iY, iPlayer)
 		local pPlot = Map.GetPlot(iX, iY)
+		if not pPlot then return end
 		local iProperty = pPlot:GetProperty(sJahazi_Key)
 		if iProperty and iProperty > 0 then
 			pPlot:SetProperty(sJahazi_Key, 0)
