@@ -98,7 +98,7 @@ INSERT INTO TraitModifiers (TraitType, ModifierId) VALUES
 
 -- remove culture from unit production
 -- 30/07/25 gave back to 25% with bbg expanded but starting bronze working
-UPDATE ModifierArguments SET Value=25 WHERE ModifierId='TRAIT_GRANT_CULTURE_UNIT_TRAINED' AND Name='Amount';
+UPDATE ModifierArguments SET Value=25 WHERE ModifierId='TRAIT_GRANT_CULTURE_UNIT_TRAINED' AND Name='UnitProductionPercent';
 UPDATE Modifiers SET OwnerRequirementSetId='BBG_UTILS_PLAYER_HAS_TECH_BRONZE_WORKING' WHERE ModifierId='TRAIT_GRANT_CULTURE_UNIT_TRAINED';
 
 -- reduce king's combat bonus for adj units

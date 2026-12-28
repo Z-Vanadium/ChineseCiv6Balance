@@ -179,7 +179,7 @@ INSERT OR IGNORE INTO RequirementSets(RequirementSetId, RequirementSetType) VALU
 INSERT OR IGNORE INTO RequirementSetRequirements(RequirementSetId, RequirementId) VALUES
     ('PLOT_BREATHTAKING_APPEAL', 'REQUIRES_PLOT_BREATHTAKING_APPEAL');
 INSERT OR IGNORE INTO Requirements(RequirementId, RequirementType) VALUES
-    ('REQUIRES_PLOT_BREATHTAKING_APPEAL', 'REQUIRES_PLOT_BREATHTAKING_APPEAL');
+    ('REQUIRES_PLOT_BREATHTAKING_APPEAL', 'REQUIREMENT_PLOT_IS_APPEAL_BETWEEN');
 INSERT OR IGNORE INTO RequirementArguments(RequirementId, Name, Value) VALUES
     ('REQUIRES_PLOT_BREATHTAKING_APPEAL', 'MinimumAppeal', '4');
 
@@ -378,3 +378,8 @@ INSERT INTO ModifierStrings (ModifierId, Context, Text) VALUES
 	('CCB_GGIFT_MODERN_SPECOPS',           'Summary', 'LOC_CCB_GGIFT_MODERN_SPECOPS'),
 	('CCB_GGIFT_ATOMIC_SPECOPS_CORPS',     'Summary', 'LOC_CCB_GGIFT_ATOMIC_SPECOPS_CORPS'),
 	('CCB_GGIFT_INFORMATION_SPECOPS_ARMY', 'Summary', 'LOC_CCB_GGIFT_INFORMATION_SPECOPS_ARMY');
+
+-- The Information Era naval aura grants an ability, just like earlier admirals.
+UPDATE OR IGNORE ModifierArguments SET Name='AbilityType'
+WHERE ModifierId='GREATPERSON_MOVEMENT_AOE_INFORMATION_SEA'
+  AND Name='ModifierId' AND Value='ABILITY_GREAT_ADMIRAL_MOVEMENT';

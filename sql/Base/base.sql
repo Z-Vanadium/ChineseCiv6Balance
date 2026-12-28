@@ -599,14 +599,6 @@ INSERT INTO Improvement_BonusYieldChanges (Id, ImprovementType, YieldType, Bonus
     (3061, 'IMPROVEMENT_PASTURE', 'YIELD_FOOD', 1, 'TECH_SEASTEADS'),
     (3062, 'IMPROVEMENT_FISHERY', 'YIELD_FOOD', 1, 'TECH_SEASTEADS');
 
--- predictive system: all cities prevent structual damage
-INSERT INTO TechnologyModifiers (TechnologyType, ModifierId) VALUES 
-('TECH_PREDICTIVE_SYSTEMS', 'CCB_PS_DAMAGE_FREE_GIVER');
-INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly, OwnerRequirementSetId, SubjectRequirementSetId) VALUES 
-('CCB_PS_DAMAGE_FREE_GIVER', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER', 0, 0, 0, NULL, NULL);
-INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES 
-('CCB_PS_DAMAGE_FREE_GIVER', 'ModifierId', 'MODIFIER_GOVERNOR_ADJUST_PREVENET_STRUCTURAL_DAMAGE');
-
 -- 2025/12/09 launch earth satellite: all units +3 combat strength
 INSERT INTO ProjectCompletionModifiers (ProjectType, ModifierId) VALUES 
 ('PROJECT_LAUNCH_EARTH_SATELLITE', 'CCB_PROJECT_COMPLETION_STRENGTH_BONUS');
@@ -634,8 +626,6 @@ INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly, Ow
 INSERT INTO ModifierArguments (ModifierId, Name, Type, Value) VALUES 
 ('CCB_GRANT_GOLD_ONCE', 'Amount', 'ScaleByGameSpeed', '6000'), 
 ('CCB_GRANT_GOLD_ONCE', 'YieldType', 'ARGTYPE_IDENTITY', 'YIELD_GOLD');
-
-UPDATE Technologies SET Description='LOC_CCB_TECH_PREDICTIVE_SYSTEMS_DESCRIPTION' WHERE TechnologyType='TECH_PREDICTIVE_SYSTEMS';
 
 -- 2026/05/10: farm +1 prod from each farm with tech replacable part
 UPDATE Adjacency_YieldChanges SET ObsoleteTech=NULL WHERE ID="Farms_MedievalAdjacency";

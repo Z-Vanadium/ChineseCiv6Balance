@@ -302,3 +302,13 @@ INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
     ('BBG_TILE_IS_FISHERY_REQSET', 'BBG_TILE_IS_FISHERY_REQUIREMENT');
 INSERT INTO BuildingModifiers (BuildingType, ModifierId) VALUES
     ('BUILDING_SHIPYARD', 'BBG_SHIPYARD_FISHERY_PRODUCTION');
+
+-- predictive system: all cities prevent structural damage
+INSERT INTO TechnologyModifiers (TechnologyType, ModifierId) VALUES
+('TECH_PREDICTIVE_SYSTEMS', 'CCB_PS_DAMAGE_FREE_GIVER');
+INSERT INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly, OwnerRequirementSetId, SubjectRequirementSetId) VALUES
+('CCB_PS_DAMAGE_FREE_GIVER', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER', 0, 0, 0, NULL, NULL);
+INSERT INTO ModifierArguments (ModifierId, Name, Value) VALUES
+('CCB_PS_DAMAGE_FREE_GIVER', 'ModifierId', 'REINFORCED_INFRASTRUCTURE_PREVENET_STRUCTURAL_DAMAGE');
+
+UPDATE Technologies SET Description='LOC_CCB_TECH_PREDICTIVE_SYSTEMS_DESCRIPTION' WHERE TechnologyType='TECH_PREDICTIVE_SYSTEMS';
