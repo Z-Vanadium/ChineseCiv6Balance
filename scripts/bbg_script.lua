@@ -191,41 +191,32 @@ end
 --	Function
 -- ===========================================================================
 function NoMoreStack()
-	print("No more stack check turn", Game.GetCurrentGameTurn())
-	if ( Game.GetCurrentGameTurn() ~= GameConfiguration.GetStartTurn()) then
-	for i = 0, PlayerManager.GetAliveMajorsCount() - 1 do
-		if (PlayerConfigurations[i]:GetLeaderTypeName() ~= "LEADER_SPECTATOR" and PlayerConfigurations[i]:GetHandicapTypeID() ~= 2021024770) then
-			local pPlayerCulture:table = Players[i]:GetCulture();
-			if next(pPlayerCulture) ==  nil  then
-				print(" forgot to pick a civic")
-			else
-				if pPlayerCulture:GetProgressingCivic() == -1 and pPlayerCulture:GetCultureYield()>0 then
-					print("Player",PlayerConfigurations[i]:GetLeaderTypeName()," forgot to pick a civic")
-					for k = 0, 58 do
-						if (pPlayerCulture:HasCivic(k) == false) then
-							pPlayerCulture:SetProgressingCivic(k)
-							break
-						end	
+	if Game.GetCurrentGameTurn() == GameConfiguration.GetStartTurn() then return end
+	for _, i in ipairs(PlayerManager.GetAliveMajorIDs()) do
+		local config = PlayerConfigurations[i]
+		if config:GetLeaderTypeName() ~= "LEADER_SPECTATOR" and config:GetHandicapTypeID() ~= 2021024770 then
+			local culture = Players[i]:GetCulture()
+			if culture and culture:GetProgressingCivic() == -1 and culture:GetCultureYield() > 0 then
+				for civic in GameInfo.Civics() do
+					local k = civic.Index
+					if not culture:HasCivic(k) and (not culture.CanProgress or culture:CanProgress(k)) then
+						culture:SetProgressingCivic(k)
+						break
 					end
 				end
 			end
-			local pPlayerTechs:table = Players[i]:GetTechs();
-			if next(pPlayerCulture) ==  nil  then
-				print(" forgot to pick a civic")
-			else
-				if pPlayerTechs:GetResearchingTech() == -1 and pPlayerTechs:GetScienceYield()>0 then
-					print("Player",PlayerConfigurations[i]:GetLeaderTypeName()," forgot to pick a tech")
-					for k = 0, 73 do
-						if (pPlayerTechs:HasTech(k) == false) then
-							pPlayerTechs:SetResearchingTech(k)
-							break
-						end	
+			local techs = Players[i]:GetTechs()
+			if techs and techs:GetResearchingTech() == -1 and techs:GetScienceYield() > 0 then
+				for tech in GameInfo.Technologies() do
+					local k = tech.Index
+					if not techs:HasTech(k) and (not techs.CanResearch or techs:CanResearch(k)) then
+						techs:SetResearchingTech(k)
+						break
 					end
 				end
 			end
-		end		
+		end
 	end
-	end	
 end
 
 -- function Initialize()
@@ -344,7 +335,7 @@ function OnGilgaCombatOccurred(attackerPlayerID :number, attackerUnitID :number,
 		
 	for _, iPlayerID in ipairs(PlayerManager.GetAliveMajorIDs()) do
 		local pCheckedPlayer = Players[iPlayerID]
-		if iPlayerID ~= attackerUnitID and iPlayerID ~= defenderPlayerID then
+		if iPlayerID ~= attackerPlayerID and iPlayerID ~= defenderPlayerID then
 			if PlayerConfigurations[iPlayerID]:GetLeaderTypeName() == "LEADER_GILGAMESH" then
 				-- Attacker is allied with Gilgamesh
 				if pDiplomacyAttacker:HasAllied(iPlayerID) == true and pAttackingUnit ~= nil then
@@ -2173,37 +2164,21 @@ function OnGameplaySetCSTrader(iOriginPlayerID, kParameters)
 	if pCity == nil then
 		return
 	end
-	local tCsTraders = pCity:GetProperty("CS_TRADERS")
-	if tCsTraders == nil then
-		tCsTraders = {}
-	end
-	--debug control
-	if tCsTraders~= nil or tCsTraders~={} then
-		for i, iMinorIDs in ipairs(tCsTraders) do
-			print(pCity, "trader to", iMinorIDs)
-		end
-	end
-	if iTargetPlayerID > 0 then
-		print("Adding CS ID to trader list")
-		table.insert(tCsTraders, iTargetPlayerID)
-		--debug lines
-		if tCsTraders~= nil or tCsTraders~={} then
-			for i, iMinorIDs in ipairs(tCsTraders) do
-				print(pCity, "trader to", iMinorIDs)
+	-- The UI reports whether ANY outgoing route to the city-state remains.
+	-- Normalize duplicated destinations from old saves and repeated callbacks.
+	local tCsTraders = pCity:GetProperty("CS_TRADERS") or {}
+	local target = math.abs(iTargetPlayerID)
+	local present = false
+	for i = #tCsTraders, 1, -1 do
+		if tCsTraders[i] == target then
+			if iTargetPlayerID < 0 or present then
+				table.remove(tCsTraders, i)
 			end
+			present = true
 		end
-	elseif iTargetPlayerID<0 then
-		print("Removing CS ID from trader list", 0-iTargetPlayerID)
-		local iRemovePos = IDToPos(tCsTraders, 0-iTargetPlayerID)
-		if iRemovePos~=false then
-			table.remove(tCsTraders, iRemovePos)
-		end
-		--debug lines
-		if tCsTraders~= nil or tCsTraders~={} then
-			for i, iMinorIDs in ipairs(tCsTraders) do
-				print(pCity, "trader to", iMinorIDs)
-			end
-		end
+	end
+	if iTargetPlayerID > 0 and not present then
+		table.insert(tCsTraders, target)
 	end
 	pCity:SetProperty("CS_TRADERS", tCsTraders)
 	Amani_RecalculateCity(pPlayer, pCity)
@@ -3126,7 +3101,7 @@ function BCY_RecalculateMapYield(iX, iY)
 		if nYieldDiff > 0 then
 			pPlot:SetProperty(ExtraYieldPropertyDictionary(i), nYieldDiff + nExtraYield)
 			--print("BCY no RNG: Plot with iX,iY: "..tostring(iX)..","..tostring(iY).." Property set: "..tostring(ExtraYieldPropertyDictionary(i)).." amount: "..tostring(nYieldDiff+nExtraYield))
-			if GameEvents.GameplayFixIncaBug.Count()==0 or PlayerConfiguration[pCity:GetOwner()]:GetCivilizationTypeName()~="CIVILIZATION_INCA" then
+			if GameEvents.GameplayFixIncaBug.Count()==0 or PlayerConfigurations[pCity:GetOwner()]:GetCivilizationTypeName()~="CIVILIZATION_INCA" then
 				--print("Not Inca City or No Inca Special Treatement")
 				for j=1, nYieldDiff do
 					local sModifierStringID = "MODIFIER_CITY_REMOVE_"..tostring(nExtraYield+j).."_"..ExtraYieldPropertyDictionary(i).."_BBG"

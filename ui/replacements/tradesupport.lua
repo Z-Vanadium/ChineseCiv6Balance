@@ -101,38 +101,21 @@ function GetYieldsForRoute(pOriginCity:table, pDestinationCity:table, bReturnDes
 		end
 	end
 
-	-- BBG Corrects Amani owner only trade route bonuses to show on Trader Unit Panel
-
-    local isCityState:boolean = false;
-    local governorsAssignedToCity = pDestinationCity:GetAllAssignedGovernors();
-    -- print(#governorsAssignedToCity);
-    local playerId = Game.GetLocalPlayer();
-    -- print('PlayerId:');
-    -- print(playerID);
-    for i, j in ipairs(governorsAssignedToCity) do
-        if j:GetOwner() == playerId then
-            -- print('CS Amani Governor belongs to player');
-            -- check its a city state
-            for i, pCityState in ipairs(PlayerManager.GetAliveMinors()) do
-		        if pCityState:GetID() == destOwnerID then
-			        isCityState = true;
-			        break;
-		        end
-	        end
-	        -- need this check to make sure its not Ibrahim (Ottoman governor)
-            if j:GetName() == 'LOC_GOVERNOR_THE_AMBASSADOR_NAME' and j:IsEstablished() and isCityState then
-                -- print('Amani fully established, adding Messenger promo yields.')
-                kRouteYields[1] = kRouteYields[1] + 2;
-                kRouteYields[2] = kRouteYields[2] + 2;
-                --[[if j:HasPromotion(DB.MakeHash('GOVERNOR_PROMOTION_AMBASSADOR_FOREIGN_INVESTOR')) then
-                	kRouteYields[1] = kRouteYields[1] + 1;
-                    kRouteYields[2] = kRouteYields[2] + 1;
-                    kRouteYields[3] = kRouteYields[1] + 3;
-                    -- print('Amani Promotion recognised, added Foreign Investor yields to display');
-                end --]]
-            end
-        end
-    end
+	-- The XP2 Amani effect is a flat adjustment to the origin city's yields.
+	-- Do not reveal another player's governors or credit the recipient city.
+	local amaniBonus = false;
+	if not bReturnDestiationYields and originOwnerID == Game.GetLocalPlayer()
+		and GameInfo.Modifiers["CS_AMANI_GIVES_2_FOOD_MODIFIER_BBG"]
+		and pDestinationCity.GetAllAssignedGovernors and Players[destOwnerID]:IsMinor() then
+		local amani = GameInfo.Governors["GOVERNOR_THE_AMBASSADOR"];
+		for _, governor in ipairs(pDestinationCity:GetAllAssignedGovernors() or {}) do
+			if amani and governor:GetOwner() == originOwnerID
+				and governor:GetType() == amani.Index and governor:IsEstablished() then
+				amaniBonus = true;
+				break;
+			end
+		end
+	end
 
 	-- Add the yields together and return the result
 	for yieldIndex=1, #kRouteYields, 1 do
@@ -176,6 +159,15 @@ function GetYieldsForRoute(pOriginCity:table, pDestinationCity:table, bReturnDes
 					kRouteInfo.TooltipText = kRouteInfo.TooltipText .. "[NEWLINE]";
 				end
 				kRouteInfo.TooltipText = kRouteInfo.TooltipText .. Locale.Lookup("LOC_ROUTECHOOSER_YIELD_SOURCE_MULTIPLIERS", valueFromMultiplier, kYieldInfo.IconString, kYieldInfo.Name, multiplierAsPercent);
+			end
+
+			-- This bonus is independent of international trade route multipliers.
+			if amaniBonus and (kYieldInfo.YieldType == "YIELD_FOOD" or kYieldInfo.YieldType == "YIELD_PRODUCTION") then
+				total = total + 2;
+				if kRouteInfo.TooltipText ~= "" then
+					kRouteInfo.TooltipText = kRouteInfo.TooltipText .. "[NEWLINE]";
+				end
+				kRouteInfo.TooltipText = kRouteInfo.TooltipText .. Locale.Lookup("LOC_ROUTECHOOSER_YIELD_SOURCE_BONUSES", 2, kYieldInfo.IconString, kYieldInfo.Name);
 			end
 
 			-- Put the total into routeYields
