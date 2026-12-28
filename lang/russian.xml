@@ -1102,7 +1102,7 @@
 		<Replace Tag="LOC_TRAIT_LEADER_LL_TEKINICH_II_WRATH_OF_VENUS_DESC" Language="ru_RU">
 			<Text>Получает -2 [ICON_STRENGTH] боевой мощи для всех юнитов в радиусе 6 клеток от [ICON_Capital] столицы и +4 [ICON_STRENGTH] боевой мощи за пределом 6 клеток от [ICON_Capital] столицы после вступления в эпоху Античности.[NEWLINE]После получения [ICON_TECHBOOSTED] озарения все ваши юниты восстанавливают +5 очков здоровья и получают +2 очка опыта.</Text>
 		</Replace>
-		<Replace Tag=" LOC_BBG_TE_KINICH_GRANT_ABILITY_NEAR_CITIES_NAME" Language="ru_RU">
+		<Replace Tag="LOC_BBG_TE_KINICH_GRANT_ABILITY_NEAR_CITIES_NAME" Language="ru_RU">
 			<Text>В тени столицы</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_TE_KINICH_GRANT_ABILITY_NEAR_CITIES_DESC" Language="ru_RU">
@@ -1515,9 +1515,6 @@
 		</Replace>
 
 		<!-- == SWAHILI == -->
-		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_NAME" Language="ru_RU">
-            <Text>Суахили</Text>
-        </Replace>
 		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_ADJECTIVE" Language="ru_RU">
 			<Text>Суахили</Text>
 		</Replace>
@@ -1526,9 +1523,6 @@
         </Replace>
 		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_DESCRIPTION_JFD_CIVILIZATION" Language="ru_RU">
 			<Text>Цивилизация Суахили</Text>
-		</Replace>
-		<Replace Tag="LOC_LEADER_SUK_AL_HASAN_NAME" Language="ru_RU">
-			<Text>Аль-Хасан ибн Сулейман</Text>
 		</Replace>
 		<Replace Tag="LOC_LOADING_INFO_LEADER_SUK_AL_HASAN" Language="ru_RU">
 			<Text>Султан Аль-хассан ибн Сулейман, в ваших руках империя рыбаков и торговцев, и благодаря их усилиям, ваши побережья будут изобиловать шумными портами и процветающими городами. Ведите их к великим свершениям из вашего дворца Килвы-Кисивани, и скоро величайшие люди вашего времени будут приходить смотреть на блестящие коралловые города Суахили и воздавать вам дары, великолепный султан. </Text>
@@ -1663,9 +1657,6 @@
 		</Replace>
 		<Replace Tag="LOC_TRAIT_LEADER_SUK_CAPTURE_OF_CHANGAN_DESCRIPTION" Language="ru_RU">
 			<Text>Наземные боевые юниты, созданные в городе с религиозным зданием и военным лагерем, получают [ICON_PROMOTION] бесплатное повышение.</Text>
-		</Replace>
-		<Replace Tag="LOC_LOADING_INFO_LEADER_SUK_TRISONG_DETSEN" Language="ru_RU">
-			<Text>Ты правишь ветреной степью, Трисонг Децен. Ты владыка горных вершин. Пусть колокола звонят в высоких монастырях, где монахи молятся о твоей славе. Пусть земля содрогнётся, когда твои могучие всадники устремятся в бой. Просветлённый властелин, да обретёшь ты мудрость в Дхарме и силу в луке, чтобы Тибет вознёсся в вечность.</Text>
 		</Replace>
 		<!-- Unique district-->
 		<Replace Tag="LOC_DISTRICT_SUK_DZONG_NAME" Language="ru_RU">
@@ -4557,9 +4548,6 @@
 		</Replace>
 
 		<!-- == Reyna == -->
-		<Replace Tag="LOC_GOVERNOR_PROMOTION_MERCHANT_INVESTOR_NAME" Language="ru_RU">
-			<Text>Дилер</Text>
-		</Replace>
 		<Replace Tag="LOC_GOVERNOR_PROMOTION_MERCHANT_LAND_ACQUISITION_DESCRIPTION" Language="ru_RU">
 			<Text>Ускоряет расширение границ в городе. +4 [ICON_Gold] золота в ход за каждый иностранный [ICON_TradeRoute] торговый путь, проходящий через этот город.</Text>
 		</Replace>
@@ -5574,9 +5562,6 @@
 		<Replace Tag="LOC_MOMENT_CATEGORY_INFRASTRUCTURE_BONUS_GOLDEN_AGE" Language="ru_RU">
 			<Text>Монументальность – золотой век:[NEWLINE]Все строители получают +2 [ICON_Movement] ОП. Можно покупать гражданские юниты за очки [ICON_Faith] веры. Поселенцы и строители стоят на 10% дешевле при покупке за очки [ICON_FAITH] веры и [ICON_GOLD] золото.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_DEDICATIONS_CHAPTER_CONTENT_PARA_6" Language="ru_RU">
-			<Text>Монументальность: Каждый построенный специализированный район прибавляет +1 очко к счету эпохи. Если выбрано в начале золотого века: Все строители получают +2 [ICON_Movement] ОП. Можно покупать гражданские юниты за очки [ICON_Faith] веры. Поселенцы и строители стоят на 10% дешевле при покупке за очки [ICON_FAITH] веры и [ICON_GOLD] золото. Античность, Средневековье и Возрождение.</Text>
-		</Replace>
 
 		<!-- == Hic Sunt Dracones - Здесь живут драконы == -->
 
@@ -5857,9 +5842,6 @@
 		</Replace>
 		<Replace Tag="LOC_POLICY_FEUDAL_CONTRACT_DESCRIPTION" Language="ru_RU">
 			<Text>+50% [ICON_Production] производства при подготовке антикавалерийских юнитов, а также разведчиков, юнитов ближнего и дальнего боя Древнего мира, Античности, Средневековья и эпохи Возрождения.</Text>
-		</Replace>
-		<Replace Tag="LOC_POLICY_GRANDE_ARMEE_DESCRIPTION" Language="ru_RU">
-			<Text>+50% [ICON_Production] производства при подготовке антикавалерийских юнитов, а также разведчиков, юнитов ближнего и дальнего боя до Промышленной эры включительно.</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_GRANDE_ARMEE_DESCRIPTION" Language="ru_RU">
 			<Text>+50% [ICON_Production] производства при подготовке антикавалерийских юнитов, а также юнитов ближнего и дальнего боя до Нового времени включительно.</Text>

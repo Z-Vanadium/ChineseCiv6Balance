@@ -1168,7 +1168,7 @@
 		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_PRODUCTION_DESC" Language="fr_FR">
 			<Text>[ICON_PRODUCTION] Production +{1_num} de la part des pyramides nubiennes adjacentes.</Text>
 		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESCS" Language="fr_FR">
+		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESC" Language="fr_FR">
 			<Text>[ICON_GOLD] Or +{1_num} de la part des pyramides nubiennes adjacentes.</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_SCIENCE_DESC" Language="fr_FR">
@@ -1609,7 +1609,7 @@
 		<Replace Tag="LOC_LIME_RECON_ABILITY_DESCRIPTION" Language="fr_FR">
 			<Text>[ICON_STRENGTH] Puissance de combat +5 (Le cœur pas la pierre)</Text>
 		</Replace>
-		<Replace Tag="LOC_ABILITY_LIME_HEART_NOT_STONE_BONUS" Language="en_US">
+		<Replace Tag="LOC_ABILITY_LIME_HEART_NOT_STONE_BONUS" Language="fr_FR">
 			<Text>[ICON_STRENGTH] Puissance de combat +5 (Le cœur pas la pierre)</Text>
 		</Replace>
 		<!-- = Unique unit - Unité unique = --> <!-- BBG expanded -->
@@ -1636,12 +1636,6 @@
 			<Text>Les cases de montagne gagnent des rendements supplémentaires pour chaque quartier dans un rayon de 2 cases :[NEWLINE] • [ICON_FOOD] Nourriture +2 par Centre-ville.[NEWLINE] • [ICON_PRODUCTION] Production +1 par Zone indutrielle.[NEWLINE] • [ICON_GOLD] Or +1 par Port et Plateforme commerciale.[NEWLINE] • [ICON_SCIENCE] Science +1 par Campus.[NEWLINE] • [ICON_CULTURE] Culture +1 par Place du théâtre.[NEWLINE] • [ICON_FAITH] Foi +1 par Lieu saint.[NEWLINE][NEWLINE]Peut acheter les bâtiments des quartiers adjacents à une case de montagne avec de la [ICON_FAITH] Foi.[NEWLINE][NEWLINE][ICON_FAITH] Foi +5% dans les villes avec un [ICON_GOVERNOR] gouverneur pour chaque promotion de ce [ICON_GOVERNOR] gouverneur.[NEWLINE][NEWLINE]Bias : T3 Montagnes (de plaine, de prairie et de toundra).</Text>
 		</Replace>
 		<!-- = Leader ability - Compétence de dirigeant = --> <!-- BBG expanded -->
-		<Replace Tag="LOC_TRAIT_LEADER_SUK_CAPTURE_OF_CHANGAN_NAME" Language="fr_FR">
-			<Text>Bataille de Chang'an</Text>
-		</Replace>
-		<Replace Tag="LOC_TRAIT_LEADER_SUK_CAPTURE_OF_CHANGAN_DESCRIPTION" Language="fr_FR">
-			<Text>Les unités militaires terrestres formées dans une ville possédant un Campement et un bâtiment de culte commencent avec une [ICON_PROMOTION] promotion.</Text>
-		</Replace>
 		<!-- = Unique unit - Unité unique = --> <!-- BBG expanded -->
 		<Replace Tag="LOC_UNIT_SUK_TIBET_RTA_PA_NAME" Language="fr_FR">
 			<Text>Rta Pa</Text>
@@ -2621,20 +2615,12 @@
 		</Replace>
 		
 		<!-- == FIRE IS BORN == --> <!-- BBG expanded -->
-		<Replace Tag="LOC_GOVERNOR_LIME_TEO_OWL_EMISSARY_NAME" Language="fr_FR">
-			<Text>Fire is Born</Text>
-		</Replace>
 		<!-- later
 		<Replace Tag="LOC_GOVERNOR_LIME_TEO_OWL_EMISSARY_DESC" Language="fr_FR">
 			<Text></Text>
 		</Replace>
 		--> 
-		<Replace Tag="LOC_GOVERNOR_LIME_TEO_OWL_EMISSARY_TITLE" Language="fr_FR">
-			<Text>L'Émissaire</Text>
-		</Replace>
-		<Replace Tag="LOC_GOVERNOR_LIME_TEO_OWL_EMISSARY_SHORT_TITLE" Language="fr_FR">
-			<Text>L'Émissaire</Text>
-		</Replace>		
+
 		<Replace Tag="LOC_GOV_PROMO_LIME_TEO_OWL_EMISSARY_ARRIVAL_NAME" Language="fr_FR"> <!-- M0 -->
 			<Text>Arrivée de l'Émissaire</Text>
 		</Replace>
@@ -2947,9 +2933,6 @@
 		<Replace Tag="LOC_IMPROVEMENT_AIRSTRIP_DESCRIPTION" Language="fr_FR">
 			<Text>Débloque la compétence d'ingénieur militaire permettant de construire une piste d'atterrissage.[NEWLINE][NEWLINE]Peut héberger 3 unités aériennes. Ne peut être construite que sur un terrain plat. Attrait pour les cases adjacentes -1.</Text>
 		</Replace>
-		<Replace Tag="LOC_ROUTE_RAILROAD_DESCRIPTION" Language="fr_FR">
-      		<Text>Débloque la compétence d'ingénieur militaire permettant de construire une voie ferrée. Ne consomme pas de charge, mais coûte 1 unité de [ICON_RESOURCE_IRON] Fer. Améliore grandement la vitesse de [ICON_MOVEMENT] déplacement des unités se déplaçant d'une case de chemin de fer à une autre. Les [ICON_TRADEROUTE] routes commerciales qui empruntent des voies ferrées peuvent multiplier [ICON_GOLD] l'Or reçu des quartiers de la ville de destination.</Text>
-    	</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_MOUNTAIN_TUNNEL_DESCRIPTION" Language="fr_FR">
 			<Text>Débloque la compétence d'ingénieur militaire permettant de construire un tunnel de montagne.[NEWLINE][NEWLINE]Fait office de portail de déplacement sur une chaîne de montagnes : les unités entrent dans un portail et ressortent par un autre pour 2 [ICON_MOVEMENT] PM. Les [ICON_TRADEROUTE] routes commerciales qui empruntent des tunnels de montagnes peuvent multiplier [ICON_GOLD] l'Or reçu des [ICON_DISTRICT] quartiers de la ville de destination.[NEWLINE]Ne peut pas être pillée ou supprimée .</Text>
 		</Replace>
@@ -5744,160 +5727,160 @@
 		<Replace Tag="LOC_DIPLO_REJECT_MAKE_DEAL_FROM_AI_LEADER_SUK_AL_HASAN_ANY" Language="fr_FR">
 			<Text>Je ne crois pas pouvoir accepter cela.</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_ACCEPT_MAKE_DEAL_FROM_AI_LEADER_SUK_AL_HASAN_ANY" Language="fr">
+		<Replace Tag="LOC_DIPLO_ACCEPT_MAKE_DEAL_FROM_AI_LEADER_SUK_AL_HASAN_ANY" Language="fr_FR">
 		<Text>Vous êtes un négociateur coriace ! J’accepte !</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_OPEN_BORDERS_FROM_AI_LEADER_SUK_AL_HASAN_ANY" Language="fr">
+		<Replace Tag="LOC_DIPLO_OPEN_BORDERS_FROM_AI_LEADER_SUK_AL_HASAN_ANY" Language="fr_FR">
 			<Text>Allez-vous autoriser nos unités à traverser votre territoire ?</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_ACCEPT_OPEN_BORDERS_FROM_HUMAN_LEADER_SUK_AL_HASAN_ANY" Language="fr">
+		<Replace Tag="LOC_DIPLO_ACCEPT_OPEN_BORDERS_FROM_HUMAN_LEADER_SUK_AL_HASAN_ANY" Language="fr_FR">
 			<Text>Oui, vous pouvez traverser notre pays, à condition qu’il reste le nôtre. Je préférerai toujours le commerce à la guerre.</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_REJECT_OPEN_BORDERS_FROM_HUMAN_LEADER_SUK_AL_HASAN_ANY" Language="fr">
+		<Replace Tag="LOC_DIPLO_REJECT_OPEN_BORDERS_FROM_HUMAN_LEADER_SUK_AL_HASAN_ANY" Language="fr_FR">
 			<Text>Je ne peux pas faire confiance à vos hommes pour maintenir la paix, je dois donc refuser.</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_WARNING_TOO_MANY_TROOPS_NEAR_ME_LEADER_SUK_AL_HASAN_ANY" Language="fr">
+		<Replace Tag="LOC_DIPLO_WARNING_TOO_MANY_TROOPS_NEAR_ME_LEADER_SUK_AL_HASAN_ANY" Language="fr_FR">
 			<Text>J’espère que vos soldats apprécient le paysage. Ou avez-vous des intentions plus sinistres ?</Text>
 		</Replace>
 
 		<!--  Quote and Pedia  -->
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_SUK_AL_HASAN_QUOTE" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_SUK_AL_HASAN_QUOTE" Language="fr_FR">
 			<Text>Lorsque je suis arrivé au pouvoir, j’ai vengé mon père en combattant et en finissant par vaincre les chefs mafieux.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_SUK_AL_HASAN_TITLE" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_SUK_AL_HASAN_TITLE" Language="fr_FR">
 			<Text>Al-Hasan ibn Sulaiman</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_SUK_AL_HASAN_SUBTITLE" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_SUK_AL_HASAN_SUBTITLE" Language="fr_FR">
 			<Text>Sultan de Kilwa</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_CAPSULE_BODY" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_CAPSULE_BODY" Language="fr_FR">
 			<Text>Bien qu’ils ne soient peut-être pas des maîtres de la guerre navale, les Swahilis excellent à prospérer sur la côte. Les compétences d’Al-Hasan renforcent le quartier le plus important des Swahilis : le port.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_DETAILED_BODY" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_DETAILED_BODY" Language="fr_FR">
 			<Text>Contrairement à l’Angleterre, à la Norvège et à l’Espagne, les Swahilis n’ont presque aucun bonus pour renforcer leur puissance maritime. Ce qu’ils ont, cependant, c’est le potentiel d’une base économique forte et polyvalente que les autres puissances maritimes envieraient. Construisez vos villes sur la côte et gardez-les compactes pour maximiser l’utilité de votre capacité unique et de la tombe à piliers. Sous Al-Hasan, vous n’avez pas non plus à vous soucier de l’eau douce : vos ports peuvent servir d’excellent substitut et fournir de la culture en plus ! Si jamais vous manquez de production dans vos villes côtières, formez ou achetez des jahazis et envoyez-les là où ils sont nécessaires. Le plus important est de ne pas négliger votre marine, sinon vos villes pourraient être victimes de pays comme la Norvège.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_1" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_1" Language="fr_FR">
 			<Text>Le sultan al-Hasan ibn Sulaiman, souvent appelé « Abu’l-Mawahib » (« Père des dons »), fut le souverain de la cité-État de Kilwa de 1310 à 1333. Une grande partie de ce que nous savons sur al-Hasan et Kilwa elle-même provient des écrits d’Ibn Battuta, un érudit musulman qui a beaucoup voyagé.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_2" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_2" Language="fr_FR">
 			<Text>Ibn Battuta a enregistré sa visite dans la ville vers 1331 et a fait des commentaires positifs sur la modestie et la religiosité d’al-Hasan. Le sultan al-Hasan ibn Sulaiman était réputé être un homme généreux et intelligent. Il a passé plusieurs années à étudier les sciences (ilm) à La Mecque, où il est devenu « savant et instruit ». Ibn Battuta a été extrêmement impressionné par la générosité du sultan, notant qu’il s’asseyait et mangeait avec des mendiants et qu’il distribuait très généreusement des cadeaux à tous ceux qui venaient lui rendre visite (y compris Ibn Battuta lui-même). C’est en raison de cette générosité qu’al-Hasan a reçu le surnom de « Père des dons ».</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_3" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_3" Language="fr_FR">
 			<Text>Ibn Battuta a également été particulièrement impressionné par l’urbanisme et pensait que c’était la raison du succès de Kilwa sur la côte. Pendant le règne d’al-Hasan, le palais Husuni Kubwa a été construit à Kilwa. Construit à partir de blocs de corail accidentés, appelés moellons de corail, le palais n’est aujourd’hui accessible depuis l’eau que par un escalier usé taillé dans la roche. La ruine présente des éléments swahilis traditionnels, tels qu’une cour de réception à gradins entourée de chambres d’hôtes pour les marchands en visite, ainsi que des éléments empruntés à d’autres palais islamiques, tels qu’une piscine octogonale, une grande salle d’audience et une résidence d’environ 100 pièces. Mais le sultan s’est surestimé dans son ambition : le palais n’a été habité que pendant une courte période avant d’être abandonné inachevé.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_4" Language="fr">
+		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_SUK_AL_HASAN_CHAPTER_HISTORY_PARA_4" Language="fr_FR">
 			<Text>Pendant son règne, le sultan a également fait agrandir considérablement la Grande Mosquée de Kilwa, qui a été construite en pierre de corail et est la plus grande mosquée de ce type. Il a construit une annexe au mur est de la salle de prière nord, qui s’étendait autour de celle-ci pour former une grande cour ouverte. Un couloir voûté en berceau très étroit, composé de 30 travées avec des dalles de corail taillées et soutenu par des piliers de corail, s’étendait directement vers le sud. Cette annexe fait légèrement saillie vers l’est, formant une aile qui s’écarte du plan orthogonal par ailleurs. Dans l’espace où le mur s’élargit, il y avait deux petites pièces irrégulières, précédées d’une petite antichambre avec un bassin rempli de galets de quartz lisses, une pierre de massage des pieds en grès et un banc. Derrière ce petit groupe de pièces se trouve une pièce légèrement plus grande, simplement voûtée. Cette longue pièce mène à une pièce carrée de quatre mètres de diamètre qui soutient le grand dôme. Ce dôme, mentionné dans la chronique de Kilwa, est considéré comme le premier véritable dôme de la côte est de l’Afrique. Il était soutenu par des écoinçons et décoré de dalles de corail taillées. Après sa visite en 1331, Ibn Battuta a loué la splendeur du dôme, qui est resté le plus grand dôme de la côte est-africaine jusqu’au XIXe siècle.</Text>
 		</Replace>
 
 		<!-- = Suk_Al_Hasan_InGame = -->
 		<!--  Cities  -->
-		<Replace Tag="LOC_CITY_NAME_SUK_SWAHILI_KILWA_KISIWANI" Language="fr">
+		<Replace Tag="LOC_CITY_NAME_SUK_SWAHILI_KILWA_KISIWANI" Language="fr_FR">
 			<Text>Kilwa</Text>
 		</Replace>
 
 		<!--  Named Places  -->
-		<Replace Tag="LOC_NAMED_RIVER_RUVUMA_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_RIVER_RUVUMA_NAME" Language="fr_FR">
 			<Text>Ruvuma</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_RIVER_RUFIJI_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_RIVER_RUFIJI_NAME" Language="fr_FR">
 			<Text>Rufiji</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_RIVER_TANA_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_RIVER_TANA_NAME" Language="fr_FR">
 			<Text>Tana</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_RIVER_PANGANI_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_RIVER_PANGANI_NAME" Language="fr_FR">
 			<Text>Pangani</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_RIVER_SHEBELLE_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_RIVER_SHEBELLE_NAME" Language="fr_FR">
 			<Text>Chébéli</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_MOUNTAIN_USAMBARA_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_MOUNTAIN_USAMBARA_NAME" Language="fr_FR">
 			<Text>Monts Usambara</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_MOUNTAIN_NGURU_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_MOUNTAIN_NGURU_NAME" Language="fr_FR">
 			<Text>Monts Nguru</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_MOUNTAIN_ULUGURU_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_MOUNTAIN_ULUGURU_NAME" Language="fr_FR">
 			<Text>Monts Uluguru</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_VOLCANO_KARTHALA_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_VOLCANO_KARTHALA_NAME" Language="fr_FR">
 			<Text>Mont Karthala</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_LAKE_MALAWI_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_LAKE_MALAWI_NAME" Language="fr_FR">
 			<Text>Lac Malawi</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_SOMALI_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_SOMALI_NAME" Language="fr_FR">
 			<Text>Mer de Somalie</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_OF_ZANJ_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_OF_ZANJ_NAME" Language="fr_FR">
 			<Text>Mer de Zanj</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_MENAI_BAY_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_MENAI_BAY_NAME" Language="fr_FR">
 			<Text>Baie de Menai</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_CHAKE_CHAKE_BAY_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_CHAKE_CHAKE_BAY_NAME" Language="fr_FR">
 			<Text>Baie de Chake-Chake</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_CHWAKA_BAY_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_CHWAKA_BAY_NAME" Language="fr_FR">
 			<Text>Baie de Chwaka</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_MANZA_BAY_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_MANZA_BAY_NAME" Language="fr_FR">
 			<Text>Baie de Manza</Text>
 		</Replace>
-		<Replace Tag="LOC_NAMED_SEA_WINAM_GULF_NAME" Language="fr">
+		<Replace Tag="LOC_NAMED_SEA_WINAM_GULF_NAME" Language="fr_FR">
 			<Text>Golfe de Winam</Text>
 		</Replace>
 		
 		<!--  Pedia  -->
 		<!--  Info  -->
-		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_LOCATION" Language="fr">
+		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_LOCATION" Language="fr_FR">
 			<Text>Afrique</Text>
 		</Replace>
-		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_SIZE" Language="fr">
+		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_SIZE" Language="fr_FR">
 			<Text>Superficie estimée : 1 104 300 kilomètres carrés</Text>
 		</Replace>
-		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_POPULATION" Language="fr">
+		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_POPULATION" Language="fr_FR">
 			<Text>99,4 millions (estimation pour 2015)</Text>
 		</Replace>
-		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_CAPITAL" Language="fr">
+		<Replace Tag="LOC_CIVINFO_SUK_SWAHILI_CAPITAL" Language="fr_FR">
 			<Text>Pas d’État unifié avec une capitale, mais les villes les plus importantes sont Kilwa, Malindi, Mombasa, Pate, Sofala et Zanzibar.</Text>
 		</Replace>
 
 		<!--  Pedia  -->
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_1" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_1" Language="fr_FR">
 			<Text>Les sites médiévaux le long de la côte swahilie représentent une tradition culturelle unique avec diverses traditions locales qui remontent au IXe siècle et qui auraient évolué vers la culture swahilie moderne. Actuellement, 173 établissements qui ont prospéré du IXe au XVIIe siècle le long de la côte swahilie et des îles voisines ont été identifiés, notamment les sites de Kilwa, Malindi, Gedi, Pate, les Comores et Zanzibar.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_2" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_2" Language="fr_FR">
 			<Text>Wa-Swahili, ou « habitants de la côte », désigne les habitants de la côte est-africaine et représente avant tout une culture avec une langue commune, le kiswahili, et la même religion, l’islam. Les géographes arabo-persans désignaient les habitants de la côte est-africaine sous le nom de Zanj. Au début du XIXe siècle, le terme « Swahili » est apparu pour la première fois lorsque les colons ont tenté de classer et de distinguer les différents groupes de population d’Afrique. Les Swahilis se désignent eux-mêmes comme tels depuis l’époque coloniale, mais ils diffèrent selon la région, l’île ou le lieu d’origine. Malgré certaines similitudes, l’identité swahilie reste diversifiée et englobe des populations d’origines différentes, à la fois couchitiques et bantoues.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_3" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_3" Language="fr_FR">
 			<Text>Au début du premier millénaire de notre ère, la découverte des vents de mousson et des possibilités de les utiliser a déclenché une révolution nautique qui a permis de grandes traversées vers l’Inde et Ceylan. À partir du IXe siècle, les géographes musulmans mentionnent des relations commerciales régulières avec l’Afrique de l’Est, Zanzibar, Pemba et Sofala. Ces sources indiquent qu’il existait déjà d’importantes routes maritimes entre l’Asie et l’Afrique au IXe siècle.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_4" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_4" Language="fr_FR">
 			<Text>À la suite de cet essor commercial, la transition du XIe au XIIe siècle a été une période de changement. À cette époque, un certain nombre de centres urbains ont vu le jour en Afrique de l’Est, de même que l’architecture en pierre, qui était utilisée pour les bâtiments publics, les mosquées et les murs d’enceinte. Les cités-États swahilies ont été fondées. Au XIIIe siècle, un nouvel équilibre des pouvoirs s’était développé. La côte swahilie était divisée en plusieurs sultanats indépendants, dont Kilwa, Mombasa, Malindi, Pate et Mogadiscio.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_5" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_5" Language="fr_FR">
 			<Text>Kilwa était considérée comme l’une des plus belles villes du monde, avec des maisons en pierre recouvertes de feuilles de palmier ou de makuti ; seules certaines mosquées et le palais avaient des toits plats durs. Du XIVe au XVe siècle, Kilwa a conservé le monopole de l’or et a fait le commerce de l’or de Yufi, qui se trouvait à un mois de marche de la côte. Sofala, un vassal de la ville de Kilwa, entretenait des relations commerciales avec le royaume shona du Grand Zimbabwe ; l’ascension du Grand Zimbabwe était étroitement liée au commerce de l’or avec les peuples islamisés.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_6" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_6" Language="fr_FR">
 			<Text>L’arrivée de l’explorateur portugais Vasco da Gama en 1498 a marqué le début d’une nouvelle ère de domination étrangère sur la côte swahilie. Dans le but de contrôler économiquement et de christianiser la côte swahilie, les Portugais ont d’abord attaqué Kilwa en 1505, puis d’autres villes. Cependant, en raison de la résistance des Swahilis, les Portugais n’ont jamais réussi à établir leur contrôle économique. Vers la fin du XVIIe siècle, la domination portugaise sur la côte swahilie a commencé à s’estomper. Avec l’aide des Arabes omanais, la présence portugaise a été complètement éliminée en 1729. La côte swahilie a finalement fait partie du sultanat d’Oman. Le commerce s’est rétabli, mais n’a plus jamais atteint le niveau du passé.</Text>
 		</Replace>
-		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_7" Language="fr">
+		<Replace Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_SUK_SWAHILI_CHAPTER_HISTORY_PARA_7" Language="fr_FR">
 			<Text>La civilisation swahilie se trouve à la périphérie du monde musulman et africain, ce qui a conduit au développement d’une culture côtière unique basée sur le commerce. En fait, sa position périphérique est liée à notre vision de l’océan Indien, qui sépare l’Afrique, l’Arabie et l’Asie. Mais l’océan établit également un lien entre ces cultures très différentes : les Swahilis sont donc des acteurs dynamiques, égaux aux marchands arabes, persans et indiens. L’archéologie swahilie se situe à l’intersection de l’archéologie islamique et de l’archéologie africaine.</Text>
 		</Replace>
 
 		<!-- = Suk_Al_Hasan_ConfigText = -->
 		<!--  Swahili  -->
-		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_NAME" Language="fr">
+		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_NAME" Language="fr_FR">
 			<Text>Swahili</Text>
 		</Replace>
-		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_DESCRIPTION" Language="fr">
+		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_DESCRIPTION" Language="fr_FR">
 			<Text>Empire swahili</Text>
 		</Replace>
-		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_ADJECTIVE" Language="fr">
+		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_ADJECTIVE" Language="fr_FR">
 			<Text>Swahili</Text>
 		</Replace>
-		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_DESCRIPTION_JFD_CIVILIZATION" Language="fr">
+		<Replace Tag="LOC_CIVILIZATION_SUK_SWAHILI_DESCRIPTION_JFD_CIVILIZATION" Language="fr_FR">
 			<Text>Civilisation swahilie</Text>
 		</Replace>
 
@@ -5959,7 +5942,7 @@
 			<Text>Cette unité de soutien naval [ICON_UNIT] de l’Antiquité est unique aux Swahilis et est débloquée après avoir recherché la technologie "Voile" :[NEWLINE][NEWLINE]• 3 [ICON_MOVEMENT] Mouvement.[NEWLINE]• 2 [ICON_VISSECRET] Vue.[NEWLINE]• 2 [ICON_CHARGES] Charges.[NEWLINE]• Peut construire l’amélioration "Bateaux de pêche" en consommant une [ICON_CHARGES] Charge.[NEWLINE]• +3 [ICON_GOLD] Or pour les "Bateaux de pêche" construits par Jahazi.[NEWLINE]• Les unités [ICON_UNIT] embarquées dans un rayon de 2 cases du "Jahazi" reçoivent +1 [ICON_MOVEMENT] Mouvement et ignorent la réduction du [ICON_MOVEMENT] Mouvement due aux caractéristiques du terrain.[NEWLINE]• Peut être capturé.[NEWLINE][NEWLINE]Coût de base :[NEWLINE]40 [ICON_PRODUCTION] Production, 160 [ICON_GOLD] Or.[NEWLINE]1 [ICON_GOLD] Coût d’entretien en or.</Text>
 		</Replace> -->
 		
-		<Replace Tag="LOC_PEDIA_UNITS_PAGE_UNIT_SUK_JAHAZI_CHAPTER_HISTORY_PARA_1" Language="fr">
+		<Replace Tag="LOC_PEDIA_UNITS_PAGE_UNIT_SUK_JAHAZI_CHAPTER_HISTORY_PARA_1" Language="fr_FR">
 			<Text>Le plus grand voilier traditionnel largement utilisé au large des côtes d’Afrique de l’Est est le jahazi, qui mesure jusqu’à 20 mètres de long et dont les grandes voiles gonflées sont un spectacle caractéristique au large de Zanzibar et d’autres ports traditionnels. D’une capacité d’environ 100 passagers, le jahazi est principalement utilisé pour le transport de marchandises et de passagers sur des distances relativement longues ou en haute mer, par exemple entre Dar es-Salaam et Zanzibar. Hormis des modifications mineures à l’époque portugaise et omanaise, la conception du jahazi moderne est largement identique à celle des navires similaires utilisés au Moyen Âge et avant. Le nom jahazi est généralement utilisé pour les bateaux avec une proue tronquée et une poupe carrée qui sont construits à Zanzibar et dans les parties continentales voisines.</Text>
 		</Replace>
 		
@@ -5984,14 +5967,14 @@
 			<Text>Ce [ICON_BUILDINGS] bâtiment de l’Antiquité est unique aux Swahilis, peut être construit dès le premier [ICON_TURN] tour et remplace le "Monument" :[NEWLINE][NEWLINE]• +1 [ICON_CULTURE] Culture.[NEWLINE]• +1 [ICON_PRESSUREUP] Loyauté par [ICON_TURN] tour.[NEWLINE]• +1 [ICON_CULTURE] Culture si cette ville est loyale à 100 % [ICON_PRESSUREUP].[NEWLINE]• Les [ICON_TRADEROUTE] routes commerciales internationales sortantes de cette ville accordent +2 [ICON_GOLD] Or et +1 [ICON_SCIENCE] Science par 2 [ICON_DISTRICT] quartiers dans un rayon de 2 cases du [ICON_DISTRICT_CITY_CENTER] centre-ville (jusqu’à un maximum de 6 [ICON_DISTRICT] quartiers, pas de [ICON_DISTRICT_CITY_CENTER] centre-ville, pas de [ICON_DISTRICT_WONDER] merveilles).[NEWLINE][NEWLINE]Coûts de base [ICON_PRODUCTION] [ICON_GOLD] réduits.</Text>
 		</Replace> -->
 		
-		<Replace Tag="LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SUK_PILLAR_TOMB_CHAPTER_HISTORY_PARA_1" Language="fr">
+		<Replace Tag="LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SUK_PILLAR_TOMB_CHAPTER_HISTORY_PARA_1" Language="fr_FR">
 			<Text>L’une des formes architecturales les plus frappantes et les plus énigmatiques associées aux Swahilis était les tombes. Les vestiges de tombes monumentales se trouvent encore dans les régions côtières et marquent de nombreux centres de la vie swahilie disparus depuis longtemps. Les tombes les plus simples étaient des enceintes rectangulaires délimitées par quatre murs bas, qui variaient en taille et en étendue. La caractéristique la plus frappante et la plus inhabituelle de nombreuses tombes médiévales des Swahilis était l’ajout d’une haute structure en forme de colonne, qui formait un type de bâtiment caractéristique le long de la côte est-africaine, appelé tombes à piliers. Ces piliers existent dans de nombreuses tailles et formes, de rondes, carrées, polyvalentes ou cannelées à différentes hauteurs. Ces piliers, et parfois aussi des parties des murs d’enceinte environnants, étaient souvent décorés de bols en porcelaine ou en céramique émaillée encastrés, importés d’Arabie du Sud, de Perse et même de Chine, qui formaient une touche de couleur qui contrastait avec les surfaces de plâtre d’un blanc éclatant et créaient une tradition décorative distinctive unique à la côte est-africaine médiévale.</Text>
 		</Replace>
 		
 		
 		<!--  Al-Hasan ibn Sulaiman  -->
 		
-		<Replace Tag="LOC_LEADER_SUK_AL_HASAN_NAME" Language="fr">
+		<Replace Tag="LOC_LEADER_SUK_AL_HASAN_NAME" Language="fr_FR">
 			<Text>Al-Hasan ibn Sulaiman</Text>
 		</Replace>
 		
@@ -6877,9 +6860,6 @@
 		<Replace Tag="LOC_DIPLO_KUDO_EXIT_LEADER_LIME_TEO_OWL_ANY" Language="fr_FR">
 			<Text>Vous vous occupez de la politique des mortels. Cela ne me déstabilise pas.</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LIME_TEO_OWL_ANY" Language="fr_FR">
-			<Text>(Vous avez le pouvoir et vous êtes prêt à l'utiliser.)</Text>
-		</Replace>
 		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LIME_TEO_OWL_CS_ATTACK_OR_COMPETE_NEG" Language="fr_FR">
 			<Text>Spearthrower Owl déteste ceux qui s'immiscent dans les affaires des cités-états.</Text>
 		</Replace>
@@ -7133,9 +7113,6 @@
 		<!-- 31. AGENDA_TECHNOPHILE: Favors Science development. Dislikes civs who are behind technologically. -->
 		<Replace Tag="LOC_DIPLO_KUDO_LEADER_LIME_TEO_OWL_REASON_AGENDA_TECHNOPHILE" Language="fr_FR">
 			<Text>Vos prêtres en savent autant que les miens, et c'est pourquoi votre pays prospère. Il est évident que les dieux vous sont favorables.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_WARNING_LEADER_LIME_TEO_OWL_REASON_AGENDA_TECHNOPHILE" Language="fr_FR">
-			<Text>Votre stupidité et votre arriération ne m'offensent pas. Au contraire, vous m'avez donné une chance !</Text>
 		</Replace>
 		
 		<!-- 32. AGENDA_TURTLER: Wants to stay safe from conquest. Dislike those who have conquered other players' original capitals. -->
@@ -7561,65 +7538,10 @@
 
 		<!-- Te' K'inich II -->
 		<!-- Leader -->
-		<Replace Tag="LOC_LEADER_LL_TEKINICH_II_NAME" Language="fr_FR">
-			<Text>Te' K'inich II</Text>
-		</Replace>
-		<Replace Tag="LOC_LOADING_INFO_LEADER_LL_TEKINICH_II" Language="fr_FR">
-			<Text>Les étoiles sont favorables, Te' K'inich II., parfait pour ton règne. Profite des occasions qui se présentent et frappe les cités rivales au bon moment. Réclame le butin de guerre de tes conquêtes afin que ton royaume devienne plus fort et plus grand. Vois comment les dieux eux-mêmes te récompensent pour avoir fait prospérer ton royaume ! Savoure la gloire des dieux, Yajaw, car ton heure est venue.</Text>
-		</Replace>		
+
 		<!-- Pedia -->	
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_QUOTE" Language="fr_FR">
-			<Text>PUIS vint aussi la destruction des peuples. Ils furent ainsi emmenés.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LL_TEKINICH_II_TITLE" Language="fr_FR">
-			<Text>Te' K'inich II</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LL_TEKINICH_II_SUBTITLE" Language="fr_FR">
-			<Text>Ajaw d’Oxhuitzá</Text>
-		</Replace>	
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_CHAPTER_CAPSULE_BODY" Language="fr_FR">
-			<Text>Te' K'inich II s’appuie sur le jeu scientifique maya et se concentre sur les conquêtes. Tenez les ennemis éloignés de votre capitale, car cela rend vos troupes humbles et faibles. Vous devriez donc construire des villes comme remparts autour de votre capitale, ou porter la bataille chez l’ennemi, car alors vos troupes sont courageuses et fortes. La guérison et l’expérience sont gagnées par vos troupes en accomplissant des tâches qui vous rapprochent du progrès technologique. Si vous choisissez le bon moment, vous ne devriez pas perdre beaucoup de batailles, car le progrès technologique mène vos troupes à la victoire.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_CHAPTER_DETAILED_BODY" Language="fr_FR">
-			<Text>Les Mayas sont bien sûr une civilisation hautement scientifique et orientée vers la croissance – en utilisant leurs capacités de base, une civilisation prospère et technologiquement avancée se forme. Mais où est le plaisir ? Te' K'inich II introduit la conquête – ses troupes gagnent du courage et donc une force de combat supplémentaire en dehors du territoire de leur capitale, car c’est ainsi qu’elles obtiennent gloire et honneur. Malheureusement, la force de combat de vos troupes diminue par excès d’humilité quand elles doivent combattre autour de votre capitale. Personne ne doit s’approcher d’elles si près et vous humilier ainsi. Partez à la conquête et montrez que vous êtes militairement et technologiquement supérieurs. Obtenez toujours des Eurekas, peu importe comment, pour guérir vos troupes et les rendre plus expérimentées afin qu’elles survivent aux batailles et deviennent plus avancées que toutes les autres. Ou construisez beaucoup de villes autour de votre capitale et défendez-la, tout en vous concentrant sur la victoire technologique.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_CHAPTER_HISTORY_PARA_1" Language="fr_FR">
-			<Text>Yajaw Te' K'inich II, connu comme Lord Water et dans la science aussi désigné comme le souverain III, fut roi de l’État maya de Caracol dans l’actuel Belize. Il était le fils du roi K'an I et de la dame K'al K'inich et fut nommé d’après son grand-père paternel et le prédécesseur de son père, Yajaw Te' K'inich I. Son règne dura de 553 à 593 après J.-C.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_CHAPTER_HISTORY_PARA_2" Language="fr_FR">
-			<Text>La région autour de Caracol était déjà peuplée en 1200 av. J.-C., mais la colonisation de l’épicentre ne débuta pas avant 650 av. J.-C. et dura au plus tard jusqu’en 950 apr. J.-C. Durant la période classique ancienne, entre 250 et 550 apr. J.-C., Caracol était intégré à de vastes réseaux commerciaux et à des systèmes idéologiques de la basse terre, ce qui conduisit à une économie régionale unifiée. Caracol fut officiellement fondée en 331 apr. J.-C. par Te' K'ab Chaak. Caracol était d’abord un État vassal de la puissante cité de Tikal, mais l’influence de Tikal diminua au milieu du VIe siècle, si bien qu’elle perdit le contrôle de Naranjo, située à mi-chemin entre les deux cités.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_CHAPTER_HISTORY_PARA_3" Language="fr_FR">
-			<Text>Te' K'inich II monta sur le trône en 553 apr. J.-C. sous la protection de Lord Double Bird de Tikal, ou Wak Chan K'awiil. En 556 apr. J.-C., Tikal mena une guerre Ch'ak, ou guerre de la hache, et battit Caracol. En réponse, Te' K'inich II mena en 562 la première guerre stellaire connue et vainquit Wak Chan K'awiil.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_LL_TEKINICH_II_CHAPTER_HISTORY_PARA_4" Language="fr_FR">
-			<Text>Cette guerre stellaire particulière causa la pause archéologique et épigraphique observée à Tikal durant la période classique moyenne, où la population de Tikal diminua, la construction de monuments cessa et certains monuments sur la Grande Place furent détruits. Cette pause de 120 ans coïncida avec une augmentation de la population et des constructions monumentales à Caracol, rendant cette ville plus prospère et unifiée. Tikal adopta alors des traits culturels de Caracol, même dans la reprise de la construction de monuments qui imitait le style de Caracol. Te' K'inich II céda son trône à son fils aîné, Knot Ajaw.</Text>
-		</Replace>
+
 		<!-- Historical Agenda -->
-		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LL_TEKINICH_II_MOD_AGENDA_LIME_TE_KINICH_LIKES" Language="fr_FR">
-			<Text>Te' K'inich II considère que votre empire est assez grand pour mériter le respect.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_KUDO_EXIT_LEADER_LL_TEKINICH_II_ANY" Language="fr_FR">
-			<Text>Ton royaume est manifestement béni par de riches récoltes et de bons augures. Il serait insensé d’agir contre toi.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LL_TEKINICH_II_ANY" Language="fr_FR">
-			<Text>(Vous avez une grande population.)</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LL_TEKINICH_II_MOD_AGENDA_LIME_TE_KINICH_HATES" Language="fr_FR">
-			<Text>Te' K'inich II considère que votre empire est faiblement peuplé et donc faible.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_WARNING_EXIT_LEADER_LL_TEKINICH_II_ANY" Language="fr_FR">
-			<Text>Mes prêtres se demandent pourquoi Oxhuitzá devrait reconnaître tes caprices. Je n’en vois aucune raison.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LL_TEKINICH_II_MOD_ANY" Language="fr_FR">
-			<Text>(Votre population est plus petite que la sienne.)</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_KUDO_LEADER_LL_TEKINICH_II_AGENDA_MODIFIER_NOT_COMPETING_MINORS" Language="fr_FR">
-			<Text>Tu n’as pas attaqué mes vassaux. Je ne peux pas en dire autant des autres.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_WARNING_LEADER_LL_TEKINICH_II_REASON_AGENDA_MODIFIER_COMPETING_MINORS" Language="fr_FR">
-			<Text>Ces cités-États doivent servir le meilleur souverain. Il est évident de qui il s’agit.</Text>
-		</Replace>
 		<Replace Tag="LOC_DIPLO_KUDO_LEADER_LL_TEKINICH_II_REASON_AGENDA_PROTECTOR" Language="fr_FR">
 			<Text>Tu protèges mes vassaux. Je respecte cela.</Text>
 		</Replace>

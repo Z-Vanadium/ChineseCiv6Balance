@@ -1070,7 +1070,7 @@
 		<Replace Tag="LOC_TRAIT_LEADER_LL_TEKINICH_II_WRATH_OF_VENUS_DESC" Language="de_DE">
 			<Text>Sobald das Zeitalter "Klassik" erreicht wurde, erhalten alle deine [ICON_UNIT] Einheiten:[NEWLINE][NEWLINE]• -2 [ICON_STRENGTH] Kampfstärke im Umkreis von 6 Feldern deiner [ICON_CAPITAL] Hauptstadt.[NEWLINE]• +4 [ICON_STRENGTH] Kampfstärke wenn sie 7 oder mehr Felder von deiner [ICON_CAPITAL] Hauptstadt entfernt sind.[NEWLINE][NEWLINE] +5 Heilung und +2 Erfahrungspunkte für alle [ICON_UNIT] Einheiten, wenn du ein [ICON_TechBoosted] Heureka erhälst.</Text>
 		</Replace>
-		<Replace Tag=" LOC_BBG_TE_KINICH_GRANT_ABILITY_NEAR_CITIES_NAME" Language="de_DE">
+		<Replace Tag="LOC_BBG_TE_KINICH_GRANT_ABILITY_NEAR_CITIES_NAME" Language="de_DE">
 			<Text>Demütig</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_TE_KINICH_GRANT_ABILITY_NEAR_CITIES_DESC" Language="de_DE">
@@ -5079,7 +5079,7 @@
 			<Text>Granatäpfel</Text>
 		</Replace>
 		<!-- = Papyrus - Papyrus = -->
-		<Replace Tag=" LOC_RESOURCE_P0K_PAPYRUS_NAME" Language="de_DE">
+		<Replace Tag="LOC_RESOURCE_P0K_PAPYRUS_NAME" Language="de_DE">
 			<Text>Papyrus</Text>
 		</Replace>
 		<!-- = Maple - Ahorn = -->
@@ -6686,9 +6686,6 @@
 		<Replace Tag="LOC_DIPLO_KUDO_EXIT_LEADER_LIME_TEO_OWL_ANY" Language="de_DE">
 			<Text>Du befasst dich mit der Politik der Sterblichen. Das bringt mich nicht aus dem Gleichgewicht.</Text>
 		</Replace>
-		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LIME_TEO_OWL_ANY" Language="de_DE">
-			<Text>(Sie haben Macht und sind bereit, sie einzusetzen.)</Text>
-		</Replace>
 		<Replace Tag="LOC_DIPLO_MODIFIER_LEADER_LIME_TEO_OWL_CS_ATTACK_OR_COMPETE_NEG" Language="de_DE">
 			<Text>Spearthrower Owl hasst diejenigen, die sich in die Angelegenheiten der Stadtstaaten einmischen.</Text>
 		</Replace>
@@ -6945,9 +6942,6 @@
 		<!-- 31. AGENDA_TECHNOPHILE: Favors Science development. Dislikes civs who are behind technologically. -->
 		<Replace Tag="LOC_DIPLO_KUDO_LEADER_LIME_TEO_OWL_REASON_AGENDA_TECHNOPHILE" Language="de_DE">
 			<Text>Eure Priester wissen genauso viel wie meine, und deshalb gedeiht euer Land. Offensichtlich sind die Götter euch wohlgesonnen.</Text>
-		</Replace>
-		<Replace Tag="LOC_DIPLO_WARNING_LEADER_LIME_TEO_OWL_REASON_AGENDA_TECHNOPHILE" Language="de_DE">
-			<Text>Deine Dummheit und Rückständigkeit beleidigen mich nicht. Im Gegenteil, du hast mir eine Chance geschenkt!</Text>
 		</Replace>
 		
 		<!-- 32. AGENDA_TURTLER: Wants to stay safe from conquest. Dislike those who have conquered other players' original capitals. -->

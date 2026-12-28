@@ -263,7 +263,7 @@
     <Row Tag="LOC_BBG_WUZETIAN_TRADER_SPY_SIGHT_ABILITY_DESC" Language="ja_JP">
       <Text>交易商とスパイの視界+2。</Text>
     </Row>
-    <Row Tag="LOC_BBG_WUZETIAN_RECON_SIGHT_ABILITY_DESC " Language="ja_JP">
+    <Row Tag="LOC_BBG_WUZETIAN_RECON_SIGHT_ABILITY_DESC" Language="ja_JP">
       <Text>機械の発明後、偵察ユニットの視界+1。</Text>
     </Row>
 		<!-- = unique unit = -->
@@ -1861,9 +1861,6 @@
 		<Replace Tag="LOC_BUILDING_GOV_CITYSTATES_EXPANSION2_DESCRIPTION" Language="ja_JP">
 			<Text>[ICON_Favor]外交的支持+3. 都市国家からの徴用にかかる[ICON_Gold]ゴールドが半分になる。[NEWLINE]自文明が宗主国である場合、都市国家ユニットの[ICON_Strength]戦闘力+4。（徴用されたユニットを含む）。[NEWLINE][Icon_Governor]総督の称号+1。代表団+2、代表団を得るためのターンごとの影響力+2。</Text>
 		</Replace>
-		<Replace Tag="LOC_BUILDING_SEAPORT_DESCRIPTION" Language="ja_JP">
-			<Text>この都市で訓練されたすべての海上ユニットの経験値取得速度+25%。艦隊と大艦隊を直接訓練できるようになり、それらのコストが25%削減される。この都市のすべての沿岸タイルで[ICON_GOLD]ゴールド+2。</Text>
-		</Replace>
     <Replace Tag="LOC_BUILDING_BARRACKS_DESCRIPTION" Language="ja_JP">
       <Text>この都市で生産された近接戦闘ユニットと長距離戦闘ユニットの戦闘経験値+25%。戦略資源の備蓄+5 (速度オンライン)。すでに厩舎が建設されている兵営区域には建設できない。[NEWLINE]発見されていれば、毎ターン [ICON_RESOURCE_IRON] 鉄+2。</Text>
     </Replace>
@@ -2301,12 +2298,6 @@
       <Text>都市国家へ向かう [ICON_TRADEROUTE] 交易路は [ICON_CULTURE] 文化力+2、出発都市の専門区域1つにつきさらに [ICON_CULTURE] 文化力+1、 [ICON_GOLD] ゴールド+1。</Text>
     </Replace>
     <!-- = Rapa Nui = -->
-    <Replace Tag="LOC_CIVILIZATION_NAN_MADOL_BONUS" Language="ja_JP">
-      <Text>沿岸・湖タイル、またはその隣に建設された [ICON_DISTRICT] 専門区域が [ICON_Culture] 文化力+1をもたらす。探検の社会制度を完了するとさらに追加で [ICON_Culture] 文化力+1をもたらすようになる。</Text>
-    </Replace>
-    <Replace Tag="LOC_LEADER_TRAIT_NAN_MADOL_DESCRIPTION" Language="ja_JP">
-      <Text>沿岸・湖タイル、またはその隣に建設された [ICON_DISTRICT] 専門区域が [ICON_Culture] 文化力+1をもたらす。探検の社会制度を完了するとさらに追加で [ICON_Culture] 文化力+1をもたらすようになる。</Text>
-    </Replace>
     <!-- = Rapa Nui = -->
     <Replace Tag="LOC_CIVILIZATION_RAPA_NUI_BONUS" Language="ja_JP">
       <Text>労働者がモアイを建設できるようになる。[NEWLINE][NEWLINE] [ICON_CULTURE] 文化力+1。隣接するモアイ2つにつき [ICON_CULTURE] 文化力+1、中世の市の社会制度の完了後は隣接するモアイ1つにつき [ICON_CULTURE] 文化力+1に強化される。火山灰タイルかその隣に建設された場合 [ICON_CULTURE] 文化力+2。航空技術の研究後は [ICON_TOURISM] 観光力を産出する。平原、平原丘陵、草原、草原丘陵、火山灰タイルに建設できる。</Text>
@@ -2745,9 +2736,6 @@
 		<Replace Tag="LOC_GOVT_INHERENT_BONUS_MONARCHY_XP1" Language="ja_JP">
 			<Text>防壁のレベルに等しい[ICON_HOUSING]住宅を得る。ルネサンスの防壁1つごとに[ICON_CULTURE]文化力+2。</Text>
     </Replace>
-    <Replace Tag="LOC_GOVT_ACCUMULATED_BONUS_BRIEF_THEOCRACY_XP1" Language="ja_JP">
-      <Text>[ICON_FAITH]信仰力での購入コスト-15%。</Text>
-		</Replace>
     <Replace Tag="LOC_GOVT_ACCUMULATED_BONUS_BRIEF_THEOCRACY_XP1" Language="ja_JP">
       <Text>[ICON_FAITH]信仰力での購入コスト-15%。</Text>
     </Replace>
@@ -4319,9 +4307,6 @@
       <Text>ウェルキンゲトリクス</Text>
     </Replace>
 
-    <Replace Tag="LOC_TRAIT_LEADER_SUK_GALLIC_WAR_NAME" Language="ja_JP">
-      <Text>ガリア同盟</Text>
-    </Replace>
 
     <Replace Tag="LOC_TRAIT_LEADER_SUK_GALLIC_WAR_DESCRIPTION" Language="ja_JP">
       <Text>青銅器の研究後、鉱山の[ICON_Culture]文化力+1。大技術者を採用すると[ICON_Envoy]代表団を1つ得る。工房から[ICON_InfluencePerTurn]影響力ポイント+1。</Text>
