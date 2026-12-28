@@ -4295,28 +4295,19 @@ function OnCityBuiltExtraUiClean(iPlayerID, iCityID, iX, iY)
 		return
 	end
 	
-	for index, row in pairs(limited_ui_table) do
-		local count = 0
-		for direction = 0, 5 do
-			local adjacentPlot = Map.GetAdjacentPlot(iX, iY, direction)
-			if adjacentPlot ~= nil then
-				local adjacent_plot_improvement_type = adjacentPlot:GetImprovementType()
-				if adjacent_plot_improvement_type ~= nil and adjacent_plot_improvement_type > -1 and GameInfo.Improvements[adjacent_plot_improvement_type].Index == index then
-					count = count + 1
-				end
-			end
-		end
-
-		if count >= 2 then
-			for direction = 0, 5 do
-				local adjacentPlot = Map.GetAdjacentPlot(iX, iY, direction)
-				if adjacentPlot ~= nil then
-					local adjacent_plot_improvement_type = adjacentPlot:GetImprovementType()
-					-- print("check plot", iX, iY, direction, adjacent_plot_improvement_type)
-					if adjacent_plot_improvement_type ~= nil and adjacent_plot_improvement_type > -1 and GameInfo.Improvements[adjacent_plot_improvement_type].Index == index then
-						ImprovementBuilder.SetImprovementType(adjacentPlot, -1, 0)
-						print("Removed duplicate limited improvement " .. tostring(row) .. " at (" .. tostring(adjacentPlot:GetX()) .. "," .. tostring(adjacentPlot:GetY()) .. ")")
-					end
+	-- The first ring can overlap another city's territory. Only count
+	-- improvements assigned to this city, keeping the first of each type.
+	local seen = {}
+	for direction = 0, 5 do
+		local plot = Map.GetAdjacentPlot(iX, iY, direction)
+		local improvement = plot and plot:GetImprovementType()
+		if limited_ui_table[improvement] then
+			local assigned = Cities.GetPlotPurchaseCity(plot)
+			if assigned and assigned:GetOwner() == iPlayerID and assigned:GetID() == pCity:GetID() then
+				if seen[improvement] then
+					ImprovementBuilder.SetImprovementType(plot, -1, 0)
+				else
+					seen[improvement] = true
 				end
 			end
 		end
