@@ -145,4 +145,27 @@ set(p,-1)
 tick()
 set(p,woods)
 assert(p.f==woods and not next(p.props))
+-- 落地和首次巡检都无法转换时，应跨回合、读档保留已确认的植树身份。
+for _,resume in ipairs({false,true}) do
+    reset()
+    reload(true)
+    local plot=plots[0]
+    set(plot,-1)
+    tick()
+    deny=true
+    Events.UnitOperationStarted.fn(0,0,11)
+    set(plot,woods)
+    tick()
+    assert(plot.f==woods and plot.props.CCB_PLANTED_FOREST==1)
+    deny=false
+    if resume then reload(true) else tick() end
+    assert(plot.f==planted and plot.writes==1)
+    -- 只有操作、没有实际落地时不得把后续自然生长误认成人工林。
+    set(plot,-1)
+    tick()
+    Events.UnitOperationStarted.fn(0,0,11)
+    tick()
+    set(plot,woods)
+    assert(plot.f==woods and not next(plot.props))
+end
 report("PASS",runs,"four-plot fire scenarios, old saves, failed restoration, planting, clearing and repeated fires")

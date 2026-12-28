@@ -102,6 +102,11 @@ local function sync(plot, sweep)
             reason = byBuilder and "plant" or (artificial and "regrow-planted" or "regrow-natural")
         end
         if f ~= target and not replace(plot, index, target, reason) then
+            -- 已确认植树且树林已落地。即使重试跨回合或读档，也保留来源。
+            if byBuilder and target == planted and plot:GetFeatureType() == forest then
+                previous[index] = species[planted]
+                setMarker(plot, old, 1)
+            end
             tracked[index] = true
             return
         end
