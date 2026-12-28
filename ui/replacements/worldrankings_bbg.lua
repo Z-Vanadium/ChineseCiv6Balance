@@ -60,7 +60,7 @@ g_victoryData.VICTORY_TRADITIONAL_DOMINATION = {
 	GetScore = function(p)
 		local current = 0;
 		if (p:IsAlive()) then
-			TilesInEmpire(p);
+			current = TilesInEmpire(p);
 		end
 
 		return current;
