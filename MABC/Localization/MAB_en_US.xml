@@ -238,5 +238,44 @@
 		<Row Tag="LOC_RUIVO_FROM_UI_MILITARY_STRENGTH" Language="en_US">
 			<Text>+{1_iBonus} {2_YieldIcon} from a total of {3_AdjacentSubjectNum} [ICON_Strength] Military Strength of the player.</Text>
 		</Row>
+		<Replace Tag="LOC_RUIVO_CLASS_SEA" Language="en_US">
+			<Text>Sea</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_FOOD" Language="en_US">
+			<Text>Food</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_CULTURE" Language="en_US">
+			<Text>Culture</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_GOLD" Language="en_US">
+			<Text>Gold</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_SCIENCE" Language="en_US">
+			<Text>Science</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_PRODUCTION" Language="en_US">
+			<Text>Production</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_GODDESS_OF_FESTIVALS" Language="en_US">
+			<Text>Goddess of Festivals</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_CLASS_ORAL_TRADITION" Language="en_US">
+			<Text>Oral Tradition</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_HealRings" Language="en_US">
+			<Text>Healing aura amount</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_FROM_RINGS_NATIONALPARK" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} National Park tiles in range.</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_FROM_RINGS_TYPETAG_RESOURCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} resources in range.</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_FROM_PLAYER_TECHS_NUM" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} technologies researched.</Text>
+		</Replace>
+		<Replace Tag="LOC_RUIVO_FROM_PLAYER_CIVICS_NUM" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} civics completed.</Text>
+		</Replace>
 	</LocalizedText>
 </GameData>
