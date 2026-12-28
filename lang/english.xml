@@ -145,7 +145,7 @@
 		</Replace>
 		<!-- = leader ability = -->
 		<Replace Tag="LOC_TRAIT_LEADER_CITADEL_CIVILIZATION_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>+50% [ICON_PRODUCTION] Production for 10 [ICON_TURN] turns after liberating a city.</Text>
+			<Text>+20% [ICON_PRODUCTION] Production for 10 [ICON_TURN] turns after liberating a city.</Text>
 		</Replace>
 		<!-- = unique improvement = -->
 		<Replace Tag="LOC_IMPROVEMENT_OUTBACK_STATION_DESCRIPTION" Language="en_US">
@@ -293,10 +293,10 @@
 		</Replace>
 		<!-- = leader ability (Qin Shi Huang, Mandate of Heaven) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_FIRST_EMPEROR_DESCRIPTION" Language="en_US">
-			<Text>Builder receive an additional [ICON_CHARGES] charge. When building Ancient and Classical Wonders you may spend Builder [ICON_CHARGES] charge to complete 15% of the Wonder [ICON_PRODUCTION] Production cost. +1 [ICON_FOOD] Food per wonder built in each city. Canals are unlocked with the Masonry technology.[NEWLINE][NEWLINE]When completing a wonder receive a random [ICON_TechBoosted] Eureka and [ICON_CivicBoosted] Inspiration from the era of the wonder if available.</Text>
+			<Text>Builders receive an additional [ICON_CHARGES] charge. When building Ancient and Classical Wonders you may spend a Builder [ICON_CHARGES] charge to complete 16% of the Wonder [ICON_PRODUCTION] Production cost. +1 [ICON_FOOD] Food and +1 [ICON_PRODUCTION] Production per wonder in each city. Campuses, Commercial Hubs, Holy Sites, Industrial Zones, Harbors and Theater Squares gain an extra standard adjacency bonus from completed wonders. Great Wall tiles adjacent to another Great Wall gain +2 [ICON_FAITH] Faith.[NEWLINE][NEWLINE]When completing a wonder receive a random [ICON_TechBoosted] Eureka and [ICON_CivicBoosted] Inspiration from the era of the wonder if available.</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_LEADER_FIRST_EMPEROR_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>Builder receive an additional [ICON_CHARGES] charge. When building Ancient and Classical Wonders you may spend Builder [ICON_CHARGES] charge to complete 15% of the Wonder [ICON_PRODUCTION] Production cost. +1 [ICON_FOOD] Food per wonder built in each city. Canals are unlocked with the Masonry technology.[NEWLINE][NEWLINE]When completing a wonder receive a random [ICON_TechBoosted] Eureka and [ICON_CivicBoosted] Inspiration from the era of the wonder if available.</Text>
+			<Text>Builders receive an additional [ICON_CHARGES] charge. When building Ancient and Classical Wonders you may spend a Builder [ICON_CHARGES] charge to complete 16% of the Wonder [ICON_PRODUCTION] Production cost. +1 [ICON_FOOD] Food and +1 [ICON_PRODUCTION] Production per wonder in each city. Campuses, Commercial Hubs, Holy Sites, Industrial Zones, Harbors and Theater Squares gain an extra standard adjacency bonus from completed wonders. Great Wall tiles adjacent to another Great Wall gain +2 [ICON_FAITH] Faith. Canals are unlocked with the Masonry technology.[NEWLINE][NEWLINE]When completing a wonder receive a random [ICON_TechBoosted] Eureka and [ICON_CivicBoosted] Inspiration from the era of the wonder if available.</Text>
 		</Replace>
 		<!-- = leader ability (Qin Shi Huang, Unifier) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_QIN_ALT_DESCRIPTION" Language="en_US">
@@ -304,10 +304,10 @@
 		</Replace>
 		<!-- = leader ability (Yongle) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_YONGLE_XP_DESCRIPTION" Language="en_US">
-			<Text>Cities with 10 or more [ICON_CITIZEN] Population receive +0.7 [ICON_SCIENCE] Science, +0.5 [ICON_CULTURE] Culture, and +1 [ICON_GOLD] Gold per turn for each [ICON_CITIZEN] Population in the city.[NEWLINE][NEWLINE]All cities receive unique city projects where that converts 70% of their [ICON_PRODUCTION] Production into [ICON_FOOD] Food or [ICON_FAITH] Faith, or 150% if it is [ICON_GOLD] Gold.[NEWLINE][NEWLINE]When each city reaches 13 [ICON_CITIZEN] population for the first time receive a random [ICON_TechBoosted] Eureka; at 18 [ICON_CivicBoosted] Population receive a random [ICON_CITIZEN] Inspiration.</Text>
+			<Text>Cities with 10 or more [ICON_CITIZEN] Population receive +0.7 [ICON_SCIENCE] Science, +0.5 [ICON_CULTURE] Culture, and +1 [ICON_GOLD] Gold per turn for each [ICON_CITIZEN] Population in the city.[NEWLINE][NEWLINE]All cities can run Lijia projects to convert [ICON_PRODUCTION] Production into [ICON_FOOD] Food at 60%, [ICON_FAITH] Faith at 70%, or [ICON_GOLD] Gold at 150%.[NEWLINE][NEWLINE]The first time each city reaches 13 [ICON_CITIZEN] Population, gain a random [ICON_TechBoosted] Eureka. At 18 [ICON_CITIZEN] Population, gain a random [ICON_CivicBoosted] Inspiration.[NEWLINE]Great Wall tiles adjacent to another Great Wall gain +1 [ICON_FOOD] Food.</Text>
 		</Replace>
 		<Replace Tag="LOC_PROJECT_LIJIA_FOOD_DESCRIPTION" Language="en_US">
-			<Text>Project which provides [ICON_FOOD] Food every turn equal to 70% of this city's production.</Text>
+			<Text>Project which provides [ICON_FOOD] Food every turn equal to 60% of this city's production.</Text>
 		</Replace>
 		<Replace Tag="LOC_PROJECT_LIJIA_FAITH_DESCRIPTION" Language="en_US">
 			<Text>Project which provides [ICON_FAITH] Faith every turn equal to 70% of this city's production.</Text>
@@ -433,7 +433,7 @@
 		</Replace>
 		<!-- = leader ability (Egypt, Cleopatra Egyptian) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_MEDITERRANEAN_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>Your [ICON_TRADEROUTE] Trade Routes to other civilizations provide +4 [ICON_GOLD] Gold for Egypt. Other civilizations' [ICON_TRADEROUTE] Trade Routes to Egypt provide +1 [ICON_FOOD] Food for them and +2 [ICON_GOLD] Gold for Egypt. Trading with Allies earns twice as many bonus Alliance Points.[NEWLINE][NEWLINE]+15% [ICON_PRODUCTION] production toward Commercial Hubs and Theater Squares when the city is settled on a river. Commercial Hubs receive +1 [ICON_PRODUCTION] Production if built adjacent to a River.</Text>
+			<Text>Your [ICON_TRADEROUTE] Trade Routes to other civilizations provide +6 [ICON_GOLD] Gold for Egypt. Other civilizations' [ICON_TRADEROUTE] Trade Routes to Egypt provide +1 [ICON_FOOD] Food for them and +2 [ICON_GOLD] Gold for Egypt. Trading with Allies earns twice as many bonus Alliance Points.[NEWLINE][NEWLINE]+15% [ICON_PRODUCTION] production toward Commercial Hubs and Theater Squares when the city is settled on a river. Commercial Hubs receive +1 [ICON_PRODUCTION] Production if built adjacent to a River.</Text>
 		</Replace>
 		<!-- = leader ability (Ramses II) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_RAMSES_DESCRIPTION" Language="en_US">
@@ -915,7 +915,7 @@
 		<!-- == KUBLAI (LEADER) == -->
 		<!-- = leader ability = -->
 		<Replace Tag="LOC_TRAIT_LEADER_KUBLAI_DESCRIPTION" Language="en_US">
-			<Text>One extra Economic policy slot in any [ICON_GOVERNMENT] government.[NEWLINE]+1 [ICON_SCIENCE] Science and +1 [ICON_CULTURE] Culture per international trade route and +1 [ICON_SCIENCE] Science and +1 [ICON_CULTURE] Culture for each 25 tiles traveled on all trade routes.[NEWLINE][NEWLINE]Receive a random [ICON_TechBoosted] Eureka and [ICON_CivicBoosted] Inspiration when establishing a [ICON_TRADINGPOST] Trading Post in another Civilization's city for the first time.</Text>
+			<Text>One extra Economic policy slot in any [ICON_GOVERNMENT] government.[NEWLINE]+1 [ICON_SCIENCE] Science and +1 [ICON_CULTURE] Culture per international trade route and +1 [ICON_SCIENCE] Science and +1 [ICON_CULTURE] Culture for each 20 tiles traveled on all trade routes.[NEWLINE][NEWLINE]Receive a random [ICON_TechBoosted] Eureka and [ICON_CivicBoosted] Inspiration when establishing a [ICON_TRADINGPOST] Trading Post in another Civilization's city for the first time.[NEWLINE]Great Wall tiles adjacent to another Great Wall gain +1 [ICON_CULTURE] Culture.</Text>
 		</Replace>
 		
 		<!-- == MACEDON == -->
@@ -956,11 +956,11 @@
 		<!-- == MALI == -->
 		<!-- = civilization ability = -->
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_MALI_GOLD_DESERT_DESCRIPTION" Language="en_US">
-			<Text>-15% [ICON_PRODUCTION] Production in all cities.[NEWLINE]+2 [ICON_FOOD] Food on all featureless Desert tiles other than City Centers.[NEWLINE]Your capital and any cities settled on Desert tiles gain +2 [ICON_FAITH] Faith.[NEWLINE]Farms can be constructed in Desert. After Civil Engineering is unlocked, Farms can be built on Desert Hills.[NEWLINE]Mines on desert tiles grant +2 [ICON_GOLD] Gold.[NEWLINE][ICON_BULLET]Bias: T1 Desert, T5 Minable Resources.</Text>
+			<Text>All cities start with a 10% [ICON_PRODUCTION] Production penalty. This penalty decreases by 1 percentage point per era, to 5% from the Modern Era onward.[NEWLINE]Your capital and cities founded on Desert or Desert Hills gain +1 [ICON_FAITH] Faith.[NEWLINE]Featureless Desert and Desert Hills outside City Centers gain +2 [ICON_FOOD] Food and, if unimproved, +1 [ICON_PRODUCTION] Production. Desert Mines grant +2 [ICON_GOLD] Gold.[NEWLINE]Can purchase Commercial Hub buildings with [ICON_FAITH] Faith.[NEWLINE][ICON_BULLET]Bias: T1 Desert, T5 Minable Resources.</Text>
 		</Replace>
 		<!-- = leader ability (Mansa Musa) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_SAHEL_MERCHANTS_DESCRIPTION" Language="en_US">
-			<Text>+1 [ICON_TRADEROUTE] Trade Route capacity after Banking. Holy Sites grant major adjacency to Sugubas instead of standard adjacency. +15% [ICON_PRODUCTION] Production toward Holy Sites and their buildings.</Text>
+			<Text>After founding a religion, Sugubas unlock with Astrology and you gain +1 [ICON_TRADEROUTE] Trade Route capacity. Gain another +1 [ICON_TRADEROUTE] Trade Route capacity when you complete your religion.[NEWLINE][NEWLINE]Sugubas receive +2 [ICON_GOLD] Gold from each adjacent Holy Site. +25% [ICON_PRODUCTION] Production toward Holy Sites and their buildings.</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_SUGUBA_HOLY_SITE_MANSA" Language="en_US">
 			<Text>Holy Site adjacency: +{1_num} [ICON_GOLD] Gold.</Text>
@@ -1973,10 +1973,10 @@
 		</Replace>
 		<!-- == Fertility Rites == -->
 		<Replace Tag="LOC_BELIEF_FERTILITY_RITES_DESCRIPTION" Language="en_US">
-			<Text>+1 [ICON_FOOD] Food for [ICON_RESOURCE_CATTLE] Cattle, [ICON_RESOURCE_RICE] Rice, and [ICON_RESOURCE_WHEAT] Wheat tiles.</Text>
+			<Text>+1 [ICON_FOOD] Food on [ICON_RESOURCE_CATTLE] Cattle, [ICON_RESOURCE_RICE] Rice, [ICON_RESOURCE_WHEAT] Wheat and, where available, Maize tiles.[NEWLINE]+10% [ICON_PRODUCTION] Production toward Builders.</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_FERTILITY_RITES_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>+1 [ICON_FOOD] Food for [ICON_RESOURCE_CATTLE] Cattle, [ICON_RESOURCE_RICE] Rice, [ICON_RESOURCE_WHEAT] Wheat, and [ICON_RESOURCE_MAIZE] Maize resources.</Text>
+			<Text>+1 [ICON_FOOD] Food on [ICON_RESOURCE_CATTLE] Cattle, [ICON_RESOURCE_RICE] Rice, [ICON_RESOURCE_WHEAT] Wheat and, where available, Maize tiles.[NEWLINE]+10% [ICON_PRODUCTION] Production toward Builders.</Text>
 		</Replace>
 		<!-- == God of the Forge == -->
 		<Replace Tag="LOC_BELIEF_GOD_OF_THE_FORGE_DESCRIPTION" Language="en_US">
@@ -2255,7 +2255,7 @@
 			<Text>Provides +3 [ICON_TOURISM] Tourism.</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_STADIUM_EXPANSION1_DESCRIPTION" Language="en_US">
-			<Text>Bonus [ICON_AMENITIES] Amenities extend to each city center within 6 tiles. This bonus applies once to a city, and multiple copies of this building within 6 tiles of a city center do not provide additional bonuses. +6 [ICON_TOURISM] Tourism if the city [ICON_CITIZEN] population is 10 or higher and +15 [ICON_TOURISM] Tourism if the city [ICON_CITIZEN] population is 20 or higher.</Text>
+			<Text>Bonus [ICON_AMENITIES] Amenities extend to each city center within 6 tiles. This bonus applies once to a city, and multiple copies of this building within 6 tiles of a city center do not provide additional bonuses. +6 [ICON_TOURISM] Tourism if the city [ICON_CITIZEN] population is 10 or higher and an additional +15 [ICON_TOURISM] Tourism at 20 or more [ICON_CITIZEN] Population (+21 total).</Text>
 		</Replace>
 		<!-- == Government Plaza Buildings == -->
 		<Replace Tag="LOC_BUILDING_GOV_TALL_DESCRIPTION" Language="en_US">
@@ -2277,7 +2277,7 @@
 			<Text>+50% [ICON_PRODUCTION] Production toward Spies in this city. All Spy Operations have a higher chance of success.[NEWLINE]Awards +1 [Icon_Governor] Governor Title, +1 Spy capacity and free Spy unit.</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_GOV_SCIENCE_DESCRIPTION" Language="en_US">
-			<Text>Builders and Military Engineers gain the ability to use all of their [ICON_CHARGES] charges to provide bonus [ICON_PRODUCTION] Production to a District Project. Each [ICON_CHARGES] charge grants 2% of project [ICON_PRODUCTION] Production. Once per city per turn.[NEWLINE]Awards +1 [Icon_Governor] Governor Title.</Text>
+			<Text>Builders and Military Engineers gain the ability to use all of their [ICON_CHARGES] charges to provide bonus [ICON_PRODUCTION] Production to a District Project. Each [ICON_CHARGES] charge grants 4% of project [ICON_PRODUCTION] Production (3% with the Early Science Victory setting in Gathering Storm). Once per city per turn.[NEWLINE]Awards +1 [Icon_Governor] Governor Title.</Text>
 		</Replace>
 		<!-- == Harbor Buildings == -->
 		<Replace Tag="LOC_BUILDING_LIGHTHOUSE_EXPANSION2_DESCRIPTION" Language="en_US">
@@ -2668,7 +2668,7 @@
 		</Replace>
 		<!-- = Zanzibar = -->
 		<Replace Tag="LOC_CIVILIZATION_ZANZIBAR_BONUS" Language="en_US">
-			<Text>Receive the [ICON_RESOURCE_CINNAMON] Cinnamon and [ICON_RESOURCE_CLOVES] Cloves Luxury resources. These cannot be earned any other way in the game, and provide 4 [ICON_AMENITIES] Amenities each.</Text>
+			<Text>Receive the [ICON_RESOURCE_CINNAMON] Cinnamon Luxury resource and with Banking the [ICON_RESOURCE_CLOVES] Cloves Luxury resource. These cannot be earned any other way in the game, and provide +6 [ICON_AMENITIES] Amenities each.</Text>
 		</Replace>
 		<Replace Tag="LOC_LEADER_TRAIT_ZANZIBAR_DESCRIPTION" Language="en_US">
 			<Text>Receive the [ICON_RESOURCE_CINNAMON] Cinnamon Luxury resource and with Banking the [ICON_RESOURCE_CLOVES] Cloves Luxury resource. These cannot be earned any other way in the game, and provide +6 [ICON_AMENITIES] Amenities each.</Text>
@@ -2747,22 +2747,22 @@
 		<!-- == RELIGIOUS == -->
 		<!-- = Armagh = -->
 		<Replace Tag="LOC_CIVILIZATION_ARMAGH_BONUS" Language="en_US">
-			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+3 [ICON_FAITH] Faith. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
+			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+2 [ICON_FAITH] Faith and +1 [ICON_FOOD] Food. After unlocking Reformed Church, +1 [ICON_FAITH] Faith for each adjacent district. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
 		</Replace>
 		<Replace Tag="LOC_LEADER_TRAIT_ARMAGH_DESCRIPTION" Language="en_US">
-			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+3 [ICON_FAITH] Faith. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
+			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+2 [ICON_FAITH] Faith and +1 [ICON_FOOD] Food. After unlocking Reformed Church, +1 [ICON_FAITH] Faith for each adjacent district. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
 		</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_MONASTERY_DESCRIPTION" Language="en_US">
-			<Text>Unlocks the Builder ability to construct a Monastery.[NEWLINE][NEWLINE]+3 [ICON_FAITH] Faith. +15 HP healing for friendly religious unit on this tile that has not attacked this turn. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
+			<Text>Unlocks the Builder ability to construct a Monastery.[NEWLINE][NEWLINE]+2 [ICON_FAITH] Faith and +1 [ICON_FOOD] Food. After unlocking Reformed Church, +1 [ICON_FAITH] Faith for each adjacent district. +15 HP healing for friendly religious unit on this tile that has not attacked this turn. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
 		</Replace>		
 		<Replace Tag="LOC_CIVILIZATION_ARMAGH_BONUS_XP2" Language="en_US">
-			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+3 [ICON_FAITH] Faith and +1 [ICON_HOUSING] Housing. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_FAITH] Faith for every 2 adjacent districts, increasing to +1 [ICON_FAITH] Faith for each adjacent district at Reformed Church. Additional +1 [ICON_HOUSING] Housing with the Colonialism civic. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
+			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+2 [ICON_FAITH] Faith, +1 [ICON_FOOD] Food and +1 [ICON_HOUSING] Housing. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]+1 [ICON_FAITH] Faith for every 2 adjacent districts, increasing to +1 [ICON_FAITH] Faith for each adjacent district at Reformed Church. Additional +1 [ICON_HOUSING] Housing with the Colonialism civic. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
 		</Replace>
 		<Replace Tag="LOC_LEADER_TRAIT_ARMAGH_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+3 [ICON_FAITH] Faith and +1 [ICON_HOUSING] Housing. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_FAITH] Faith for every 2 adjacent districts, increasing to +1 [ICON_FAITH] Faith for each adjacent district at Reformed Church. Additional +1 [ICON_HOUSING] Housing with the Colonialism civic. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
+			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+2 [ICON_FAITH] Faith, +1 [ICON_FOOD] Food and +1 [ICON_HOUSING] Housing. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]+1 [ICON_FAITH] Faith for every 2 adjacent districts, increasing to +1 [ICON_FAITH] Faith for each adjacent district at Reformed Church. Additional +1 [ICON_HOUSING] Housing with the Colonialism civic. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
 		</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_MONASTERY_EXPANSION2_DESCRIPTION" Language="en_US">
-			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+3 [ICON_FAITH] Faith and +1 [ICON_HOUSING] Housing. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]+1 [ICON_FOOD] Food and +1 [ICON_FAITH] Faith for every 2 adjacent districts, increasing to +1 [ICON_FAITH] Faith for each adjacent district at Reformed Church. Additional +1 [ICON_HOUSING] Housing with the Colonialism civic. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
+			<Text>Your Builders can now make Monastery improvements.[NEWLINE][NEWLINE]+2 [ICON_FAITH] Faith, +1 [ICON_FOOD] Food and +1 [ICON_HOUSING] Housing. +15 HP healing for friendly religious unit on this tile that has not attacked this turn.[NEWLINE][NEWLINE]+1 [ICON_FAITH] Faith for every 2 adjacent districts, increasing to +1 [ICON_FAITH] Faith for each adjacent district at Reformed Church. Additional +1 [ICON_HOUSING] Housing with the Colonialism civic. Provides [ICON_TOURISM] Tourism equal to [ICON_FAITH] Faith after researching Flight.[NEWLINE][NEWLINE]Cannot be built next to another Monastery.</Text>
 		</Replace>		
 		<!-- = Chinguetti = -->
 		<Replace Tag="LOC_CIVILIZATION_CHINGUETTI_BONUS" Language="en_US">
@@ -2901,7 +2901,7 @@
 
 		<!-- == To Arms! == -->
 		<Replace Tag="LOC_MOMENT_CATEGORY_MILITARY_BONUS_GOLDEN_AGE" Language="en_US">
-			<Text>To Arms! Golden Age:[NEWLINE]+15% [ICON_PRODUCTION] Production towards military units. All military units gain +10 [ICON_STRENGTH] Combat Strength against cities.</Text>
+			<Text>To Arms! Golden Age[NEWLINE]+15% [ICON_PRODUCTION] Production toward military units. Military units gain +7 [ICON_STRENGTH] Combat Strength against district defenses. Combat victories grant [ICON_GOLD] Gold equal to 100% of the defeated unit’s [ICON_STRENGTH] Combat Strength (50% on Online speed). Gain 2 each of [ICON_RESOURCE_NITER] Niter, [ICON_RESOURCE_OIL] Oil and [ICON_RESOURCE_COAL] Coal per turn once discovered.</Text>
 		</Replace>
 		<!-- == OLD VERSION	<Replace Tag="LOC_MOMENT_CATEGORY_MILITARY_BONUS_GOLDEN_AGE" Language="en_US">
 			<Text>To Arms! Golden Age:[NEWLINE]Unlock a special Casus Belli which gives 75% less warmonger penalties than Formal War and can be used immediately after Denouncing the target. +15% [ICON_PRODUCTION] Production towards military units. All military units gain +10 [ICON_STRENGTH] Combat Strength against cities.</Text>
@@ -3170,7 +3170,7 @@
 			<Text>Unlocks Giant Death Robot upgrade: Reinforced Armor Plating[NEWLINE]+10 [ICON_STRENGTH] Combat Strength when defending against land and naval units.[NEWLINE]+1 [ICON_PRODUCTION] Production to the Mine improvement.</Text>
 		</Replace>
 		<Replace Tag="LOC_TECH_ADVANCED_AI_DESCRIPTION" Language="en_US">
-			<Text>Unlocks Giant Death Robot upgrade: Drone Air Defense[NEWLINE]+140 [ICON_ANTIAIR_LARGE] Anti-Air Strength.</Text>
+			<Text>+20% [ICON_PRODUCTION] Production toward city projects.[NEWLINE]Unlocks Drone Air Defense, raising the Giant Death Robot’s [ICON_ANTIAIR_LARGE] Anti-Air Strength from 120 to 140.</Text>
 		</Replace>
 		<Replace Tag="LOC_PROJECT_LAUNCH_MOON_LANDING_DESCRIPTION" Language="en_US">
 			<Text>Space Race project which launches a large rocket to land a human on the moon. Grants a [ICON_CULTURE] Culture bonus equal to 5 times your [ICON_SCIENCE] Science per turn, and marks the second step towards the Science Victory.</Text>
@@ -3324,7 +3324,7 @@
 		</Replace>
 		<!-- = Drill Manuals = -->
 		<Replace Tag="LOC_POLICY_DRILL_MANUALS_DESCRIPTION" Language="en_US">
-			<Text>Gain 2 additional [ICON_RESOURCE_NITER] Niter and [ICON_RESOURCE_COAL] Coal resources per turn. Also gain +1 additional one for each improved resources of this type.</Text>
+			<Text>Gain an additional 4 each of [ICON_RESOURCE_NITER] Niter and [ICON_RESOURCE_COAL] Coal per turn. Each improved source of either resource provides 2 more per turn.</Text>
 		</Replace>
 		<!-- = Equestrian Orders = -->
 		<Replace Tag="LOC_POLICY_EQUESTRIAN_ORDERS_DESCRIPTION" Language="en_US">
@@ -3374,7 +3374,7 @@
 		</Replace>
 		<!-- = Resource Management = -->
 		<Replace Tag="LOC_POLICY_RESOURCE_MANAGEMENT_DESCRIPTION_XP2" Language="en_US">
-			<Text>Gain 2 additional [ICON_RESOURCE_ALUMINUM] Aluminum and [ICON_RESOURCE_OIL] Oil resources per turn. Also gain +1 additional one for each improved resources of this type.</Text>
+			<Text>Gain an additional 4 each of [ICON_RESOURCE_ALUMINUM] Aluminum and [ICON_RESOURCE_OIL] Oil per turn. Each improved source of either resource provides 2 more per turn.</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_PROFESSIONAL_ARMY_DESCRIPTION" Language="en_US">
 			<Text>40% discount on the [ICON_GOLD] Gold cost of upgrading units.</Text>
@@ -3526,7 +3526,7 @@
 		</Replace>
 		<!-- = Gunboat Diplomacy = -->
 		<Replace Tag="LOC_POLICY_GUNBOAT_DIPLOMACY_DESCRIPTION" Language="en_US">
-			<Text>+4 [ICON_InfluencePerTurn] Influence Points per turn and +1 [ICON_GOLD] Gold from each of your [ICON_ENVOY] Envoys at city-states.</Text>
+			<Text>+4 [ICON_InfluencePerTurn] Influence Points per turn, +25% [ICON_InfluencePerTurn] Influence Points and +1 [ICON_GOLD] Gold from each of your [ICON_ENVOY] Envoys at city-states.</Text>
 		</Replace>
 		<!-- = Machiavellianism = -->
 		<Replace Tag="LOC_POLICY_MACHIAVELLIANISM_DESCRIPTION" Language="en_US">
@@ -3967,13 +3967,13 @@
 			<Text>No Diplomatic Victory</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_0_DESC" Language="en_US">
-			<Text>Standard Firaxis Settings: 66% of Emerged Lands</Text>
+			<Text>Control 66% of all non-water tiles worldwide, including unclaimed tiles in the total.</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_1_DESC" Language="en_US">
-			<Text>60% of Emerged Lands in your empire</Text>
+			<Text>Control 60% of all non-water tiles worldwide, including unclaimed tiles in the total.</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_2_DESC" Language="en_US">
-			<Text>50% of Emerged Lands in your empire</Text>
+			<Text>Control 50% of all non-water tiles worldwide, including unclaimed tiles in the total.</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_3_DESC" Language="en_US">
 			<Text>No Territorial Victory</Text>
@@ -4012,13 +4012,13 @@
 			<Text>TERRITORIAL Progress</Text>
 		</Replace>
 		<Replace Tag="LOC_VICTORY_TRADITIONAL_DOMINATION_DESCRIPTION" Language="en_US">
-			<Text>To achieve a [COLOR:ResMilitaryLabelCS]TERRITORIAL[ENDCOLOR] victory, you need to expand your empire and conquer your foes to control the largest amount of emerged lands.[NEWLINE][NEWLINE]A strong military is highly recommended.</Text>
+			<Text>Achieve a [COLOR:ResMilitaryLabelCS]TERRITORIAL[ENDCOLOR] victory by controlling the required share of all non-water tiles worldwide. The total includes unclaimed tiles.</Text>
 		</Replace>
 		<Replace Tag="LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_DESC_LAST" Language="en_US">
-			<Text>[NEWLINE][NEWLINE]Required amount of total emerged owned to win: </Text>
+			<Text>[NEWLINE][NEWLINE]Required share of non-water tiles </Text>
 		</Replace>
 		<Replace Tag="LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_TT" Language="en_US">
-			<Text>Land tiles owned:</Text>
+			<Text>Non-water tiles controlled / worldwide total (including unclaimed tiles)</Text>
 		</Replace>
 		<Replace Tag="LOC_VICTORY_TRADITIONAL_DOMINATION_TEXT" Language="en_US">
 			<Text>The world recognizes your absolute domination, for you built an empire on which the sun never sets.</Text>
@@ -4167,7 +4167,7 @@
 		</Replace>
 		<!-- = leader ability (Alexander) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_TO_WORLDS_END_DESCRIPTION" Language="en_US">
-			<Text>Combat victories provide [ICON_SCIENCE] Science equal to 20% of the [ICON_STRENGTH] Combat Strength of the defeated unit (on Online speed). Cities do not incur war weariness. All military units heal completely when this player captures a city with a world wonder. Gain the Hetairoi unique unit when they research the Horseback Riding technology.</Text>
+			<Text>Combat victories provide [ICON_SCIENCE] Science equal to 20% of the [ICON_STRENGTH] Combat Strength of the defeated unit (on Online speed). Cities do not incur war weariness. +25% [ICON_PRODUCTION] Production toward buildings in Encampments. All military units heal completely when this player captures a city with a world wonder. Gain the Hetairoi unique unit when they research the Horseback Riding technology.</Text>
 		</Replace>
         <!-- = leader ability (Olympia) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_JFD_CABEIRI_MYSTERIES_DESCRIPTION" Language="en_US">
@@ -4266,10 +4266,10 @@
 			<Text>Coral Construction</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_SUK_CORAL_CONSTRUCTION_DESCRIPTION" Language="en_US">
-			<Text>Coastal cities gain +25% [ICON_PRODUCTION] Production for districts.[NEWLINE][NEWLINE][ICON_PRODUCTION] Production +1 for unimproved reefs with Sailing.[NEWLINE][NEWLINE]Bias: T1 Coast.</Text>
+			<Text>Coastal cities gain +25% [ICON_PRODUCTION] Production for districts. +20% [ICON_PRODUCTION] Production toward wonders built on Coast or Lake tiles.[NEWLINE][NEWLINE][ICON_PRODUCTION] Production +1 for unimproved reefs with Sailing.[NEWLINE][NEWLINE]Bias: T1 Coast.</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_SUK_CORAL_CONSTRUCTION_DESCRIPTION_XP1" Language="en_US">
-			<Text>Coastal cities gain +25% [ICON_PRODUCTION] Production for districts.[NEWLINE][NEWLINE][ICON_PRODUCTION] Production +1 for unimproved reefs with Sailing.[NEWLINE][NEWLINE]Bias: T1 Coast.</Text>
+			<Text>Coastal cities gain +25% [ICON_PRODUCTION] Production for districts. +20% [ICON_PRODUCTION] Production toward wonders built on Coast or Lake tiles.[NEWLINE][NEWLINE][ICON_PRODUCTION] Production +1 for unimproved reefs with Sailing.[NEWLINE][NEWLINE]Bias: T1 Coast.</Text>
 		</Replace>
 		<!-- = Leader ability -->
 		<Replace Tag="LOC_TRAIT_LEADER_SUK_HUSUNI_KUBWA_NAME" Language="en_US">
@@ -4286,7 +4286,7 @@
 			<Text>Jahazi</Text>
 		</Replace>
 		<Replace Tag="LOC_UNIT_SUK_JAHAZI_DESCRIPTION" Language="en_US">
-			<Text>Exclusive to the Swahili, this ancient era support naval unit can set up a fishing boat, which will provide +3 [ICON_GOLD] Gold (2 [ICON_CHARGES] Charges). Units embarked within 2 tiles gain 1 [ICON_MOVEMENT] Movement Point and ignore terrain costs. Can be captured.</Text>
+			<Text>Swahili unique Ancient Era naval support unit. Has 2 [ICON_CHARGES] charges to build Fishing Boats that yield an extra +2 [ICON_GOLD] Gold. Embarked units within 2 tiles gain +1 [ICON_MOVEMENT] Movement. Can be captured.</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_SUK_JAHAZI_EMBARKED_MOVEMENT_NAME" Language="en_US">
 			<Text>[ICON_MOVEMENT] Movement Point +1</Text>
@@ -4299,10 +4299,10 @@
 			<Text>Pillar Tomb</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_SUK_PILLAR_TOMB_DESCRIPTION" Language="en_US">
-			<Text>This building replaces the Monument.[NEWLINE][NEWLINE]Loyalty +1. If Loyalty is already at maximum, [ICON_CULTURE] Culture +1.[NEWLINE][ICON_GOLD] Gold +2 and [ICON_SCIENCE] Science +1 for outgoing International [ICON_TRADEROUTE] Trade Routes for every 2 districts within 2 tiles of the City Center (maximum 6 districts).</Text>
+			<Text>This building replaces the Monument.[NEWLINE][NEWLINE]Loyalty +1. If Loyalty is already at maximum, [ICON_CULTURE] Culture +1.[NEWLINE][ICON_GOLD] Gold +2 and [ICON_SCIENCE] Science +1 for outgoing International [ICON_TRADEROUTE] Trade Routes for every 2 districts within 2 tiles of the City Center (maximum 4 districts).</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_SUK_PILLAR_TOMB_XP1_DESCRIPTION" Language="en_US">
-			<Text>This building replaces the Monument.[NEWLINE][NEWLINE]Loyalty +1. If Loyalty is already at maximum, [ICON_CULTURE] Culture +1.[NEWLINE][ICON_GOLD] Gold +2 and [ICON_SCIENCE] Science +1 for outgoing International [ICON_TRADEROUTE] Trade Routes for every 2 districts within 2 tiles of the City Center (maximum 6 districts).</Text>
+			<Text>This building replaces the Monument.[NEWLINE][NEWLINE]Loyalty +1. If Loyalty is already at maximum, [ICON_CULTURE] Culture +1.[NEWLINE][ICON_GOLD] Gold +2 and [ICON_SCIENCE] Science +1 for outgoing International [ICON_TRADEROUTE] Trade Routes for every 2 districts within 2 tiles of the City Center (maximum 4 districts).</Text>
 		</Replace>
 <!-- = TEOTIHUACAN = -->
 		<!-- = Civilization ability -->
