@@ -341,7 +341,7 @@
 			<File>config/config.sql</File>
 		</UpdateDatabase>
 
-		<UpdateColors id="Colors">
+		<UpdateColors id="Colors_FrontEnd">
 		    <Properties>
 		    	<LoadOrder>100000000</LoadOrder>
 		    </Properties>
@@ -596,7 +596,7 @@
 		</UpdateText>
 
 		<!-- colors -->
-		<UpdateColors id="Colors">
+		<UpdateColors id="Colors_InGame">
 		    <Properties>
 		    	<LoadOrder>100000000</LoadOrder>
 		    </Properties>
@@ -1506,7 +1506,7 @@
 		</UpdateDatabase>
 
 		<!-- Settlers -->
-		<UpdateDatabase id="Settlers">
+		<UpdateDatabase id="Settlers_Sent_Back">
 			<Properties>
 				<LoadOrder>20000</LoadOrder>
 			</Properties>
@@ -1514,7 +1514,7 @@
 			<File>sql/Settlers/Settlers.sql</File>
 		</UpdateDatabase>
 	
-		<UpdateDatabase id="Settlers">
+		<UpdateDatabase id="Settlers_Embark_Early">
 			<Properties>
 				<LoadOrder>20000</LoadOrder>
 			</Properties>
