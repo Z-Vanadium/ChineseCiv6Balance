@@ -244,6 +244,11 @@ DELETE FROM TypeTags WHERE Type='UNIT_MER_SISSI';
 INSERT OR REPLACE INTO TypeTags (Type, Tag) SELECT
 'UNIT_MER_SISSI', Tag
 FROM TypeTags WHERE Type='UNIT_INFANTRY';
+-- Infantry has no Sissi tag. Restore only the Expanded flanking ability,
+-- without inheriting the original unit's ranged-class bonuses.
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT 'UNIT_MER_SISSI', Tag FROM TypeTags
+WHERE Type='ABILITY_MER_SISSI' AND Tag='CLASS_MER_SISSI';
 
 -- UnitAiInfos
 DELETE FROM UnitAiInfos WHERE UnitType='UNIT_MER_SISSI';
