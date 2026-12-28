@@ -94,6 +94,43 @@ CREATE TRIGGER tr AFTER INSERT ON t BEGIN
                          {}, {}, {("LOC_CCB_X", "zh_Hans_CN")})
         self.assertIn("missing in english.xml", self.report.errors[0])
 
+    def test_legacy_prefix_with_and_without_game(self):
+        key = "BBG_LOC_TECH_MILITARY_SCIENCE_DESCRIPTION"
+        rel = "sql/BBG_Expanded/legacy.sql"
+        self.write(rel, f"UPDATE Technologies SET Description='{key}'; -- BBG_LOC_SKIPPED")
+        refs = v.collect_referenced_loc([rel])
+        self.assertEqual(set(refs), {key})
+        for base in (None, set()):
+            report = v.Report()
+            v.check_loc_keys(report, refs, {key: "军事学"}, {}, base)
+            self.assertEqual(len(report.errors), 1)
+            self.assertIn(f"{key} missing in english.xml", report.errors[0])
+
+    def test_named_and_formatted_placeholders(self):
+        v.check_placeholders(self.report,
+            {"SAT": "+{Amount}", "TILES": "{1_num}", "NEST": "{BBG_LOC_X}"},
+            {"SAT": "+{Value}", "TILES": "{1 : plural 1?tile; other?tiles;}", "NEST": "Name"})
+        self.assertEqual(len(self.report.errors), 1)
+        self.assertIn("mismatch SAT", self.report.errors[0])
+
+    def test_lua_strings_and_wrapped_comparisons(self):
+        self.write("case.lua", """print("PlayerConfiguration[1]")
+local example = [=[p:GetLeaderName() == 'LEADER_X']=]
+if p:GetLeaderName() -- comment
+    == "LEADER_X" then end
+local player = PlayerConfiguration [1]""")
+        v.check_lua(self.report, ["case.lua"])
+        self.assertEqual(len(self.report.errors), 2)
+        self.assertEqual({err.split(":")[1] for err in self.report.errors}, {"3", "5"})
+
+    def test_missing_column_in_local_table(self):
+        self.write("case.sql", """SELECT * FROM GameTable;
+CREATE TEMP TABLE tmp (n INTEGER);
+UPDATE tmp SET n = missing;""")
+        v.check_sql(self.report, ["case.sql"])
+        self.assertEqual(len(self.report.errors), 1)
+        self.assertIn("case.sql:3:", self.report.errors[0])
+
 
 if __name__ == "__main__":
     unittest.main()

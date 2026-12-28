@@ -14,7 +14,7 @@ Optional environment:
                     When set, LOC_ keys referenced by CCB source are compared
                     against the base-game text and every CCB-defined key must
                     exist in lang/english.xml AND lang/chinese.xml. Without it,
-                    only keys containing _BBG_ or _CCB_ are checked.
+                    only BBG and CCB keys (including BBG_LOC_*) are checked.
 """
 
 from __future__ import annotations
@@ -47,6 +47,9 @@ EXTERNAL_DEPENDENT_DIRS = ("sql/BBG_Expanded/", "lua/BBG_Expanded/", "sql/mod_as
 
 # Truncated prefixes produced by Lua/SQL string concatenation; never real keys.
 LOC_IGNORE_EXACT = {"LOC_LOADING_", "LOC_META_", "LOC_BBG_LOC_"}
+# Some inherited keys reverse the usual LOC_BBG_ prefix.
+LOC_KEY = re.compile(r"\b(?:(?:BBG|CCB)_)?LOC_[A-Za-z0-9_]+")
+MOD_KEY = re.compile(r"(?:^|_)(?:BBG|CCB)_")
 
 VALID_LANGS = {
     "chinese.xml": "zh_Hans_CN", "english.xml": "en_US", "french.xml": "fr_FR",
@@ -433,7 +436,7 @@ def collect_referenced_loc(listed: list[str]) -> dict[str, set[str]]:
             text = strip_sql_comments(text)
         else:
             text = strip_xml_comments(text)
-        for key in set(re.findall(r"\bLOC_[A-Za-z0-9_]+", text)):
+        for key in set(LOC_KEY.findall(text)):
             if key.endswith("_") or key in LOC_IGNORE_EXACT:
                 continue
             refs[key].add(rel)
@@ -443,8 +446,8 @@ def collect_referenced_loc(listed: list[str]) -> dict[str, set[str]]:
 def check_loc_keys(report: Report, refs: dict[str, set[str]], cn: dict[str, str], en: dict[str, str],
                    base_tags: set[tuple[str, str]] | None) -> None:
     if base_tags is None:
-        report.notice("CIV6_GAME_DIR not set and game install not found: only keys containing _BBG_ or _CCB_ are checked")
-        own = {k: v for k, v in refs.items() if re.search(r"_(BBG|CCB)_", k)}
+        report.notice("Game install not found: checking BBG and CCB keys only")
+        own = {k: v for k, v in refs.items() if MOD_KEY.search(k)}
     else:
         own = refs
     for key in sorted(own):
@@ -455,17 +458,21 @@ def check_loc_keys(report: Report, refs: dict[str, set[str]], cn: dict[str, str]
         if not (missing_cn or missing_en):
             continue
         msg = f"{key} missing in " + ("chinese.xml" if missing_cn else "") + ("/" if missing_cn and missing_en else "") + ("english.xml" if missing_en else "") + f"  <- {where}"
-        if external_only and not re.search(r"_(BBG|CCB)_", key):
+        if external_only and not MOD_KEY.search(key):
             report.notice(f"(external-mod key?) {msg}")
         else:
             report.error(msg)
 
 
 def check_placeholders(report: Report, cn: dict[str, str], en: dict[str, str]) -> None:
-    ph = re.compile(r"\{(\d+)_?[A-Za-z]*\}")
+    # Compare argument identities, not translated suffixes or plural formats.
+    # Named modifier arguments such as {Amount} are also substituted by Civ.
+    ph = re.compile(r"\{(\d+|[A-Za-z]\w*)(?:_\w+)?\s*(?::[^{}]*)?\}")
+    def arguments(text: str) -> list[str]:
+        return sorted({key for key in ph.findall(text) if not LOC_KEY.fullmatch(key)})
     for tag in sorted(set(cn) & set(en)):
-        pc = sorted(set(ph.findall(cn[tag])))
-        pe = sorted(set(ph.findall(en[tag])))
+        pc = arguments(cn[tag])
+        pe = arguments(en[tag])
         if pc != pe:
             report.error(f"placeholder mismatch {tag}: en={pe} zh={pc}")
 
@@ -474,13 +481,13 @@ def check_placeholders(report: Report, cn: dict[str, str], en: dict[str, str]) -
 # SQL
 # ----------------------------------------------------------------------------
 
-SCHEMA_ABSENT = ("no such table", "no such column", "unknown database", "no such index")
+SCHEMA_ABSENT = ("no such table", "unknown database", "no such index")
 SYNTAX = ("syntax error", "unrecognized token", "incomplete input")
 
 
 def check_sql(report: Report, listed: list[str]) -> None:
     """Execute every statement individually. The schema is absent, so
-    'no such table/column' is expected and ignored; anything else (syntax,
+    'no such table' is expected and ignored; anything else (syntax,
     constraint violations on mod-created tables) is reported."""
     for rel in sorted(listed):
         if not rel.endswith(".sql"):
@@ -497,7 +504,8 @@ def check_sql(report: Report, listed: list[str]) -> None:
                     msg = str(exc).lower()
                     if any(s in msg for s in SCHEMA_ABSENT):
                         continue
-                    if isinstance(exc, sqlite3.IntegrityError) or any(s in msg for s in SYNTAX) or "has no column named" in msg:
+                    if (isinstance(exc, sqlite3.IntegrityError) or any(s in msg for s in SYNTAX)
+                            or "has no column named" in msg or "no such column" in msg):
                         report.error(f"SQL error in {rel}:{line}: {exc}")
                     else:
                         report.warn(f"SQL warning in {rel}:{line}: {exc}")
@@ -510,28 +518,34 @@ def check_sql(report: Report, listed: list[str]) -> None:
 # ----------------------------------------------------------------------------
 
 LUA_PATTERNS = (
-    (re.compile(r"(?<!s)\bPlayerConfiguration\["), "uses PlayerConfiguration[...] instead of PlayerConfigurations[...]"),
-    (re.compile(r"GetLeaderName\(\)\s*(?:==|~=)\s*[\"']LEADER_"), "compares GetLeaderName() (display name) with a LEADER_* type constant; use GetLeaderTypeName()"),
-    (re.compile(r"GetCivilizationName\(\)\s*(?:==|~=)\s*[\"']CIVILIZATION_"), "compares GetCivilizationName() with a CIVILIZATION_* type constant; use GetCivilizationTypeName()"),
+    (re.compile(r"\bPlayerConfiguration\s*\["), "uses PlayerConfiguration[...] instead of PlayerConfigurations[...]"),
+    (re.compile(r"\bGetLeaderName\s*\(\s*\)\s*(?:==|~=)\s*[\"']LEADER_"), "compares GetLeaderName() (display name) with a LEADER_* type constant; use GetLeaderTypeName()"),
+    (re.compile(r"\bGetCivilizationName\s*\(\s*\)\s*(?:==|~=)\s*[\"']CIVILIZATION_"), "compares GetCivilizationName() with a CIVILIZATION_* type constant; use GetCivilizationTypeName()"),
 )
 
 
 def check_lua(report: Report, listed: list[str]) -> None:
+    def mask(match: re.Match) -> str:
+        token = match.group()
+        # Only type constants are relevant to the comparisons. Avoid matching
+        # example code embedded in diagnostic text or multiline strings.
+        if re.fullmatch(r"""["'](?:LEADER|CIVILIZATION)_\w+["']""", token):
+            return token
+        return " " + "\n" * token.count("\n")
+
     for rel in sorted(listed):
         if not rel.endswith(".lua"):
             continue
         path = ROOT / rel
         if not path.is_file():
             continue
-        text = strip_lua_comments(read_text(path))
-        for lineno, line in enumerate(text.splitlines(), 1):
-            stripped = line.lstrip()
-            if stripped.startswith("--"):
-                continue
-            code = line
-            for pat, why in LUA_PATTERNS:
-                if pat.search(code):
-                    report.error(f"{rel}:{lineno}: {why}: {stripped.strip()[:100]}")
+        text = read_text(path)
+        code = LUA_TOKEN.sub(mask, text)
+        lines = text.splitlines()
+        for pat, why in LUA_PATTERNS:
+            for match in pat.finditer(code):
+                lineno = code.count("\n", 0, match.start()) + 1
+                report.error(f"{rel}:{lineno}: {why}: {lines[lineno - 1].strip()[:100]}")
 
 
 # ----------------------------------------------------------------------------
@@ -582,10 +596,10 @@ def main() -> int:
     check_loc_keys(report, refs, cn, en, base_tags)
     for lang, rows in (("zh_Hans_CN", cn), ("en_US", en)):
         for tag, value in rows.items():
-            for nested in re.findall(r"\{(LOC_[A-Za-z0-9_]+)\}", value):
+            for nested in re.findall(r"\{(" + LOC_KEY.pattern + r")\}", value):
                 if nested == tag:
                     report.error(f"{lang}: {tag} refers to itself")
-                elif nested not in rows and re.search(r"_(BBG|CCB)_", nested):
+                elif nested not in rows and MOD_KEY.search(nested):
                     if not base_tags or (nested, lang) not in base_tags:
                         report.error(f"{lang}: {tag} references missing {nested}")
     check_placeholders(report, cn, en)
