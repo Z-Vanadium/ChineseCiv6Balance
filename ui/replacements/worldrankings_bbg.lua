@@ -46,40 +46,51 @@ BASE_PopulateTabs = PopulateTabs;
 BASE_PopulateOverallInstance = PopulateOverallInstance;
 BASE_AddTab = AddTab;
 
-g_victoryData.VICTORY_TRADITIONAL_DOMINATION = {
-	GetText = function(p) 
-		local total = NonWaterTiles();
-		local current = 0;
-		if (p:IsAlive()) then
-			current = TilesInEmpire(p);
+-- Count land once per view. Use the same alive-major ownership rule as
+-- Check_DominationVictory in gameplay, including unowned land in the divisor.
+local function CountLand()
+	local totals = { land = 0, players = {}, teams = {} };
+	for i = 0, Map.GetPlotCount() - 1 do
+		local plot = Map.GetPlotByIndex(i);
+		if not plot:IsWater() then
+			totals.land = totals.land + 1;
+			local owner = plot:GetOwner();
+			if owner and owner >= 0 then
+				totals.players[owner] = (totals.players[owner] or 0) + 1;
+			end
 		end
-		local str = Locale.Lookup("LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_TT")
-		str = str.."[NEWLINE]"..tostring(current).." / "..tostring(total)
-		return str;
+	end
+	for _, id in ipairs(PlayerManager.GetAliveMajorIDs()) do
+		local team = Players[id]:GetTeam();
+		totals.teams[team] = (totals.teams[team] or 0) + (totals.players[id] or 0);
+	end
+	return totals;
+end
+
+local overallLand;
+g_victoryData.VICTORY_TRADITIONAL_DOMINATION = {
+	GetText = function(p)
+		local counts = overallLand or CountLand();
+		local owned = p:IsAlive() and counts.players[p:GetID()] or 0;
+		return Locale.Lookup("LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_TT")
+			.. "[NEWLINE]" .. tostring(owned) .. " / " .. tostring(counts.land);
 	end,
 	GetScore = function(p)
-		local current = 0;
-		if (p:IsAlive()) then
-			current = TilesInEmpire(p);
-		end
-
-		return current;
+		if not p:IsAlive() then return 0; end
+		-- The base overview averages its per-player tiebreak scores. Return
+		-- the same team total for each member, keeping individual tooltips.
+		local counts = overallLand or CountLand();
+		return counts.teams[p:GetTeam()] or 0;
 	end
 };
 
--- ===========================================================================
--- Overrides
--- ===========================================================================
-
 function PopulateOverallInstance(instance:table, victoryType:string, typeText:string)
-	
 	if victoryType ~= "VICTORY_TRADITIONAL_DOMINATION" then
-		BASE_PopulateOverallInstance(instance,victoryType,typeText)
-		else
-		typeText = "CONQUEST"
-		BASE_PopulateOverallInstance(instance,victoryType,typeText)
+		return BASE_PopulateOverallInstance(instance, victoryType, typeText);
 	end
-	
+	overallLand = CountLand();
+	BASE_PopulateOverallInstance(instance, victoryType, "DOMINATION");
+	overallLand = nil;
 end
 
 function PopulateTabs()
@@ -105,7 +116,7 @@ function PopulateTabs()
 
 	-- Add default victory types in a pre-determined order
 	if(GameConfiguration.IsAnyMultiplayer() or Game.IsVictoryEnabled("VICTORY_SCORE")) then
-		BASE_AddTab(TAB_SCORE, ViewScore);
+		AddTab(TAB_SCORE, ViewScore);
 	end
 	if(Game.IsVictoryEnabled("VICTORY_TECHNOLOGY")) then
 		AddTab(TAB_SCIENCE, ViewScience);
@@ -134,16 +145,16 @@ function PopulateTabs()
 		end
 	end
 
-	if m_TotalTabSize > (Controls.TabContainer:GetSizeX()*2) then
-		Controls.ExpandExtraTabs:SetHide(false);
-		for _, tabInst in pairs(m_ExtraTabs) do
-			tabInst.Button:SetSizeX(m_MaxExtraTabSize);
-		end
-	else
-		Controls.ExpandExtraTabs:SetHide(true);
+	-- The base script and Expansion 2 keep different width variables.
+	-- Measure the actual overflow buttons instead of hiding them unconditionally.
+	Controls.ExpandExtraTabs:SetHide(#m_ExtraTabs == 0);
+	local widest = 0;
+	for _, tabInst in ipairs(m_ExtraTabs) do
+		widest = math.max(widest, tabInst.Button:GetSizeX());
 	end
-
-	Controls.ExpandExtraTabs:SetHide(true);
+	for _, tabInst in ipairs(m_ExtraTabs) do
+		tabInst.Button:SetSizeX(widest);
+	end
 
 	g_TabSupport.SelectTab(defaultTab);
 	g_TabSupport.CenterAlignTabs(0, 450, 32);
@@ -193,16 +204,13 @@ function ViewTraditionalDomination(victoryType:string)
 	g_GenericTeamIM:ResetInstances();
 
 	local ourData:table = {};
+	local counts = CountLand();
 
 	for i, teamData in ipairs(genericData) do
-		local ourTeamData:table = { teamData, score };
+		local ourTeamData:table = {};
 
 		ourTeamData.teamData = teamData;
-		local progress = Check_Progress_DominationVictory(teamData.TeamID)
-		if progress == nil then
-			progress = 0;
-		end
-		ourTeamData.score = progress;
+		ourTeamData.score = counts.teams[teamData.TeamID] or 0;
 
 		table.insert(ourData, ourTeamData);
 	end
@@ -213,7 +221,7 @@ function ViewTraditionalDomination(victoryType:string)
 
 	for i, theData in ipairs(ourData) do
 		if #theData.teamData.PlayerData > 1 then
-			PopulateTradDomTeamInstance(g_GenericTeamIM:GetInstance(), theData.teamData, victoryType);
+			PopulateTradDomTeamInstance(g_GenericTeamIM:GetInstance(), theData.teamData, victoryType, counts);
 		else
 			local uiGenericInstance:table = g_GenericIM:GetInstance();
 			local pPlayer:table = Players[theData.teamData.PlayerData[1].PlayerID];
@@ -223,16 +231,16 @@ function ViewTraditionalDomination(victoryType:string)
 					UI.DataError("Stats not found for PlayerID:" .. theData.teamData.PlayerData[1].PlayerID .. "! WorldRankings XP2");
 					return;
 				end
-				uiGenericInstance.ButtonBG:SetToolTipString(Locale.Lookup("LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_TT").."[NEWLINE]"..tostring(TilesInEmpire(pPlayer)).." / "..tostring(NonWaterTiles()));
+				uiGenericInstance.ButtonBG:SetToolTipString(Locale.Lookup("LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_TT").."[NEWLINE]"..tostring(counts.players[pPlayer:GetID()] or 0).." / "..tostring(counts.land));
 			end
-			PopulateTradDomInstance(uiGenericInstance, theData.teamData.PlayerData[1], victoryType, true);
+			PopulateTradDomInstance(uiGenericInstance, theData.teamData.PlayerData[1], victoryType, true, counts);
 		end
 	end
 
 	RealizeGenericStackSize();
 end
 
-function PopulateTradDomTeamInstance(instance:table, teamData:table, victoryType:string)
+function PopulateTradDomTeamInstance(instance:table, teamData:table, victoryType:string, counts)
 	PopulateTeamInstanceShared(instance, teamData.TeamID);
 
 	-- Add team members to player stack
@@ -243,15 +251,15 @@ function PopulateTradDomTeamInstance(instance:table, teamData:table, victoryType
 	instance.PlayerStackIM:ResetInstances();
 
 	for i, playerData in ipairs(teamData.PlayerData) do
-		PopulateTradDomInstance(instance.PlayerStackIM:GetInstance(), playerData, victoryType, true);
+		PopulateTradDomInstance(instance.PlayerStackIM:GetInstance(), playerData, victoryType, true, counts);
 	end
 
 	local requirementSetID:number = Game.GetVictoryRequirements(teamData.TeamID, victoryType);
 	if requirementSetID ~= nil and requirementSetID ~= -1 then
-		local detailsText:string = tostring(Check_Progress_DominationVictory(teamData.TeamID));
+		local detailsText:string = tostring(Check_Progress_DominationVictory(teamData.TeamID, nil, counts));
 		local innerRequirements:table = GameEffects.GetRequirementSetInnerRequirements(requirementSetID);
 	
-		for _, requirementID in ipairs(innerRequirements) do
+		for _, requirementID in ipairs(innerRequirements or {}) do
 
 			if detailsText ~= "" then
 				detailsText = detailsText .. "[NEWLINE]";
@@ -262,10 +270,6 @@ function PopulateTradDomTeamInstance(instance:table, teamData:table, victoryType
 
 			if requirementText ~= nil then
 				detailsText = detailsText .. requirementText;
-				local civIconClass = CivilizationIcon:AttachInstance(instance.CivilizationIcon or instance);
-				if playerData ~= nil then
-					civIconClass:SetLeaderTooltip(playerData.PlayerID, requirementText);
-				end
 			else
 				local requirementState:string = GameEffects.GetRequirementState(requirementID);
 				local requirementDetails:table = GameEffects.GetRequirementDefinition(requirementID);
@@ -276,8 +280,8 @@ function PopulateTradDomTeamInstance(instance:table, teamData:table, victoryType
 				end
 				detailsText = detailsText .. requirementDetails.ID;
 			end
-			instance.Details:SetText(detailsText);
 		end
+		instance.Details:SetText(detailsText);
 	else
 		instance.Details:LocalizeAndSetText("LOC_OPTIONS_DISABLED");
 	end
@@ -290,14 +294,14 @@ function PopulateTradDomTeamInstance(instance:table, teamData:table, victoryType
 	instance.ButtonFrame:SetSizeY(itemSize);
 end
 
-function PopulateTradDomInstance(instance:table, playerData:table, victoryType:string, showTeamDetails:boolean )
+function PopulateTradDomInstance(instance:table, playerData:table, victoryType:string, showTeamDetails:boolean, counts )
 	PopulatePlayerInstanceShared(instance, playerData.PlayerID);
 	
 	if showTeamDetails then
 		local requirementSetID:number = Game.GetVictoryRequirements(Players[playerData.PlayerID]:GetTeam(), victoryType);
 		if requirementSetID ~= nil and requirementSetID ~= -1 then
 
-			local detailsText:string = tostring(Check_Progress_DominationVictory(Players[playerData.PlayerID]:GetTeam(),playerData.PlayerID));
+			local detailsText:string = tostring(Check_Progress_DominationVictory(Players[playerData.PlayerID]:GetTeam(), playerData.PlayerID, counts));
 			local innerRequirements:table = GameEffects.GetRequirementSetInnerRequirements(requirementSetID);
 	
 			if innerRequirements ~= nil then
@@ -349,73 +353,15 @@ function GetAliveMajorTeamIDs()
 	return result;
 end
 
-function Check_Progress_DominationVictory(requested_teamID,requested_playerID)
-
-	local teamGenericScore = 0;
-			-- PlayerData
-			local playerCount:number = 0;
-				
-
-			for i, playerID in ipairs(PlayerManager.GetAliveMajorIDs()) do
-					if Players[playerID]:GetTeam() == requested_teamID then
-						local pPlayer:table = Players[playerID];
-						local genericScore = 0
-						local land = 0
-						for iPlotIndex = 0, Map.GetPlotCount()-1, 1 do
-							local pPlot = Map.GetPlotByIndex(iPlotIndex)
-							if (pPlot:IsWater() == false) then
-								land = land + 1;
-								if (pPlot:GetOwner() == playerID) then
-									genericScore = genericScore + 1;
-								end
-							end
-						end
-						if land ~= 0 then
-							genericScore = genericScore / land
-							genericScore = math.floor(genericScore * 1000) / 10
-							else
-							genericScore = 0
-						end
-						teamGenericScore = teamGenericScore + genericScore
-						playerCount = playerCount + 1;
-						if requested_playerID ~= nil then
-							if playerID == requested_playerID then
-								return genericScore
-							end
-						end
-					end
-			end
-
-	
-	return teamGenericScore
-	
-	
-
-end
-
-function TilesInEmpire(pPlayer)
-	if pPlayer:GetID() == nil then
-		return 0
+function Check_Progress_DominationVictory(teamID, playerID, counts)
+	counts = counts or CountLand();
+	if counts.land == 0 then return 0; end
+	local owned = counts.teams[teamID] or 0;
+	if playerID ~= nil then
+		local player = Players[playerID];
+		if not player or not player:IsAlive() or player:GetTeam() ~= teamID then return 0; end
+		owned = counts.players[playerID] or 0;
 	end
-	local land_in_empire = 0
-	for iPlotIndex = 0, Map.GetPlotCount()-1, 1 do
-		local pPlot = Map.GetPlotByIndex(iPlotIndex)
-		if (pPlot:IsWater() == false) then
-			if (pPlot:GetOwner() == pPlayer:GetID()) then
-				land_in_empire = land_in_empire + 1;
-			end
-		end
-	end	
-	return land_in_empire
-end
-
-function NonWaterTiles()
-	local dry_land = 0
-	for iPlotIndex = 0, Map.GetPlotCount()-1, 1 do
-		local pPlot = Map.GetPlotByIndex(iPlotIndex)
-		if (pPlot:IsWater() == false) then
-			dry_land  = dry_land  + 1;
-		end
-	end	
-	return dry_land 
+	-- Round down once after summing the team's tiles.
+	return math.floor(owned * 1000 / counts.land) / 10;
 end
