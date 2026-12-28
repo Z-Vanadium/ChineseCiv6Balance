@@ -1267,7 +1267,7 @@
 		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_PRODUCTION_DESC" Language="zh_Hans_CN">
 			<Text>+{1_num} [ICON_PRODUCTION] 生产力，来自每个相邻的努比亚金字塔单元格。</Text>
 		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESCS" Language="zh_Hans_CN">
+		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESC" Language="zh_Hans_CN">
 			<Text>+{1_num} [ICON_GOLD] 金币，来自每个相邻的努比亚金字塔单元格。</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_SCIENCE_DESC" Language="zh_Hans_CN">
@@ -1420,7 +1420,7 @@
 		<Replace Tag="LOC_BBG_CAESAR_XP_BONUS_BASE_MODIFIER_NAME" Language="zh_Hans_CN">
 			<Text>+50%战斗经验值。（我来，我见，我征服）</Text>
 		</Replace>
-		<Replace Tag="LOC_BBG_CAESAR_XP_BONUS_BASE_MODIFIER_DESC " Language="zh_Hans_CN">
+		<Replace Tag="LOC_BBG_CAESAR_XP_BONUS_BASE_MODIFIER_DESC" Language="zh_Hans_CN">
 			<Text>+50%战斗经验值。（我来，我见，我征服）</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_CAESAR_XP_BONUS_MEDIEVAL_MODIFIER_NAME" Language="zh_Hans_CN">
