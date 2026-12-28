@@ -1233,11 +1233,18 @@
 		<File>sql/BBG_Expanded/Switzerland_UU.sql</File>
 		</UpdateDatabase>
 
-		<UpdateDatabase>
+		<UpdateDatabase id="BBG_Expanded_Excluded_Adjacencies_Release">
 			<Properties>
 				<LoadOrder>100010</LoadOrder>
 			</Properties>
 			<Criteria>BBGExpanded_Release</Criteria>
+			<File>sql/Base/Excluded_Adjacencies.sql</File>
+		</UpdateDatabase>
+		<UpdateDatabase id="BBG_Expanded_Excluded_Adjacencies_WIP">
+			<Properties>
+				<LoadOrder>100010</LoadOrder>
+			</Properties>
+			<Criteria>BBGExpanded_WIP</Criteria>
 			<File>sql/Base/Excluded_Adjacencies.sql</File>
 		</UpdateDatabase>
 
