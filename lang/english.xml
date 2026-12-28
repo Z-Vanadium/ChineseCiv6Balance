@@ -5630,7 +5630,7 @@
 			<Text>+{1_num} [ICON_GOLD] Gold from adjacent Mountains.</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_CCB_FINLAND_DISABLE_UNIT_BUILDER_PLANT_FOREST_NAME" Language="en_US">
-			<Text>Can plant Woods within 2 tiles of old-growth Woods. (From {LOC_TRAIT_CIVILIZATION_MER_KALEVALA_NAME})</Text>
+			<Text>Can plant Woods within 2 tiles of a Grove building. (From {LOC_TRAIT_CIVILIZATION_MER_KALEVALA_NAME})</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_CCB_FINLAND_DISABLE_UNIT_BUILDER_PLANT_FOREST_DESCRIPTION" Language="en_US">
 			<Text>{LOC_ABILITY_CCB_FINLAND_DISABLE_UNIT_BUILDER_PLANT_FOREST_NAME}</Text>
@@ -5715,6 +5715,18 @@
 		</Replace>
 		<Replace Tag="LOC_VAN_ENCAMPMENT_BISMARK_HANSA" Language="en_US">
 			<Text>+{1_num} [ICON_PRODUCTION] Production from adjacent Hansas.</Text>
+		</Replace>
+		<Replace Tag="LOC_TRAIT_CIVILIZATION_CVS_MALAYSIA_UA_DESCRIPTION" Language="en_US">
+			<Text>Cannot build Holy Sites, earn Great Prophets or found a religion. Naval melee units gain +1 [ICON_MOVEMENT] Movement.[NEWLINE][NEWLINE][ICON_CVS_MALAYSIA_CSQ] Gain 1 extra [ICON_ENVOY] Envoy for completing a quest for a city-state whose Suzerain is another civilization. +1 [ICON_TRADEROUTE] Trade Route capacity for each city-state of which you are Suzerain.[NEWLINE][NEWLINE][ICON_BULLET]Bias: T1 Coast.</Text>
+		</Replace>
+		<Replace Tag="LOC_TRAIT_LEADER_CVS_ISKANDAR_UA_DESCRIPTION" Language="en_US">
+			<Text>After unlocking Early Empire, cities founded within 3 tiles of the Coast gain 1 [ICON_CITIZEN] Population, including existing cities.</Text>
+		</Replace>
+		<Replace Tag="LOC_TRAIT_CIVILIZATION_MER_KALEVALA_NAME" Language="en_US">
+			<Text>Kalevala</Text>
+		</Replace>
+		<Replace Tag="BBG_LOC_TECH_MILITARY_SCIENCE_DESCRIPTION" Language="en_US">
+			<Text>+1 Spy capacity. Military Engineers gain +1 [ICON_Movement] Movement.</Text>
 		</Replace>
 </LocalizedText>
 </GameData>
