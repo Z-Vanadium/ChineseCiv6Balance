@@ -2,6 +2,10 @@
 
 CQR = CQR or {}
 
+function CQR.ReplyKey(playerID)
+	return "CCB_CQR_Reply_" .. tostring(playerID)
+end
+
 local m_SettingsCache = nil
 local m_QuestWeightsCache = nil
 
@@ -416,6 +420,17 @@ function CQR.CanStartTradeRoute(localPlayerID, minorPlayerID)
 	return false
 end
 -- ===========================================================================
+-- 缓存候选的尤里卡、鼓舞可能已经失效。暂时没有贸易路线等情况只保留提示。
+function CQR.CanAcceptOffer(playerID, cityStateID, offer)
+	local info = offer and GameInfo.Quests[offer.QuestIndex]
+	if not info then return false end
+	if info.QuestType == 'QUEST_TRIGGER_TECH_BOOST' or info.QuestType == 'QUEST_TRIGGER_CIVIC_BOOST' then
+		if not CQR.GetOfferTarget(offer) then return false end
+		return CQR.CanQuestCompleted(playerID, cityStateID, offer.QuestIndex, offer.Param2)
+	end
+	return true
+end
+
 function CQR.CanQuestCompleted(localPlayerID, minorPlayerID, questIndex, param2)
 	-- print('CQR.CanQuestCompleted', localPlayerID, minorPlayerID, questIndex, param2)
 	local pLocalPlayer = Players[localPlayerID]

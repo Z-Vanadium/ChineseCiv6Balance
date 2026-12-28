@@ -172,7 +172,18 @@ reset("MILITARISTIC") send("DISTRICT") assert(cs.dist[3]==2)
 reset("TRADE") denied[5]=true plots[2].water=true send("DISTRICT") assert(cs.dist[6]==2)
 reset("CULTURAL") send("DISTRICT") assert(cs.dist[7]==1)
 reset() plots[1].resource=1 plots[2].resource=2 send("DISTRICT","SITE") assert(tries==0 and #paid==0)
-reset() cs.dist[1]=false send("DISTRICT","SITE") assert(tries==0 and #paid==0)
+-- 在建专业区域不解锁自选。商业城邦还可自动改建另一专业区域。
+reset() cs.dist[1]=false send("DISTRICT","NO_DISTRICT") assert(tries==0 and #paid==0)
+reset("TRADE") cs.dist[5]=false plots[2].water=true
+local choices, mode=R.Choices(10,city)
+assert(mode=="AUTO" and #choices==1 and choices[1]=="DISTRICT_HARBOR")
+send("DISTRICT") assert(cs.dist[6]==2)
+-- 专业区域已完工时，自选列表排除在建项，拒绝旧按钮传来的请求。
+reset() cs.dist[1]=2 cs.dist[2]=false
+choices,mode=R.Choices(10,city)
+assert(mode=="CUSTOM" and #choices==7)
+for _,name in ipairs(choices) do assert(name~="DISTRICT_HOLY_SITE") end
+send("DISTRICT","STALE","DISTRICT_HOLY_SITE") assert(tries==0 and #paid==0)
 reset() cs.dist[1]=2 plots[2].district=1
 send("DISTRICT","SITE","DISTRICT_AQUEDUCT") assert(tries==0 and #paid==0)
 plots[1].river=true send("DISTRICT",nil,"DISTRICT_AQUEDUCT") assert(cs.dist[9]==1)
