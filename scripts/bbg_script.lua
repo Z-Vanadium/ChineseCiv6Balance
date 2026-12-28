@@ -4255,7 +4255,8 @@ end
 
 -- function to clean Sweden ui in city-states
 function CleanSwedenUiInCityState(PlotX, PlotY, ImprovementID)
-	if ImprovementID == GameInfo.Improvements['IMPROVEMENT_OPEN_AIR_MUSEUM'].Index then
+	local museum = GameInfo.Improvements['IMPROVEMENT_OPEN_AIR_MUSEUM']
+	if museum and ImprovementID == museum.Index then
 		local pPlot = Map.GetPlot(PlotX, PlotY) 
 		if pPlot == nil then
 			return
@@ -4264,11 +4265,8 @@ function CleanSwedenUiInCityState(PlotX, PlotY, ImprovementID)
 		if pCity == nil then
 			return
 		end
-		local pOnwer = pCity:GetOwner()
-		if pOnwer == nil then
-			return
-		end
-		if Players[pOnwer]:IsHuman() == false then
+		local owner = Players[pCity:GetOwner()]
+		if owner and not owner:IsMajor() then
 			ImprovementBuilder.SetImprovementType(pPlot, -1, 0)
 		end
 	end
