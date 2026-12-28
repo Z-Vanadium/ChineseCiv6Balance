@@ -34,27 +34,20 @@ end
 -- creates a Dummy "whalesperm" improvement, which is immediately replaced with the whales luxury
 ----------------------------------------------------------------------------------------------------------------------------
 
-local whaleSperm		= GameInfo.Improvements['IMPROVEMENT_LIME_THULE_WHALESPERM'].Index 
-local whaleResource		= GameInfo.Resources['RESOURCE_WHALES'].Index
+local whaleSperm = GameInfo.Improvements.IMPROVEMENT_LIME_THULE_WHALESPERM
+local whaleResource = GameInfo.Resources.RESOURCE_WHALES
 
-function LimeThule_SpawnWhale(PlotX, PlotY, ImprovementID, PlayerID, ResourceID, Unknown1, Unknown2)
-	if (ImprovementID == whaleSperm) then									-- not restricted to player, just needs to be able to make the dummy improvement
-		local whaleplot = Map.GetPlot(PlotX, PlotY)
-		--print("The Whalesperm improvement has been made! It is at grid X" .. PlotX .. ",Y" .. PlotY)
-		if (Cities.GetPlotPurchaseCity(whaleplot:GetIndex()):GetPopulation() >= 2) then
-			Cities.GetPlotPurchaseCity(whaleplot:GetIndex()):ChangePopulation(-1)
-			--print("The necessary population has been sacrificed")
-			ImprovementBuilder.SetImprovementType(whaleplot, -1, 0)
-			--print("Whalesperm has been removed to make way for whales...")
-			ResourceBuilder.SetResourceType(whaleplot, whaleResource, 1)
-			--print("Whales successfully sperminated!")
-			else
-			ImprovementBuilder.SetImprovementType(whaleplot, -1, 0) -- formerly necessary, now a failsafe
-			--print("url city is 2 shit for whales git fukt")
-		end
-	end
+local function LimeThule_SpawnWhale(x, y, improvementID)
+    if improvementID ~= whaleSperm.Index then return end
+    local plot = Map.GetPlot(x, y)
+    if not plot then return end
+    local city = Cities.GetPlotPurchaseCity(plot)
+    local canSpawn = city and city:GetPopulation() >= 2
+    if canSpawn then city:ChangePopulation(-1) end
+    ImprovementBuilder.SetImprovementType(plot, -1, 0)
+    if canSpawn then ResourceBuilder.SetResourceType(plot, whaleResource.Index, 1) end
 end
 
-Events.ImprovementAddedToMap.Add(LimeThule_SpawnWhale);
-
-print("Load Successful");
+if whaleSperm and whaleResource then
+    Events.ImprovementAddedToMap.Add(LimeThule_SpawnWhale)
+end
