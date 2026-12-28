@@ -554,15 +554,11 @@ INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType, Inverse) VAL
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES 
 	('REQ_CCB_UNIT_IS_NOT_ROCK_BAND', 'UnitPromotionClass', 'PROMOTION_CLASS_ROCK_BAND');
 
--- drill manuals: bonus to +4/+4/+2/+2
-UPDATE ModifierArguments SET Value=4 WHERE ModifierId='BBG_POLICY_GIVE_FREE_COAL' AND Name='Amount';
-UPDATE ModifierArguments SET Value=4 WHERE ModifierId='BBG_POLICY_GIVE_FREE_NITER' AND Name='Amount';
+-- Drill Manuals: +2 per improved source. Flat bonuses are created in XP2/Policies.sql.
 UPDATE ModifierArguments SET Value=2 WHERE ModifierId='DRILL_MANUALS_ADDITIONAL_COAL_EXTRACTION' AND Name='Amount';
 UPDATE ModifierArguments SET Value=2 WHERE ModifierId='DRILL_MANUALS_ADDITIONAL_NITER_EXTRACTION' AND Name='Amount';
 
--- resource management: bonus to +4/+4/+2/+2
-UPDATE ModifierArguments SET Value=4 WHERE ModifierId='BBG_POLICY_GIVE_FREE_OIL' AND Name='Amount';
-UPDATE ModifierArguments SET Value=4 WHERE ModifierId='BBG_POLICY_GIVE_FREE_ALUMINUM' AND Name='Amount';
+-- Resource Management: +2 per improved source.
 UPDATE ModifierArguments SET Value=2 WHERE ModifierId='RESOURCE_MANAGEMENT_ADDITIONAL_OIL_EXTRACTION' AND Name='Amount';
 UPDATE ModifierArguments SET Value=2 WHERE ModifierId='RESOURCE_MANAGEMENT_ADDITIONAL_ALUMINUM_EXTRACTION' AND Name='Amount';
 

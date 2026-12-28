@@ -31,8 +31,8 @@ INSERT OR IGNORE INTO PolicyModifiers (PolicyType, ModifierId)
     VALUES
     ('POLICY_RETINUES', 'PROFESSIONAL_ARMY_RESOURCE_DISCOUNT_CPLMOD'),
     ('POLICY_FORCE_MODERNIZATION', 'PROFESSIONAL_ARMY_RESOURCE_DISCOUNT_CPLMOD');
--- get +1 resource when revealed (niter and above only)
--- Ressources cards give flat ressources in addition to 1 extra per mine.
+-- Flat bonuses when revealed: +2 for horses and iron, +4 for later resources.
+-- These IDs do not exist yet when Base/Policies.sql adjusts extraction bonuses.
 INSERT INTO Modifiers(ModifierId, ModifierType, SubjectRequirementSetId) VALUES
     ('BBG_POLICY_GIVE_FREE_HORSE', 'MODIFIER_PLAYER_ADJUST_FREE_RESOURCE_IMPORT_EXTRACTION', 'BBG_PLAYER_CAN_SEE_HORSES'),
     ('BBG_POLICY_GIVE_FREE_IRON', 'MODIFIER_PLAYER_ADJUST_FREE_RESOURCE_IMPORT_EXTRACTION', 'BBG_PLAYER_CAN_SEE_IRON'),
@@ -46,13 +46,13 @@ INSERT INTO ModifierArguments(ModifierId, Name, Value) VALUES
     ('BBG_POLICY_GIVE_FREE_IRON', 'ResourceType', 'RESOURCE_IRON'),
     ('BBG_POLICY_GIVE_FREE_IRON', 'Amount', '2'),
     ('BBG_POLICY_GIVE_FREE_NITER', 'ResourceType', 'RESOURCE_NITER'),
-    ('BBG_POLICY_GIVE_FREE_NITER', 'Amount', '2'),
+    ('BBG_POLICY_GIVE_FREE_NITER', 'Amount', '4'),
     ('BBG_POLICY_GIVE_FREE_COAL', 'ResourceType', 'RESOURCE_COAL'),
-    ('BBG_POLICY_GIVE_FREE_COAL', 'Amount', '2'),
+    ('BBG_POLICY_GIVE_FREE_COAL', 'Amount', '4'),
     ('BBG_POLICY_GIVE_FREE_ALUMINUM', 'ResourceType', 'RESOURCE_ALUMINUM'),
-    ('BBG_POLICY_GIVE_FREE_ALUMINUM', 'Amount', '2'),
+    ('BBG_POLICY_GIVE_FREE_ALUMINUM', 'Amount', '4'),
     ('BBG_POLICY_GIVE_FREE_OIL', 'ResourceType', 'RESOURCE_OIL'),
-    ('BBG_POLICY_GIVE_FREE_OIL', 'Amount', '2');
+    ('BBG_POLICY_GIVE_FREE_OIL', 'Amount', '4');
 INSERT INTO PolicyModifiers(PolicyType, ModifierId) VALUES
     ('POLICY_EQUESTRIAN_ORDERS', 'BBG_POLICY_GIVE_FREE_HORSE'),
     ('POLICY_EQUESTRIAN_ORDERS', 'BBG_POLICY_GIVE_FREE_IRON'),
