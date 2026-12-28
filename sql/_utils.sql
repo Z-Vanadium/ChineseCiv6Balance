@@ -247,4 +247,14 @@ INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
     ('REQUIRES_PLOT_HAS_GRASS_FLOODPLAINS', 'FeatureType', 'FEATURE_FLOODPLAINS_GRASSLAND'),
     ('REQUIRES_PLOT_HAS_PLAINS_FLOODPLAINS', 'FeatureType', 'FEATURE_FLOODPLAINS_PLAINS');
+
+-- Shared plot/district requirements used by Base SQL before later DLC files define them.
+INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
+    ('BBG_REQUIRES_PLOT_IS_CITY_CENTER', 'REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES');
+INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
+    ('BBG_REQUIRES_PLOT_IS_CITY_CENTER', 'DistrictType', 'DISTRICT_CITY_CENTER');
+INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
+    ('BBG_REQUIRES_DISTRICT_IS_NOT_CITY_CENTER', 'REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES', 1);
+INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
+    ('BBG_REQUIRES_DISTRICT_IS_NOT_CITY_CENTER', 'DistrictType', 'DISTRICT_CITY_CENTER');
     
