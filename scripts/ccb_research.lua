@@ -150,6 +150,8 @@ end;
 local PROJECTS = {
 	FOUND_ADV_GUIDANCE = {
 		label         = '高级制导',
+		project       = 'PROJECT_CCB_ADV_GUIDANCE',
+		probe         = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE',
 		paidProp      = PROP_PAID_ADV,               -- 已立项标记（幂等）
 		allowModifier = MOD_ALLOW_PROJECT,           -- 放行修正器（挂上后项目才进项目列表）
 		techs         = PREREQ_TECHS,                -- 激光 + 制导系统 + 火箭研究
@@ -157,6 +159,8 @@ local PROJECTS = {
 	},
 	FOUND_URANIUM_ENRICH = {
 		label         = '铀矿浓缩技术',
+		project       = 'PROJECT_CCB_URANIUM_ENRICH',
+		probe         = 'BUILDING_CCB_RESEARCH_ADV_GUIDANCE',
 		paidProp      = 'CCB_URANIUM_ENRICH_CHARGE_PAID',
 		allowModifier = 'CCB_MOD_ALLOW_PROJECT_URANIUM_ENRICH',
 		techs         = { 'TECH_NUCLEAR_FUSION' },   -- 核聚变
@@ -165,6 +169,7 @@ local PROJECTS = {
 	-- 2026-12-21 P32；2026-12-23 改用独立价格探针（1000 → 2000 金）
 	FOUND_PARTICLE_CANNON = {
 		label         = '高能粒子巨炮',
+		project       = 'PROJECT_CCB_PARTICLE_CANNON',
 		paidProp      = 'CCB_PARTICLE_CANNON_PAID',
 		allowModifier = 'CCB_MOD_ALLOW_PROJECT_PARTICLE_CANNON',
 		probe         = 'BUILDING_CCB_RESEARCH_PARTICLE_CANNON',
@@ -209,7 +214,7 @@ function OnCCBResearchCommand(ePlayer, params)
 
 	if params.playerID ~= nil and params.playerID ~= ePlayer then return; end;
 	local playerID = ePlayer;
-	if project.project and not GameInfo.Projects[project.project] then return; end;
+	if not GameInfo.Projects[project.project] then return; end;
 	local pPlayer = Players[playerID];
 	if not IsRealPlayer(pPlayer) then
 		print('[CCB-Res] 立项被拒：玩家无效 ' .. tostring(playerID));
@@ -248,19 +253,16 @@ function OnCCBResearchCommand(ePlayer, params)
 
 	-- 2026-12-23 每张卡绑定报价建筑。仅在 Gameplay 能取到真实报价时复核金额。
 	-- 有的上下文没有 GetGold，基础估价不能覆盖 UI 已取得的总督或政策折扣。
-	local probeName = project.probe or "BUILDING_CCB_RESEARCH_ADV_GUIDANCE";
-	if (project.probe or params.probe) and params.probe ~= probeName then return; end;
-	if project.probe then
-		local row = GameInfo.Buildings[probeName];
-		if not row then return; end;
-		local ok, expected = pcall(function()
-			local capital = pPlayer:GetCities():GetCapitalCity();
-			return capital:GetGold():GetPurchaseCost(GameInfo.Yields["YIELD_GOLD"].Index, row.Hash);
-		end);
-		if ok and type(expected) == "number" and expected > 0 and expected ~= price then
-			print('[CCB-Res] P33 报价变更，拒绝扣款 '..tostring(price)..' / '..tostring(expected));
-			return;
-		end;
+	if params.probe ~= project.probe then return; end;
+	local row = GameInfo.Buildings[project.probe];
+	local capital = pPlayer:GetCities():GetCapitalCity();
+	if not row or not capital then return; end;
+	local ok, expected = pcall(function()
+		return capital:GetGold():GetPurchaseCost(GameInfo.Yields["YIELD_GOLD"].Index, row.Hash);
+	end);
+	if ok and type(expected) == "number" and expected > 0 and expected ~= price then
+		print('[CCB-Res] '..project.label..'报价变更，拒绝扣款 '..tostring(price)..' / '..tostring(expected));
+		return;
 	end;
 	local okT, gold = pcall(function() return pPlayer:GetTreasury():GetGoldBalance(); end);
 	if not okT or gold == nil or gold < price then

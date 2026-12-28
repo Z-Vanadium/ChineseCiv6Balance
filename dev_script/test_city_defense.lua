@@ -154,6 +154,29 @@ p.lockTech=nil;p.lockCivic=true;cost(4,3000,500);assert(panelUI.Found.disabled)
 p.lockCivic=nil;cost(4,3000,500);assert(not panelUI.Found.disabled)
 price=2950;panelUI.Found.click();assert(p.gold==7000)
 price=nil;cost(4,3000,500)
+-- 共享探针的两张卡同样要拒绝过时报价。任何未登记的项目都不能先扣款。
+local shared="BUILDING_CCB_RESEARCH_ADV_GUIDANCE"
+for _,key in ipairs({"ADV_GUIDANCE","URANIUM_ENRICH","PARTICLE_CANNON","CITY_DEFENSE"}) do
+    local probe=(key=="ADV_GUIDANCE" or key=="URANIUM_ENRICH") and shared or "BUILDING_CCB_RESEARCH_"..key
+    local bid={playerID=0,ccbResearch="FOUND_"..key,probe=probe,gold=2*probes[probe].Cost-100}
+    OnCCBResearchCommand(0,bid)
+    local name="PROJECT_CCB_"..key
+    local row=GameInfo.Projects[name]
+    GameInfo.Projects[name]=nil
+    bid.gold=bid.gold+100
+    OnCCBResearchCommand(0,bid)
+    GameInfo.Projects[name]=row
+    assert(p.gold==7000 and p.props.CCB_RESEARCH_CHARGES==2 and not p.mod,key)
+end
+local guidanceBid={playerID=0,ccbResearch="FOUND_ADV_GUIDANCE",probe=shared,gold=2*guidance.Cost}
+p.cities[1]=nil
+OnCCBResearchCommand(0,guidanceBid)
+p.cities[1]=a
+assert(p.gold==7000 and p.props.CCB_RESEARCH_CHARGES==2)
+-- 回滚后没有成功标记，UI 先等确认再允许手动重试，不能自动重发。
+p.fail=true;panelUI.Found.click();p.fail=nil
+ContextPtr.tick(1);assert(panelUI.Found.disabled)
+ContextPtr.tick(6);assert(not panelUI.Found.disabled and p.gold==7000 and p.props.CCB_RESEARCH_CHARGES==2)
 local function request(id,cost)
     OnCCBResearchCommand(0,{playerID=id,ccbResearch="FOUND_CITY_DEFENSE",gold=cost,probe="BUILDING_CCB_RESEARCH_CITY_DEFENSE"})
 end
@@ -176,7 +199,20 @@ local bid={playerID=1,ccbResearch="FOUND_CITY_DEFENSE",gold=2550}
 OnCCBResearchCommand(1,bid);assert(enemy.gold==7000)
 bid.probe="BUILDING_CCB_RESEARCH_CITY_DEFENSE"
 OnCCBResearchCommand(1,bid);assert(enemy.gold==4450 and not enemy.props.CCB_CITY_DEFENSE_DONE)
+OnCCBResearchCommand(1,{playerID=1,ccbResearch="FOUND_URANIUM_ENRICH",probe=shared,gold=1250})
+assert(enemy.gold==3200 and enemy.props.CCB_URANIUM_ENRICH_CHARGE_PAID==1)
 other.GetGold=getGold
+-- Gameplay 能取到真实折扣时，默认探针按折后价结算。
+local originalCost=a.GetPurchaseCost
+a.GetPurchaseCost=function(self,yieldID,hash)
+    if hash==guidance.Hash then return 1250 end
+    return originalCost(self,yieldID,hash)
+end
+OnCCBResearchCommand(0,{playerID=0,ccbResearch="FOUND_ADV_GUIDANCE",probe=shared,gold=1500})
+assert(p.gold==4000 and not p.props.CCB_ADV_GUIDANCE_CHARGE_PAID)
+cost(1,1250,cardPrices.PROJECT_CCB_ADV_GUIDANCE/2);panelUI.Found.click()
+assert(p.gold==2750 and p.props.CCB_ADV_GUIDANCE_CHARGE_PAID==1)
+a.GetPurchaseCost=originalCost
 print("P33 research: four cards, independent prices, stale quote, prerequisites, rollback and duplicate passed")
 ContextPtr=ctx(); Controls=controls();run(shields)
 local function tick() ContextPtr.tick(1) end
