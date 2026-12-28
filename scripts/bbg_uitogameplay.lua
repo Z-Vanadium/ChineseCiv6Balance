@@ -204,96 +204,59 @@ function OnGovernorAssigned(iCityOwnerID, iCityID, iGovernorOwnerID, iGovernorTy
 	--UIEvents.UISetAmaniProperty(iGovernorOwnerID, tAmani)
 end
 
-function OnTradeRouteActivityChanged(iPlayerID, iOriginPlayerID, iOriginCityID, iTargetPlayerID, iTargetCityID)
-	print("OnTradeRouteActivityChanged", iPlayerID, iOriginPlayerID, iOriginCityID, iTargetPlayerID, iTargetCityID)
-	print(iPlayerID, iOriginPlayerID, iOriginCityID, iTargetPlayerID, iTargetCityID)
-	local pOriginPlayer = Players[iOriginPlayerID]
-	if pOriginPlayer == nil then
-		return
+local function HasRouteToCityState(city, target)
+	for _, route in ipairs(city:GetTrade():GetOutgoingRoutes() or {}) do
+		if route.DestinationCityPlayer == target then return true end
 	end
-	local pTargetPlayer = Players[iTargetPlayerID]
-	if pTargetPlayer == nil then
-		return
-	end
-	local pOriginCity = CityManager.GetCity(iOriginPlayerID, iOriginCityID)
-	if pOriginCity == nil then
-		return
-	end
-	local pTargetCity = CityManager.GetCity(iTargetPlayerID, iTargetCityID)
-	if pTargetCity == nil then
-		return
-	end
-	--above mandatory checks
-	if pTargetPlayer:IsMajor() then -- script only works for CS
-		return
-	end
-	--recalculate trade plot properties
-	
-	print("Recalculating plot properties")
-	--local tAmani = pOriginPlayer:GetProperty("AMANI")
-	--local tOCityTraders = pOriginCity:GetProperty("CS_TRADERS")
-	--local iMyTargetPlayerID = -1
-	--for i, iCSCityOwnerID in ipairs(tOCityTraders) do
-		--if tAmani["iMinorID"] == iCSCityOwnerID then
-			--iMyTargetPlayerID = tAmani["iMinorID"]
-		--end
-	--end
-	local pCityOutTrade = pOriginCity:GetTrade():GetOutgoingRoutes()
-	local bControl = false
-	--print("Checking for Amani Trader property iMyTargetPlayerID", iMyTargetPlayerID)
-	--if iMyTargetPlayerID ~= -1 then
-		print("Amani Trader Property Found => Is Trader to Amani Active Checks")
-		if pCityOutTrade ~= nil then
-			for _, route in ipairs(pCityOutTrade) do
-				if route.DestinationCityPlayer == iTargetPlayerID then
-					bControl = true
-				end
-				print("City Owner", iTargetPlayerID, "bControl", bControl)
-			end
-		end
-	--end
-	print("bControl Final", bControl)
-	local kParameters = {}
-	kParameters.OnStart = "GameplaySetCSTrader"
-	kParameters["iOriginPlayerID"] = iOriginPlayerID
-	kParameters["iOriginCityID"] = iOriginCityID
-	if bControl == true then
-		print("Sending Add trader req")
-		kParameters["iTargetPlayerID"] = iTargetPlayerID
-		UI.RequestPlayerOperation(iOriginPlayerID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
-		--UIEvents.UISetCSTrader(iOriginPlayerID, iOriginCityID, iTargetPlayerID)
-	else
-		kParameters["iTargetPlayerID"] = 0 - iTargetPlayerID
-		print("Sending Remove trader req")
-		if not pOriginPlayer:CanUnreadyTurn() then
+	return false
+end
 
-			--UI.IsTurnTimerElapsed(Game.GetLocalPlayer()) then
-			print("Player Turn Ended => Adding to buffer")
-			table.insert(tBufferedParams["CSBufferedParams"], kParameters)
-		else
-			print("PlayerTurnActive")
-			tBufferedParams["CSBufferedParams"] = {}	
-			UI.RequestPlayerOperation(iOriginPlayerID, PlayerOperations.EXECUTE_SCRIPT, kParameters);
-			--UIEvents.UISetCSTrader(iOriginPlayerID, iOriginCityID, 0-iTargetPlayerID)
+function OnTradeRouteActivityChanged(iPlayerID, iOriginPlayerID, iOriginCityID, iTargetPlayerID, iTargetCityID)
+	local pOriginPlayer = Players[iOriginPlayerID]
+	local pTargetPlayer = Players[iTargetPlayerID]
+	-- A terminated route may already have lost its destination city.
+	if not pOriginPlayer or not pTargetPlayer or pTargetPlayer:IsMajor() then return end
+	local pOriginCity = CityManager.GetCity(iOriginPlayerID, iOriginCityID)
+	if not pOriginCity then return end
+	local active = HasRouteToCityState(pOriginCity, iTargetPlayerID)
+
+	-- New state supersedes only a pending removal for this exact route pair.
+	local pending = tBufferedParams.CSBufferedParams
+	for i = #pending, 1, -1 do
+		local old = pending[i]
+		if old.iOriginPlayerID == iOriginPlayerID and old.iOriginCityID == iOriginCityID
+			and old.iTargetPlayerID == -iTargetPlayerID then
+			table.remove(pending, i)
 		end
+	end
+	local params = {
+		OnStart = "GameplaySetCSTrader",
+		iOriginPlayerID = iOriginPlayerID,
+		iOriginCityID = iOriginCityID,
+		iTargetPlayerID = active and iTargetPlayerID or -iTargetPlayerID
+	}
+	if not active and not pOriginPlayer:IsTurnActive() then
+		table.insert(pending, params)
+	else
+		UI.RequestPlayerOperation(iOriginPlayerID, PlayerOperations.EXECUTE_SCRIPT, params)
 	end
 end
 
 function OnLocalPlayerTurnBegin()
-	print("Resolving Buffered Parameters")
-	if tBufferedParams["CSBufferedParams"] == nil or tBufferedParams["CSBufferedParams"] == {} or #tBufferedParams["CSBufferedParams"] == 0 then
-		print("Shoud Terminate")
-		return
-	end
-	print("Buffered Parameters Detected")
-	--local tTempCSBufferedParams = tBufferedParams["CSBufferedParams"]
-	for i, kParameters in ipairs(tBufferedParams["CSBufferedParams"]) do
-		print("OldIndex", i)
-		for k,v in pairs(kParameters) do
-			print(k,v)
+	local pending = tBufferedParams.CSBufferedParams
+	tBufferedParams.CSBufferedParams = {}
+	for _, params in ipairs(pending) do
+		local owner, target = params.iOriginPlayerID, -params.iTargetPlayerID
+		local player, minor = Players[owner], Players[target]
+		local city = player and CityManager.GetCity(owner, params.iOriginCityID)
+		if city and minor and not minor:IsMajor() and not HasRouteToCityState(city, target) then
+			if player:IsTurnActive() then
+				UI.RequestPlayerOperation(owner, PlayerOperations.EXECUTE_SCRIPT, params)
+			else
+				-- In hotseat another player's turn can start first.
+				table.insert(tBufferedParams.CSBufferedParams, params)
+			end
 		end
-		UI.RequestPlayerOperation(kParameters["iOriginPlayerID"], PlayerOperations.EXECUTE_SCRIPT, kParameters)
-		table.remove(tBufferedParams["CSBufferedParams"], i)
 	end
 end
 
@@ -313,6 +276,7 @@ function OnGovernorChanged(iGovernorOwnerID, iGovernorID)
 	end
 	local pPlayerGovernors = pPlayer:GetGovernors()
 	local pPlayerGovernor = GetAppointedGovernor(iGovernorOwnerID, iGovernorID)
+	if not pPlayerGovernor then return end
 	local kParameters = {}
 	kParameters.OnStart = "GameplaySetAmaniProperty"
 	kParameters["iGovernorOwnerID"] = iGovernorOwnerID

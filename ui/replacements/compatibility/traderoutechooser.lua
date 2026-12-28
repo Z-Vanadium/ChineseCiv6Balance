@@ -582,14 +582,14 @@ function AddCityToDestinationStack(city:table)
 	local destinationCity = GetDestinationCity();
 	local originCity = GetOriginCity();
 
-	if originCity == nil and destinationCity == nil then
+	if originCity == nil then
 		return;
 	end
 
 	local cityEntry:table = m_RouteChoiceIM:GetInstance();
 
 	-- Update Selector Brace
-	if destinationCity ~= nil and city:GetName() == destinationCity:GetName() then
+	if destinationCity ~= nil and city:GetOwner() == destinationCity:GetOwner() and city:GetID() == destinationCity:GetID() then
 		cityEntry.SelectorBrace:SetColor(UI.GetColorValue(1,1,1,1));
 		cityEntry.Button:SetSelected(true);
 	else
