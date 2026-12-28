@@ -1,6 +1,7 @@
 -- Negotiable City-State Quests by Konomi and PhantomJ_M.
 -- 2026-12-19 CCB 1.9 WIP。独立事件名，统一从引擎回传的 playerID 核对宗主权。
 include("NegotiableCityStateQuests_QuestLogic.lua")
+include("CCB_CS_Rules.lua")
 
 local function Reject(reason, playerID, id)
 	print("[CCB-CQR] rejected", reason, playerID, id)
@@ -86,14 +87,20 @@ local function CommitOffers(playerID, args)
 	Save(player, 'CQR_SAMPLES', id, offers)
 end
 
-local function CanPay(player, cost)
-	-- GS 的 Player:GetFavor() 通常只在 UI 可用。若玩法上下文也提供余额则再次检查。
+-- 部分原生方法成功时无返回值，显式 false 或异常才表示失败。
+local function TryCall(obj, method, ...)
+	local ok, result = pcall(obj[method], obj, ...)
+	if not ok then print("[CCB-CQR]", method, result) end
+	return ok and result ~= false
+end
+
+local function Pay(playerID, cost)
+	if cost == 0 then return true end
 	if cost < 0 then return false end
-	local diplomacy = player:GetDiplomacy()
-	if not diplomacy.ChangeFavor then return false end
-	if player.GetFavor then return player:GetFavor() >= cost end
-	if diplomacy.GetFavor then return diplomacy:GetFavor() >= cost end
-	return true
+	-- 与城邦干预共用实际发令者余额，玩法层无接口时走只读 UI 桥。
+	local balance = CCB_CS_Rules.Favor(playerID, function() end)
+	return balance ~= nil and balance >= cost
+		and TryCall(Players[playerID]:GetDiplomacy(), "ChangeFavor", -cost)
 end
 
 local function Reroll(playerID, args)
@@ -107,8 +114,7 @@ local function Reroll(playerID, args)
 		or not replacement or CQR.OffersEqual(replacement, active)
 		or CQR.IsOfferExcluded(replacement, slots) or CQR.IsOfferExcluded(replacement, seen) then return end
 	local cost = CQR.GetRerollFavor()
-	if not CanPay(player, cost) then return end
-	player:GetDiplomacy():ChangeFavor(-cost)
+	if not CQR.CanAcceptOffer(playerID, id, replacement) or not Pay(playerID, cost) then return end
 	table.insert(seen, old)
 	slots[index] = replacement
 	counts[index] = (counts[index] or 0) + 1
@@ -116,37 +122,54 @@ local function Reroll(playerID, args)
 	Save(player, 'CQR_SEEN_OFFERS', id, seen)
 	Save(player, 'CQR_REROLLED_COUNT', id, counts)
 	print("[CCB-CQR] reroll", playerID, id, index, cost)
+	return true
 end
 
 local function ChooseQuest(playerID, args)
 	local player, id, active, questID = Check(playerID, args)
 	if not player then return end
 	local slots = CQR.GetCachedOffers(playerID, id)
-	local offer = slots[args.SlotIndex]
+	local offer = Normalize(slots[args.SlotIndex])
 	if not offer or CQR.OfferKey(offer) ~= args.OfferKey or CQR.OffersEqual(offer, active) then return end
+	if not CQR.CanAcceptOffer(playerID, id, offer) then return end
 	local cost = active and CQR.GetRenegotiateFavor() or CQR.GetInquireFavor()
-	if not CanPay(player, cost) then return end
 	local param = offer.Param2
 	if GameInfo.Quests[offer.QuestIndex].QuestType == 'QUEST_CONVERT_CAPITAL_TO_RELIGION' then
 		param = player:GetReligion():GetReligionTypeCreated()
 		if not param or param < 0 then return end
 	end
 	local qm = Game.GetQuestsManager()
-	if active and qm:CancelQuest(questID) == false then return end
-	if qm:SetNewQuest(playerID, id, offer.QuestIndex, param) == false then
-		-- 扩展明确报告失败时不扣费。尝试恢复已取消的原任务。
-		if active then
-			local previous = active.Param2
-			if GameInfo.Quests[active.QuestIndex].QuestType == 'QUEST_CONVERT_CAPITAL_TO_RELIGION' then
-				previous = player:GetReligion():GetReligionTypeCreated()
-			end
-			qm:SetNewQuest(playerID, id, active.QuestIndex, previous)
+	local previous = active and active.Param2
+	if active and GameInfo.Quests[active.QuestIndex].QuestType == 'QUEST_CONVERT_CAPITAL_TO_RELIGION' then
+		previous = player:GetReligion():GetReligionTypeCreated()
+	end
+	if not Pay(playerID, cost) then return end
+	local ready = not active or TryCall(qm, "CancelQuest", questID)
+	if not ready or not TryCall(qm, "SetNewQuest", playerID, id, offer.QuestIndex, param) then
+		if ready and active and not TryCall(qm, "SetNewQuest", playerID, id, active.QuestIndex, previous) then
+			print("[CCB-CQR] restore failed", playerID, id)
+		end
+		if cost > 0 and not TryCall(player:GetDiplomacy(), "ChangeFavor", cost) then
+			print("[CCB-CQR] refund failed", playerID, id, cost)
 		end
 		return Reject("assignment failed", playerID, id)
 	end
-	player:GetDiplomacy():ChangeFavor(-cost)
 	Save(player, 'CQR_CHOOSE_COUNT', id, CQR.GetChooseCount(playerID, id) + 1)
 	print("[CCB-CQR] choose", playerID, id, offer.QuestIndex, cost)
+	return true
+end
+
+-- 回执只用于界面同步，玩法判定不依赖序号。
+local function WithReply(handler)
+	return function(playerID, args)
+		local ok, result = pcall(handler, playerID, args)
+		if not ok then print("[CCB-CQR] command failed", playerID, result) end
+		if type(args) == "table" and type(args.Token) == "number" then
+			ExposedMembers[CQR.ReplyKey(playerID)] = {
+				Token = args.Token, CityStateID = args.CityStateID, Turn = args.Turn, Success = ok and result == true,
+			}
+		end
+	end
 end
 
 local function SaveFavorites(playerID, args)
@@ -194,8 +217,8 @@ local function Initialize()
 	if initialized then return end
 	initialized = true
 	GameEvents.CCB_CQRCommitOffers.Add(CommitOffers)
-	GameEvents.CCB_CQRReroll.Add(Reroll)
-	GameEvents.CCB_CQRChooseQuest.Add(ChooseQuest)
+	GameEvents.CCB_CQRReroll.Add(WithReply(Reroll))
+	GameEvents.CCB_CQRChooseQuest.Add(WithReply(ChooseQuest))
 	GameEvents.CCB_CQRSaveFavorites.Add(SaveFavorites)
 	local qm = Game.GetQuestsManager()
 	ExposedMembers.CQR = {

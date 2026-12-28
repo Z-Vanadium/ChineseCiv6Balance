@@ -110,7 +110,6 @@ local m_ChooseSession = {
 	Slots = {},
 	SeenOffers = {},
 	RerolledSlots = {},
-	FavorAfterRoll = nil,
 	CardInstances = {},
 	SelectedSlotIndex = nil,
 }
@@ -1159,32 +1158,60 @@ function ClearChooseSession()
 	m_ChooseSession.Slots = {}
 	m_ChooseSession.SeenOffers = {}
 	m_ChooseSession.RerolledSlots = {}
-	m_ChooseSession.FavorAfterRoll = nil
 	m_ChooseSession.CardInstances = {}
 	m_ChooseSession.SelectedSlotIndex = nil
 	m_ChooseSession.CurrentQuestType = nil
 	questChoiceIM:ResetInstances()
 end
 -- ===========================================================================
--- 2026-12-19 CCB。界面已同步实际扣款后，不再从余额中重复扣减预估值。
-function GetEffectivePlayerFavor(localPlayerID)
-	local favor = GetPlayerFavor(localPlayerID)
-	local pending = m_ChooseSession.FavorAfterRoll
-	if pending and favor > pending then return pending end
-	m_ChooseSession.FavorAfterRoll = nil
-	return favor
-end
-
+local pendingAction
+local nextToken = 0
 local function SendQuestAction(action, args)
 	args.OnStart = action
 	args.CityStateID = m_ChooseSession.CityStateID
 	args.WorldEra = m_ChooseSession.WorldEra
 	args.ActiveKey = m_ChooseSession.ActiveKey
 	args.Turn = m_ChooseSession.Turn
-	UI.RequestPlayerOperation(Game.GetLocalPlayer(), PlayerOperations.EXECUTE_SCRIPT, args)
+	local playerID = Game.GetLocalPlayer()
+	if action == 'CCB_CQRCommitOffers' then
+		UI.RequestPlayerOperation(playerID, PlayerOperations.EXECUTE_SCRIPT, args)
+		return
+	end
+	local previous = ExposedMembers[CQR.ReplyKey(playerID)]
+	nextToken = math.max(nextToken, previous and previous.Token or 0) + 1
+	args.Token = nextToken
+	pendingAction = {playerID = playerID, token = nextToken, city = args.CityStateID, turn = args.Turn, frames = 0}
+	Controls.ConfirmButton:SetDisabled(true)
+	local ok, sent = pcall(UI.RequestPlayerOperation, playerID, PlayerOperations.EXECUTE_SCRIPT, args)
+	if not ok or sent == false then
+		pendingAction = nil
+		UI.PlaySound('Confirm_Error')
+		Refresh()
+	end
+end
+
+-- 只有收到玩法层回执才显示新牌或播放成功音效。超时后只重读，不重发操作。
+local function PollQuestReply()
+	local pending = pendingAction
+	if not pending then return end
+	pending.frames = pending.frames + 1
+	local reply = ExposedMembers[CQR.ReplyKey(pending.playerID)]
+	local matched = reply and reply.Token == pending.token and reply.CityStateID == pending.city and reply.Turn == pending.turn
+	local samePlayer = pending.playerID == Game.GetLocalPlayer()
+	if not matched and samePlayer and pending.frames < 300 and pending.turn == Game.GetCurrentGameTurn() then return end
+	pendingAction = nil
+	if not samePlayer or ContextPtr:IsHidden() then return end
+	if m_ChooseSession.CityStateID ~= pending.city or m_SelectedCityStateID ~= pending.city then
+		-- 切换城邦后只解除确认按钮的等待状态，保留新城邦的选牌。
+		if m_ChooseSession.SelectedSlotIndex then ApplyQuestCardSelection() end
+		return
+	end
+	UI.PlaySound(matched and reply.Success and 'ALERT_POSITIVE' or 'Confirm_Error')
+	Refresh()
 end
 
 local function CanSubmit(cost)
+	if pendingAction then return false end
 	local playerID = Game.GetLocalPlayer()
 	local id = m_ChooseSession.CityStateID
 	local cs = m_CityStateByID[id]
@@ -1195,7 +1222,7 @@ local function CanSubmit(cost)
 		Refresh()
 		return false
 	end
-	return GetEffectivePlayerFavor(playerID) >= cost
+	return GetPlayerFavor(playerID) >= cost
 end
 
 function RemoveOffersMatching(slots, targetOffer)
@@ -1309,8 +1336,6 @@ function OpenChoosePanel(kCityState, questType)
 		m_ChooseSession.RerolledSlots[index] = m_ChooseSession.RerolledSlots[index] or 0
 	end
 
-	m_ChooseSession.FavorAfterRoll = nil
-
 	local cityName = GetColoredName(cityStateID, Locale.Lookup(PlayerConfigurations[cityStateID]:GetCivilizationShortDescription()))
 	if questType then
 		Controls.ChooseDesc:SetText(Locale.Lookup('LOC_KNM_QUESTS_RENEGOTIATE_DESC', cityName))
@@ -1401,7 +1426,7 @@ function RefreshChoosePanel()
 			inst.QuestBoostTarget:SetHide(true)
 		end
 
-		local playerFavor = GetEffectivePlayerFavor(localPlayerID)
+		local playerFavor = GetPlayerFavor(localPlayerID)
 		local rerollCost = CQR.GetRerollFavor()
 		local rerolledCount = m_ChooseSession.RerolledSlots[slotIndex]
 		local rerollLimit = CQR.GetRerollLimit()
@@ -1483,13 +1508,10 @@ function ApplyQuestCardSelection()
 	if m_ChooseSession.CurrentQuestType == nil then
 		chooseFavor = CQR.GetInquireFavor()
 	end
-	local playerFavor = GetEffectivePlayerFavor(localPlayerID)
+	local playerFavor = GetPlayerFavor(localPlayerID)
 	Controls.ConfirmButton:SetText(Locale.Lookup('LOC_OK') .. ' [ICON_Favor] ' .. tostring(chooseFavor))
-	if playerFavor >= chooseFavor then
-		Controls.ConfirmButton:SetDisabled(selected == nil)
-	else
-		Controls.ConfirmButton:SetDisabled(true)
-	end
+	Controls.ConfirmButton:SetDisabled(pendingAction ~= nil or playerFavor < chooseFavor or not selected
+		or not CQR.CanAcceptOffer(localPlayerID, m_ChooseSession.CityStateID, m_ChooseSession.Slots[selected]))
 end
 -- ===========================================================================
 function SelectQuestCard(slotIndex)
@@ -1522,14 +1544,9 @@ function RequestRerollSlot(slotIndex)
 		return
 	end
 
-	table.insert(m_ChooseSession.SeenOffers, slot)
-	m_ChooseSession.Slots[slotIndex] = replacements[1]
-	m_ChooseSession.RerolledSlots[slotIndex] = rerolledCount + 1
-	m_ChooseSession.FavorAfterRoll = GetEffectivePlayerFavor(localPlayerID) - cost
 	SendQuestAction('CCB_CQRReroll', {
 		SlotIndex = slotIndex, OldKey = CQR.OfferKey(slot), Replacement = replacements[1],
 	})
-	RefreshChoosePanel()
 end
 
 function OnConfirmButton()
@@ -1537,14 +1554,11 @@ function OnConfirmButton()
 	local offer = m_ChooseSession.Slots[index]
 	if not offer then return end
 	local cost = m_ChooseSession.CurrentQuestType and CQR.GetRenegotiateFavor() or CQR.GetInquireFavor()
-	if not CanSubmit(cost) then
+	if not CanSubmit(cost) or not CQR.CanAcceptOffer(Game.GetLocalPlayer(), m_ChooseSession.CityStateID, offer) then
 		UI.PlaySound('Confirm_Error')
 		return
 	end
-	local cs = m_CityStateByID[m_ChooseSession.CityStateID]
-	ShowDetailStatus(cs, 'LOC_KNM_QUESTS_DETAIL_QUEST_ASSIGNED')
 	SendQuestAction('CCB_CQRChooseQuest', {SlotIndex = index, OfferKey = CQR.OfferKey(offer)})
-	UI.PlaySound('ALERT_POSITIVE')
 end
 
 function RefreshListOnly()
@@ -1553,6 +1567,9 @@ function RefreshListOnly()
 
 	for _, kCityState in ipairs(GetFilteredCityStates()) do
 		PopulateListRow(kCityState)
+	end
+	if m_SelectedCityStateID and not m_ListInstances[m_SelectedCityStateID] then
+		ClearDetailPanel()
 	end
 
 	Controls.CityStateListStack:CalculateSize()
@@ -2277,6 +2294,7 @@ function OnDiplomacyMeet(player1ID, player2ID)
 end
 -- ===========================================================================
 function Initialize()
+	ContextPtr:SetUpdate(PollQuestReply)
     ContextPtr:SetInitHandler(OnInit);
     ContextPtr:SetInputHandler(OnInputHandler, true);
     ContextPtr:SetShutdown(OnShutdown);

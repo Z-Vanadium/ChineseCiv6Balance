@@ -55,9 +55,11 @@ function R.Choices(id, city)
 		if row and R.Complete(city, row) then free = true; break end
 	end
 	local choices = {};
+	-- 2026/12/29 在建区域尚不能解锁自选，也不能作为干预目标重复开工。
+	local districts = city:GetDistricts();
 	for _, name in ipairs(free and custom or spec) do
 		local row = GameInfo.Districts[name];
-		if row and not R.Complete(city, row) then table.insert(choices, name); end
+		if row and not districts:HasDistrict(row.Index) then table.insert(choices, name); end
 	end
 	if #choices == 0 then return nil, "NO_DISTRICT"; end
 	return choices, free and "CUSTOM" or "AUTO";

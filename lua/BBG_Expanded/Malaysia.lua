@@ -5,7 +5,7 @@
 -- UTILITIES
 -----------------------------------------------
 
-function C15_ValidTrait(sTrait) -- Chrisy
+local function C15_ValidTrait(sTrait) -- Chrisy
     local tValid = {}
     for k, v in ipairs(PlayerManager.GetWasEverAliveIDs()) do
         local leaderType = PlayerConfigurations[v]:GetLeaderTypeName()
@@ -38,17 +38,25 @@ end
 -- Authors: ChimpanG
 -----------------------------------------------
 
-function CPG_Malaysia_QuestEnvoy(CityStatePlayerID, CompletedQuestPlayerID)
-	
-	if tTraitPlayers[CompletedQuestPlayerID] then
-		local pPlayer = Players[CompletedQuestPlayerID]
-		local pCityState = Players[CityStatePlayerID]
-		local pSuzerain = pCityState:GetInfluence():GetSuzerain()
+-- QuestChanged also fires for changes such as renegotiation. Use the
+-- completion notification, as in scripts/ccb_cs_quests.lua.
+local function CPG_Malaysia_QuestEnvoy(playerID, notificationID)
+    if not tTraitPlayers[playerID] then return end
+    local notice = NotificationManager.Find(playerID, notificationID)
+    local completed = GameInfo.Notifications.NOTIFICATION_CITYSTATE_QUEST_COMPLETED
+    if not notice or not completed or notice:GetType() ~= completed.Hash then return end
+    local cityStateID, majorID = notice:GetTarget()
+    local player, cityState = Players[playerID], Players[cityStateID]
+    if majorID ~= playerID or not player or not cityState or cityState:IsMajor() then return end
 
-		if pSuzerain ~= -1 and pSuzerain ~= pPlayer then
-			pPlayer:GetInfluence():GiveFreeTokenToPlayer(CityStatePlayerID)
-		end
-	end
-end		
+    local key = "CCB_MALAYSIA_QUEST_" .. tostring(cityStateID)
+    local stamp = tostring(Game.GetCurrentGameTurn()) .. "_" .. tostring(notificationID)
+    if player:GetProperty(key) == stamp then return end
+    player:SetProperty(key, stamp)
+    local suzerainID = cityState:GetInfluence():GetSuzerain()
+    if suzerainID and suzerainID >= 0 and suzerainID ~= playerID then
+        player:GetInfluence():GiveFreeTokenToPlayer(cityStateID)
+    end
+end
 
-Events.QuestChanged.Add(CPG_Malaysia_QuestEnvoy);
+Events.NotificationAdded.Add(CPG_Malaysia_QuestEnvoy)
