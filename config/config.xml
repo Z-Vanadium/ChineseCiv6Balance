@@ -215,12 +215,14 @@
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="1" TargetGroup="Game" TargetId="VictoryDiploSetting" TargetValue="1" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="1" TargetGroup="Game" TargetId="VictoryScienceSetting" TargetValue="1" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="1" TargetGroup="Game" TargetId="VictoryScoreSetting" TargetValue="1" />
+		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="1" TargetGroup="Game" TargetId="VictoryConquestSetting" TargetValue="0" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="1" TargetGroup="Game" TargetId="VictoryCulturalSetting" TargetValue="1" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryDominationSetting" TargetValue="2" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryReligiousSetting" TargetValue="2" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryDiploSetting" TargetValue="2" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryScienceSetting" TargetValue="2" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryScoreSetting" TargetValue="2" />
+		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryConquestSetting" TargetValue="0" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2" TargetGroup="Game" TargetId="VictoryCulturalSetting" TargetValue="2" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="5" TargetGroup="Game" TargetId="VictoryDominationSetting" TargetValue="3" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="5" TargetGroup="Game" TargetId="VictoryReligiousSetting" TargetValue="0" />
@@ -236,7 +238,7 @@
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="-1" TargetGroup="Game" TargetId="VictoryScoreSetting" TargetValue="3" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="-1" TargetGroup="Game" TargetId="VictoryCulturalSetting" TargetValue="3" />
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="-1" TargetGroup="Game" TargetId="VictoryConquestSetting" TargetValue="3" />
-		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="-1"  TargetGroup="Game" TargetId="GAME_TURN_LIMIT" TargetValue="TURNLIMIT_NONE" Static="1"/>
+		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="-1"  TargetGroup="Game" TargetId="GAME_TURN_LIMIT" TargetValue="TURNLIMIT_NONE" Hash="1" Static="1"/>
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="0"  TargetGroup="Game" TargetId="GAME_MAX_TURNS" TargetValue="250" Static="1"/>
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="1"  TargetGroup="Game" TargetId="GAME_MAX_TURNS" TargetValue="175" Static="1"/>
 		<Row SourceGroup="Game" SourceId="BBGVictorySpeedSlider" SourceValue="2"  TargetGroup="Game" TargetId="GAME_MAX_TURNS" TargetValue="150" Static="1"/>
