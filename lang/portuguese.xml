@@ -1180,22 +1180,7 @@
 		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_PRODUCTION_DESC" Language="pt_BR">
 			<Text>[ICON_PRODUCTION] Produção +{1_num} das pirâmides nubianas adjacentes.</Text>
 		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESCS" Language="pt_BR">
-			<Text>[ICON_GOLD] Ouro +{1_num} das pirâmides nubianas adjacentes.</Text>
-		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_SCIENCE_DESC" Language="pt_BR">
-			<Text>[ICON_SCIENCE] Ciência +{1_num} das pirâmides nubianas adjacentes.</Text>
-		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_CULTURE_DESC" Language="pt_BR">
-			<Text>[ICON_CULTURE] Cultura +{1_num} das pirâmides nubianas adjacentes.</Text>
-		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_FAITH_DESC" Language="pt_BR">
-			<Text>[ICON_FAITH] Fé +{1_num} das pirâmides nubianas adjacentes.</Text>
-		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_PRODUCTION_DESC" Language="pt_BR">
-			<Text>[ICON_PRODUCTION] Produção +{1_num} das pirâmides nubianas adjacentes.</Text>
-		</Replace>
-		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESCS" Language="pt_BR">
+		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_GOLD_DESC" Language="pt_BR">
 			<Text>[ICON_GOLD] Ouro +{1_num} das pirâmides nubianas adjacentes.</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_PYRAMID_DISTRICT_SCIENCE_DESC" Language="pt_BR">
@@ -2974,9 +2959,6 @@
 		<Replace Tag="LOC_IMPROVEMENT_AIRSTRIP_DESCRIPTION" Language="pt_BR">
 			<Text>Desbloqueia a habilidade de engenheiro militar para construir uma pista de pouso.[NEWLINE][NEWLINE]Pode abrigar 3 unidades aéreas. Só pode ser construída em Painel plano. Atratividade para os Paineis adjacentes -1.</Text>
 		</Replace>
-		<Replace Tag="LOC_ROUTE_RAILROAD_DESCRIPTION" Language="pt_BR">
-      		<Text>Desbloqueia a habilidade de engenharia militar para construir uma ferrovia. Não consome carga, mas custa 1 unidade de [ICON_RESOURCE_IRON] Ferro. Melhora significativamente a velocidade de [ICON_MOVEMENT] movimentação de unidades se movendo de um painel de ferrovia para outro. As [ICON_TRADEROUTE] rotas comerciais que passam por ferrovias podem multiplicar [ICON_GOLD] o Ouro recebido pelos distritos da cidade de destino.</Text>
-    	</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_MOUNTAIN_TUNNEL_DESCRIPTION" Language="pt_BR">
 			<Text>Desbloqueia a habilidade de engenharia militar para construir um túnel de montanha. [NEWLINE][NEWLINE]Serve como um portal de movimento em uma cadeia de montanhas: unidades entram por um portal e saem por outro por 2 [ICON_MOVEMENT] PM. As [ICON_TRADEROUTE] rotas comerciais que passam por túneis de montanha podem multiplicar [ICON_GOLD] o Ouro recebido pelos [ICON_DISTRICT] distritos da cidade de destino.[NEWLINE]Não pode ser saqueado ou removido.</Text>
 		</Replace>
@@ -6802,60 +6784,6 @@
 		<!-- Distrito residencial -->
 		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_16_CHAPTER_CONTENT_PARA_1" Language="pt_BR">
 			<Text>A felicidade representa a satisfação da [ICON_CITIZEN] População de uma cidade e depende do número de [ICON_AMENITIES] Serviços dessa cidade. É necessária 1 [ICON_AMENITIES] Serviço para 2 [ICON_CITIZEN] Cidadãos. Uma cidade satisfeita não recebe modificadores. Uma cidade feliz vê seu crescimento e rendimentos aumentarem em 8%, enquanto uma cidade em festa vê seu crescimento e rendimentos aumentarem em 16%. Por outro lado, uma cidade que não possui serviços suficientes para seus [ICON_CITIZEN] Cidadãos terá crescimento e rendimentos reduzidos. Se o descontentamento se tornar motivo de agitação, o crescimento para e apoiadores rebeldes podem surgir na cidade.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_1" Language="pt_BR">
-			<Text>Le quartier résidentiel est un quartier spécialisé qui permet à une ville d'héberger plus de [ICON_CITIZEN] citoyens et qui est soumis à l'attrait. Le terme "attrait" désigne un bonus de proximité spécial qui ne s'applique qu'aux quartiers résidentiels et qui influe également sur le système de [ICON_TOURISM] tourisme propre à la victoire culturelle, par le biais des parcs nationaux et des stations balnéaires.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_2" Language="pt_BR">
-			<Text>Quartiers résidentiels époustouflants : [ICON_HOUSING] Habitations +6.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_3" Language="pt_BR">
-			<Text>Quartiers résidentiels charmants : [ICON_HOUSING] Habitations +5.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_4" Language="pt_BR">
-			<Text>Quartiers résidentiels moyens : [ICON_HOUSING] Habitations +4.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_5" Language="pt_BR">
-			<Text>Quartiers résidentiels peu accueillants : [ICON_HOUSING] Habitations +3.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_6" Language="pt_BR">
-			<Text>Quartiers résidentiels repoussants : [ICON_HOUSING] Habitations +2.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_7" Language="pt_BR">
-			<Text>Enfin, l'Attrait influe également sur le placement des parcs nationaux et des stations balnéaires.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_8" Language="pt_BR">
-			<Text>L'Attrait d'une case est visible dans sa bulle d'informations.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_9" Language="pt_BR">
-			<Text>L'Attrait d'une case est fixé à 4 si c'est une montagne, et 5 si c'est une merveille naturelle.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_10" Language="pt_BR">
-			<Text> • +2 pour chaque case de merveille naturelle et de sphinx adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_11" Language="pt_BR">
-			<Text> • +1 pour chaque case de Place du théâtre, Lieu saint, Complexe de loisirs, Canal, Barrage et merveille mondiale adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_12" Language="pt_BR">
-			<Text> • +1 pour chaque case de montagne, de côte, de lac, de bois ou d'oasis adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_13" Language="pt_BR">
-			<Text> • +1 si la case se situe sur une rivière.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_14" Language="pt_BR">
-			<Text> • +1 pour chaque case de castel, sphinx et terrain de golf adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_15" Language="pt_BR">
-			<Text> • -1 pour chaque case de Zone industrielle, Campement, Aéroport ou Spatioport adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_16" Language="pt_BR">
-			<Text> • -1 pour chaque case de forêt tropicale, marais ou plaine inondable adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_17" Language="pt_BR">
-			<Text> • -1 pour chaque case pillée adjacente.</Text>
-		</Replace>
-		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_CITIES_11_CHAPTER_CONTENT_PARA_18" Language="pt_BR">
-			<Text> • -1 pour chaque case de mine, carrière, puits de pétrole, plateforme pétrolière ou piste d'atterrissage adjacente.</Text>
 		</Replace>
 
 		<!-- Distrito residencial -->
