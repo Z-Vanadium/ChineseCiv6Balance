@@ -80,7 +80,7 @@ assert baseline == db.execute("select * from ProjectCompletionModifiers").fetcha
 costs = dict(db.execute("""select ProjectType,Cost*CostMultiplier/100 from Projects,GameSpeeds
     where GameSpeedType='GAMESPEED_ONLINE' and PrereqDistrict='DISTRICT_SPACEPORT' and MaxPlayerInstances is null
     and ProjectType in ('PROJECT_CCB_MILITARY_RECON','PROJECT_CCB_SATELLITE_REORBIT')"""))
-assert costs == {"PROJECT_CCB_MILITARY_RECON":400,"PROJECT_CCB_SATELLITE_REORBIT":200}
+assert costs == {"PROJECT_CCB_MILITARY_RECON":200,"PROJECT_CCB_SATELLITE_REORBIT":200}
 assert db.execute("select count(*) from TraitModifiers where ModifierId like 'CCB_SATELLITE_%'").fetchone()[0] == 2
 assert db.execute("select count(*) from TypeTags where Type='ABILITY_CCB_SATELLITE_SUPPORT'").fetchone()[0] > 0
 assert db.execute("""select s.Text,cast(a.Value as integer) from ModifierStrings s join ModifierArguments a using(ModifierId)

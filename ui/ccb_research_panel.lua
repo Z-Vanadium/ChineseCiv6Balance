@@ -4,6 +4,7 @@ local POINTS = "CCB_RESEARCH_CHARGES";
 local DEFAULT_PROBE = "BUILDING_CCB_RESEARCH_ADV_GUIDANCE";
 local GOLD = GameInfo.Yields["YIELD_GOLD"];
 local POINT_COST = 1;
+local FUNDING_TIMEOUT = 6;
 local PROJECTS = {
 	{
 		key = "FOUND_ADV_GUIDANCE", project = "PROJECT_CCB_ADV_GUIDANCE",
@@ -355,7 +356,7 @@ local function Found()
 		return;
 	end;
 	local def = PROJECTS[selected];
-	pending = { player = state.id, index = selected };
+	pending = { player = state.id, index = selected, elapsed = 0 };
 	Draw(state);
 	local ok, result = pcall(function()
 		return UI.RequestPlayerOperation(state.id, PlayerOperations.EXECUTE_SCRIPT, {
@@ -393,11 +394,19 @@ end;
 local elapsed = 0;
 local function Update(dt)
 	if not visible or not (dirty or pending) then return; end;
+	if pending then pending.elapsed = pending.elapsed + dt; end;
 	elapsed = elapsed + dt;
 	if elapsed < 0.15 then return; end;
 	elapsed = 0;
 	local player = LocalPlayer();
-	if dirty or (player and pending and player:GetProperty(PROJECTS[pending.index].paid) == 1) then
+	local confirmed = player and pending and player:GetProperty(PROJECTS[pending.index].paid) == 1;
+	-- 请求已送达但可能被拒绝。超时只重新读取权威状态，不再次发起扣款。
+	if pending and not confirmed and pending.elapsed >= FUNDING_TIMEOUT then
+		Log("立项请求未被确认，刷新报价 " .. PROJECTS[pending.index].key);
+		pending = nil;
+		dirty = true;
+	end;
+	if dirty or confirmed then
 		Draw(ReadState());
 	end;
 end;
