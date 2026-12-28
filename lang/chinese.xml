@@ -632,9 +632,6 @@
 			<Text>厄勃隆尼斯之王</Text> <!-- This is the name of the bonus, it will preview like this "[NameOfTheBonus] ([NameOfTheAdjacentUnit]) : +X" for instance : "Roi des Éburons (Archer) : +1" in french with one archer next to the unit-->
 		</Replace>
 		<!-- = unique unit = -->
-		<Replace Tag="LOC_ABILITY_GAESATAE_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>与拥有更高基础战斗力的单位作战时+10 [ICON_Strength] 战斗力。[NEWLINE][ICON_Bullet]与区域作战时+5 [ICON_Strength] 战斗力。</Text>
-		</Replace>
 		<!-- = unique district = -->
 		<Replace Tag="LOC_DISTRICT_OPPIDUM_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>高卢专业化工业活动区域。替代“工业区”，造价更低，且出现时间更早。“奥皮杜姆”区域具有防御力且可执行远程攻击。对无主领土施放文化炸弹，为相邻采石场提供 +1 [Icon_Food] 食物。[NEWLINE][NEWLINE]采石场和战略资源提供+2 [ICON_Production] 相邻加成。</Text>
@@ -1827,9 +1824,6 @@
 		</Replace>
 
 		<!-- === UNIT PROMOTIONS === -->
-		<Replace Tag="LOC_PROMOTION_GARRISON_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>占领一个区域或一个提供 [ICON_Strength] 防御力的改良设施时+7 [ICON_Strength] 战斗力。</Text>
-		</Replace>
 		<Replace Tag="LOC_PROMOTION_SENTRY_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>+1视野。视野能穿过森林和丛林。</Text>
 		</Replace>
@@ -3576,9 +3570,6 @@
 		</Replace> -->
 		<Replace Tag="LOC_GREATPERSON_BOUDICA_ACTIVE" Language="zh_Hans_CN">
 			<Text>在 [ICON_Capital] 首都创建1个军事工程师。</Text>
-		</Replace>
-		<Replace Tag="LOC_GREATPERSON_EUCLID_ACTIVE" Language="zh_Hans_CN">
-			<Text>创作 1 本 [ICON_GreatWork_WRITING] 巨著《几何原本》，提供 +2 [ICON_CULTURE] 文化值 +2 [ICON_Science] 科技值。</Text>
 		</Replace>
 		<Replace Tag="LOC_GREATPERSON_EUCLID_ACTIVE" Language="zh_Hans_CN">
 			<Text>创作 1 本 [ICON_GreatWork_WRITING] 巨著《几何原本》，提供 +2 [ICON_CULTURE] 文化值 +2 [ICON_Science] 科技值。</Text>
