@@ -636,7 +636,7 @@
 			<Criteria>DLC_Vikings</Criteria>
 			<File>sql/DLC_Vikings/_dlc_vikings_utils.sql</File>
 		</UpdateDatabase>
-		<UpdateDatabase id="BBG_Vikings_Vietnam">
+		<UpdateDatabase id="BBG_Vikings_xp1">
 			<Properties>
 				<LoadOrder>11603</LoadOrder>
 			</Properties>
@@ -644,9 +644,9 @@
 			<Criteria>XP1</Criteria>
 			<File>sql/DLC_Vikings/dlc_vikings_xp1.sql</File>
 		</UpdateDatabase>
-		<UpdateDatabase id="BBG_Vikings_xp1">
+		<UpdateDatabase id="BBG_Vikings_NFP">
 			<Properties>
-				<LoadOrder>11603</LoadOrder>
+				<LoadOrder>11605</LoadOrder>
 			</Properties>
 			<Criteria>DLC_Vikings</Criteria>
 			<Criteria>KublaiKhan_Vietnam</Criteria>
@@ -1077,7 +1077,7 @@
 		</UpdateDatabase>
 		<UpdateDatabase id="BBG_Warlords_Persia">
 			<Properties>
-				<LoadOrder>11655</LoadOrder>
+				<LoadOrder>11665</LoadOrder>
 			</Properties>
 			<Criteria>Warlords</Criteria>
 			<Criteria>DLC_Macedon_Persia</Criteria>
@@ -1303,7 +1303,7 @@
 		     种植后由 scripts/ccb_planted_forest.lua 替换为新特征；视觉走 ArtDefs/ 独立 Clutter 排列 -->
 		<UpdateDatabase id="CCB_PlantedForest">
 			<Properties>
-				<LoadOrder>11615</LoadOrder>
+				<LoadOrder>11671</LoadOrder>
 			</Properties>
 			<File>sql/Base/CCB_PlantedForest.sql</File>
 		</UpdateDatabase>
@@ -1377,21 +1377,21 @@
 		<!--BBCC-->
 		<UpdateDatabase id="bbcc_configvalues_db">
 	      <Properties>
-	          <LoadOrder>11661</LoadOrder>
+	          <LoadOrder>11666</LoadOrder>
 	      </Properties>
 	      <Criteria>core_bbcc</Criteria>
 	      <File>sql/bbcc/bbcc_configvalues.sql</File>
 	    </UpdateDatabase>
 		<UpdateDatabase id="core_bbcc_db">
 	      <Properties>
-	          <LoadOrder>11662</LoadOrder>
+	          <LoadOrder>11667</LoadOrder>
 	      </Properties>
 	      <Criteria>core_bbcc</Criteria>
 	      <File>sql/bbcc/core_bbcc.sql</File>
 	    </UpdateDatabase>	    
 	    <UpdateDatabase id="no_rng_bbcc_db">
 	      <Properties>
-	          <LoadOrder>11663</LoadOrder>
+	          <LoadOrder>11668</LoadOrder>
 	      </Properties>
 	      <Criteria>core_bbcc</Criteria>
 	      <Criteria>no_rng_bbcc</Criteria>
@@ -1399,7 +1399,7 @@
 	    </UpdateDatabase>
 	    <UpdateDatabase id="cap_bbcc_db">
 	      <Properties>
-	          <LoadOrder>11670</LoadOrder>
+	          <LoadOrder>11669</LoadOrder>
 	      </Properties>
 	      <Criteria>core_bbcc</Criteria>
 	      <Criteria>bbcc_cap</Criteria>
@@ -1416,14 +1416,14 @@
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryCulturalSetting_1">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20003</LoadOrder>
 			</Properties>
 			<Criteria>CVSetting_1</Criteria>
 			<File>sql/victories/new_bbg_cv.sql</File>
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryScienceSetting_2">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20004</LoadOrder>
 			</Properties>
 			<Criteria>SVSetting_2</Criteria>
 			<Criteria>xp2</Criteria>
@@ -1431,7 +1431,7 @@
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryScienceSetting_1">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20005</LoadOrder>
 			</Properties>
 			<Criteria>SVSetting_1</Criteria>
 			<Criteria>xp2</Criteria>
@@ -1439,7 +1439,7 @@
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryDiploSetting_2">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20006</LoadOrder>
 			</Properties>
 			<Criteria>DVSetting_2</Criteria>
 			<Criteria>xp2</Criteria>
@@ -1447,7 +1447,7 @@
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryDiploSetting_1">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20007</LoadOrder>
 			</Properties>
 			<Criteria>DVSetting_1</Criteria>
 			<Criteria>xp2</Criteria>
@@ -1455,28 +1455,28 @@
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryReligiousSetting_2">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20008</LoadOrder>
 			</Properties>
 			<Criteria>RVSetting_2</Criteria>
 			<File>sql/victories/new_bbg_rv_2.sql</File>
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryReligiousSetting_1">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20009</LoadOrder>
 			</Properties>
 			<Criteria>RVSetting_1</Criteria>
 			<File>sql/victories/new_bbg_rv_1.sql</File>
 		</UpdateDatabase>
 		<UpdateDatabase id="VictoryTerritorialSetting_1">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20010</LoadOrder>
 			</Properties>
 			<Criteria>TerritorialSetting_1</Criteria>
 			<File>sql/victories/new_bbg_new_domination.sql</File>
 		</UpdateDatabase>
 		<UpdateDatabase id="GlobalVictorySetting_1">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20011</LoadOrder>
 			</Properties>
 			<Criteria>GlobalSetting_1</Criteria>
 			<File>sql/victories/new_bbg_rv_1.sql</File>
@@ -1486,7 +1486,7 @@
 		</UpdateDatabase>	
 		<UpdateDatabase id="GlobalVictorySetting_2">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20012</LoadOrder>
 			</Properties>
 			<Criteria>GlobalSetting_2</Criteria>
 			<File>sql/victories/new_bbg_rv_2.sql</File>
@@ -1497,7 +1497,7 @@
 		</UpdateDatabase>	
 		<UpdateDatabase id="GlobalVictorySetting_BBG_Legacy">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20013</LoadOrder>
 			</Properties>
 			<Criteria>GlobalSetting_BBG_Legacy</Criteria>
 			<File>sql/victories/new_bbg_dv_2.sql</File>
@@ -1508,7 +1508,7 @@
 		<!-- Settlers -->
 		<UpdateDatabase id="Settlers">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20001</LoadOrder>
 			</Properties>
 			<Criteria>Settlers_Sent_Back</Criteria>
 			<File>sql/Settlers/Settlers.sql</File>
@@ -1516,7 +1516,7 @@
 	
 		<UpdateDatabase id="Settlers">
 			<Properties>
-				<LoadOrder>20000</LoadOrder>
+				<LoadOrder>20002</LoadOrder>
 			</Properties>
 			<Criteria>Settlers_Embark_Early</Criteria>
 			<File>sql/Settlers/EmbarkEarly.sql</File>
