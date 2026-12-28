@@ -261,10 +261,10 @@
 		</Replace>
 		<!-- = leader ability (Qin Shi Huang, Mandate of Heaven) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_FIRST_EMPEROR_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>建造远古和古典奇观时，可消耗建造者 [ICON_Charges] 劳动力来加速奇观原始建造进程的15%。建造者会获得1点额外 [ICON_Charges] 劳动力。城市中每座奇观+1 [ICON_FOOD] 食物。建成奇观时将获得奇观所处时代的一项随机 [ICON_TechBoosted] 尤里卡和 [ICON_CivicBoosted] 鼓舞（如可用）。</Text>
+			<Text>建造远古和古典奇观时，可消耗建造者 [ICON_Charges] 劳动力来加速奇观原始建造进程的16%。建造者会获得1点额外 [ICON_Charges] 劳动力。城市中每座奇观+1 [ICON_FOOD] 食物、+1 [ICON_PRODUCTION] 生产力。学院、商业中心、圣地、工业区、港口和剧院广场从相邻已建成的奇观获得额外标准相邻加成。与其他长城相邻的长城+2 [ICON_FAITH] 信仰值。[NEWLINE][NEWLINE]建成奇观时将获得奇观所处时代的一项随机 [ICON_TechBoosted] 尤里卡和 [ICON_CivicBoosted] 鼓舞（如可用）。</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_LEADER_FIRST_EMPEROR_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>建造远古和古典奇观时，可消耗建造者 [ICON_Charges] 劳动力来加速奇观原始建造进程的16%。建造者会获得1点额外 [ICON_Charges] 劳动力。解锁“砌砖”科技的同时也解锁“运河”。城市中每座奇观+1 [ICON_FOOD] 食物 +1 [ICON_PRODUCTION] 生产力。专业化区域从相邻已建成的奇观单元格获得额外标准相邻加成。[NEWLINE][NEWLINE]建成奇观时将获得奇观所处时代的一项随机 [ICON_TechBoosted] 尤里卡和 [ICON_CivicBoosted] 鼓舞（如可用）。若相邻长城，长城获得2点 [ICON_FAITH] 信仰值。</Text>
+			<Text>建造远古和古典奇观时，可消耗建造者 [ICON_Charges] 劳动力来加速奇观原始建造进程的16%。建造者会获得1点额外 [ICON_Charges] 劳动力。解锁“砌砖”科技的同时也解锁“运河”。城市中每座奇观+1 [ICON_FOOD] 食物 +1 [ICON_PRODUCTION] 生产力。学院、商业中心、圣地、工业区、港口和剧院广场从相邻已建成的奇观获得额外标准相邻加成。[NEWLINE][NEWLINE]建成奇观时将获得奇观所处时代的一项随机 [ICON_TechBoosted] 尤里卡和 [ICON_CivicBoosted] 鼓舞（如可用）。若相邻长城，长城获得2点 [ICON_FAITH] 信仰值。</Text>
 		</Replace>
 			<!-- Here must use tag 'Row' -->
 		<Row Tag="LOC_CCB_DISTRICT_CAMPUS_YIELD_SCIENCE_FROM_WONDER" Language="zh_Hans_CN">
@@ -446,7 +446,7 @@
 			<Text>建筑建成时，获得等同于建筑花费10%的 [ICON_CULTURE] 文化值（若城市中已拥有奇观则提升至20%）；奇观建成时则获得25%。[NEWLINE][NEWLINE]城市若建立在河流旁，建造圣地和工业区时+15% [ICON_Production] 生产力。圣地和工业区从河流获得 +1 [ICON_PRODUCTION] 生产力相邻加成。</Text>
 		</Replace>
 		<Replace Tag="LOC_CCB_DISTRICT_RIVER_PROD" Language="zh_Hans_CN">
-			<Text> +1 [ICON_PRODUCTION] 生产力，来自相邻河流。</Text>
+			<Text>+{1_num} [ICON_PRODUCTION] 生产力，来自相邻河流。</Text>
 		</Replace>
 		<!-- = leader ability (Egypt, Cleopatra Ptolemaic) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_CLEOPATRA_ALT_DESCRIPTION" Language="zh_Hans_CN">
@@ -626,7 +626,7 @@
 			<Text>矿山对相邻无主单元格释放文化炸弹。每与 1 个军事单位相邻，近战和抗骑兵单位便 +1 [ICON_Strength] 战斗力。[NEWLINE][NEWLINE]解锁“铸铜术”科技后，生产出一个军事单位时，您的文明将获得等同于该单位成本 25% 的 [ICON_Culture] 文化值。</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_AMBIORIX_NEIGHBOR_COMBAT_BONUS_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>每个相邻的友方陆地战斗单位提供+1 [ICON_Strength] 战斗力（厄勃隆尼斯之王）</Text>
+			<Text>每个相邻单位提供+1 [ICON_Strength] 战斗力（厄勃隆尼斯之王）</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_AMBIORIX_COMBAT_BONUS_DESC" Language="zh_Hans_CN">
 			<Text>厄勃隆尼斯之王</Text> <!-- This is the name of the bonus, it will preview like this "[NameOfTheBonus] ([NameOfTheAdjacentUnit]) : +X" for instance : "Roi des Éburons (Archer) : +1" in french with one archer next to the unit-->
@@ -643,10 +643,10 @@
 		<!-- == GEORGIA == -->
 		<!-- = civilization ability = -->
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_GOLDEN_AGE_QUESTS_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>在 [ICON_GLORY_GOLDEN_AGE] 黄金或 [ICON_GLORY_SUPER_GOLDEN_AGE] 英雄时代初期设置着力点时，除原有加成外还将获得提高时代得分的 [ICON_GLORY_NORMAL_AGE] 普通时代加成。建造防御性建筑时+100% [ICON_Production] 生产力。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T4采石场资源。</Text>
+			<Text>在 [ICON_GLORY_GOLDEN_AGE] 黄金或 [ICON_GLORY_SUPER_GOLDEN_AGE] 英雄时代初期设置着力点时，除原有加成外还将获得提高时代得分的 [ICON_GLORY_NORMAL_AGE] 普通时代加成。建造城墙时+50% [ICON_Production] 生产力。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T4采石场资源。</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_GOLDEN_AGE_QUESTS_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>在 [ICON_GLORY_GOLDEN_AGE] 黄金或 [ICON_GLORY_SUPER_GOLDEN_AGE] 英雄时代初期设置着力点时，除原有加成外还将获得提高时代得分的 [ICON_GLORY_NORMAL_AGE] 普通时代加成。建造防御性建筑时+100% [ICON_Production] 生产力。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T4采石场资源。</Text>
+			<Text>在 [ICON_GLORY_GOLDEN_AGE] 黄金或 [ICON_GLORY_SUPER_GOLDEN_AGE] 英雄时代初期设置着力点时，除原有加成外还将获得提高时代得分的 [ICON_GLORY_NORMAL_AGE] 普通时代加成。建造城墙时+50% [ICON_Production] 生产力。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T4采石场资源。</Text>
 		</Replace>
 		<!-- = leader ability = -->
 		<Replace Tag="LOC_TRAIT_LEADER_RELIGION_CITY_STATES_DESCRIPTION" Language="zh_Hans_CN">
@@ -1063,11 +1063,11 @@
 		<!-- == MALI == -->
 		<!-- = civilization ability = -->
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_MALI_GOLD_DESERT_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>[ICON_CAPITAL] 首都或市中心位于沙漠单元格的城市每回合获得 +1 [ICON_Faith] 信仰值。[NEWLINE]非自然奇观或地貌的沙漠和沙漠丘陵单元格提供 +2 [ICON_FOOD] 食物；未改良提供 +1 [ICON_PRODUCTION] 生产力；改良为矿山提供 +2 [ICON_GOLD] 金币。[NEWLINE]可用 [ICON_Faith] 信仰值购买商业中心区域建筑。所有城市 -10% [ICON_PRODUCTION] 生产力；但是每通过科技或市政进入一个新时代，所有城市 +1% [ICON_PRODUCTION] 生产力（从古典时期开始，上限至现代 +5%）。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1沙漠、T5矿山资源、T-1海洋。</Text>
+			<Text>[ICON_CAPITAL] 首都或市中心位于沙漠单元格的城市每回合获得 +1 [ICON_Faith] 信仰值。[NEWLINE]市中心以外、没有地貌的沙漠和沙漠丘陵单元格提供 +2 [ICON_FOOD] 食物；未改良提供 +1 [ICON_PRODUCTION] 生产力；改良为矿山提供 +2 [ICON_GOLD] 金币。[NEWLINE]可用 [ICON_Faith] 信仰值购买商业中心区域建筑。所有城市初始受到10%的 [ICON_PRODUCTION] 生产力惩罚。从古典时期开始，每进入一个新时代，惩罚减少1个百分点，现代及以后维持在5%。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1沙漠、T5矿山资源、T-1海洋。</Text>
 		</Replace>
 		<!-- = leader ability (Mansa Musa) = -->
 		<Replace Tag="LOC_TRAIT_LEADER_SAHEL_MERCHANTS_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>创立 [ICON_RELIGION] 宗教后可以无视前置科技建造曼丁哥市场，并 +1 [ICON_TradeRoute] 贸易路线容量。完成 [ICON_RELIGION] 宗教时再 +1 [ICON_TradeRoute] 贸易路线容量。[NEWLINE][NEWLINE]曼丁哥市场从圣地获得额外 [ICON_GOLD] 金币标准相邻加成。建造圣地及其中的建筑时+25% [ICON_PRODUCTION] 生产力。</Text>
+			<Text>创立 [ICON_RELIGION] 宗教后，曼丁哥市场的解锁科技改为“占星术”，并 +1 [ICON_TradeRoute] 贸易路线容量。完成 [ICON_RELIGION] 宗教时再 +1 [ICON_TradeRoute] 贸易路线容量。[NEWLINE][NEWLINE]曼丁哥市场从圣地获得+2 [ICON_GOLD] 金币相邻加成。建造圣地及其中的建筑时+25% [ICON_PRODUCTION] 生产力。</Text>
 		</Replace>
 		<Replace Tag="LOC_BBG_SUGUBA_HOLY_SITE_MANSA" Language="zh_Hans_CN">
 			<Text>+{1_num} [ICON_GOLD] 金币，来自相邻圣地。</Text>
@@ -1112,10 +1112,10 @@
 			<Text>马里专业化金融贸易区域。替代“商业中心”，造价更低。使用 [ICON_GOLD] 金币和 [ICON_FAITH] 信仰值在此城中购买单位、建筑和区域时，费用减少10%。[NEWLINE][NEWLINE]每个相邻市中心、圣地、河流、绿洲、市政广场获得+1 [ICON_Gold] 金币加成。每两个相邻区域单元格获得+1 [ICON_Gold] 金币加成。</Text>
 		</Replace>
 		<Replace Tag="LOC_SUGUBA_RIVER_GOLD" Language="zh_Hans_CN">
-			<Text>+1 [ICON_GOLD] 金币来自相邻河流。</Text>
+			<Text>+{1_num} [ICON_GOLD] 金币，来自相邻河流。</Text>
 		</Replace>
 		<Replace Tag="LOC_SUGUBA_OASIS_GOLD" Language="zh_Hans_CN">
-			<Text>+1 [ICON_GOLD] 金币来自相邻绿洲。</Text>
+			<Text>+{1_num} [ICON_GOLD] 金币，来自相邻绿洲。</Text>
 		</Replace>
 
 		<!-- == MAORI == -->
@@ -1879,7 +1879,7 @@
 			<Text>此单位会在击败单位后，向5个单元格内的城市传播宗教压力。</Text>
 		</Replace>
 		<Replace Tag="LOC_PROMOTION_GARRISON_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>占领一个区域或一个提供 [ICON_Strength] 防御力的改良设施时+10 [ICON_Strength] 战斗力。</Text>
+			<Text>占领一个区域或一个提供 [ICON_Strength] 防御力的改良设施时+7 [ICON_Strength] 战斗力。</Text>
 		</Replace>
 		<Row Tag="LOC_PROMOTION_TOP_COVER_NAME" Language="zh_Hans_CN">
 			<Text>战马铠甲</Text>
@@ -2098,7 +2098,7 @@
 			<Text>从圣地（ [ICON_GreatProphet] 大预言家）、从学院（ [ICON_GreatScientist] 大科学家）、拥有工作坊的工业区（ [ICON_GreatEngineer] 大工程师）、拥有古罗马剧场的剧院广场（ [ICON_GreatWriter] 大作家）处获得的 [ICON_GreatPerson] 伟人点数+1。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_FERTILITY_RITES_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>每一个有 [ICON_RESOURCE_CATTLE] 牛、 [ICON_RESOURCE_RICE] 大米、和 [ICON_RESOURCE_WHEAT] 小麦的单元格+1 [ICON_FOOD] 食物。[NEWLINE]生产建造者时+10% [ICON_PRODUCTION] 生产力。</Text>
+			<Text>拥有 [ICON_RESOURCE_CATTLE] 牛、[ICON_RESOURCE_RICE] 大米、[ICON_RESOURCE_WHEAT] 小麦或玉米（如已启用）的单元格+1 [ICON_FOOD] 食物。[NEWLINE]生产建造者时+10% [ICON_PRODUCTION] 生产力。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_FERTILITY_RITES_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>{LOC_BELIEF_FERTILITY_RITES_DESCRIPTION}</Text>
@@ -2184,7 +2184,7 @@
 
 <!-- === BELIEFS === -->
 		<Replace Tag="LOC_BELIEF_FEED_THE_WORLD_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>神社和寺庙分别为城市提供提供+2 [ICON_FOOD] 食物，+4 [ICON_FOOD] 食物，并分别+1 [ICON_HOUSING] 住房。</Text>
+			<Text>神社和寺庙分别为城市提供+2 [ICON_FOOD] 食物，+4 [ICON_FOOD] 食物，并分别+1 [ICON_HOUSING] 住房。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_TITHE_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>信奉宗教的每个城市+2 [ICON_GOLD] 金币，“神学”后额外+1 [ICON_GOLD] 金币。</Text>
@@ -2223,10 +2223,10 @@
 			<Text>允许建造拜火神庙（+3 [ICON_Faith] 信仰值，+3 [ICON_Culture] 文化值）。无法被自然灾害掠夺。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_WORK_ETHIC_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>神社和寺庙分别为城市提供提供+2 [ICON_Production] 生产力，+4 [ICON_Production] 生产力。</Text>
+			<Text>神社和寺庙分别为城市提供+2 [ICON_Production] 生产力，+4 [ICON_Production] 生产力。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_CHORAL_MUSIC_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>神社和寺庙分别为城市提供提供+2 [ICON_CULTURE] 文化值，+4 [ICON_CULTURE] 文化值。</Text>
+			<Text>神社和寺庙分别为城市提供+2 [ICON_CULTURE] 文化值，+4 [ICON_CULTURE] 文化值。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_JUST_WAR_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>战斗单位处于信奉该宗教的外国城市境内，进攻时 +5 [ICON_Strength] 战斗力</Text>
@@ -2241,7 +2241,7 @@
 			<Text>圣地，神社和寺庙分别提供+1 [ICON_Housing] 住房。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_RELIGIOUS_COMMUNITY_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>神社和寺庙分别为城市提供提供+5 [ICON_GOLD] 金币，+10 [ICON_GOLD] 金币。</Text>
+			<Text>神社和寺庙分别为城市提供+5 [ICON_GOLD] 金币，+10 [ICON_GOLD] 金币。</Text>
 		</Replace>
 		<Replace Tag="LOC_BELIEF_PAGODA_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>允许建造宝塔（+3 [ICON_Faith] 信仰值、每回合 [ICON_InfluencePerTurn] 影响力点数+1）。</Text>
@@ -2356,7 +2356,7 @@
 			<Text>为间谍+50% [ICON_Production] 生产力。[NEWLINE]所有间谍行动的成功率上升。[NEWLINE]奖励1个 [Icon_Governor] 总督头衔，2间谍容量和1个免费间谍。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_GOV_SCIENCE_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>建造者和军事工程师能使用所有次数为一个区域项目提供 [ICON_Production] 生产力加成。每个剩余次数为项目提供4% [ICON_Production] 生产力。一次只能用于一座城市，每回合仅限使用一次。[NEWLINE]奖励1个 [Icon_Governor] 总督头衔。</Text>
+			<Text>建造者和军事工程师能使用所有次数为一个区域项目提供 [ICON_Production] 生产力加成。每个剩余次数为项目提供4% [ICON_Production] 生产力（在“风云变幻”中将科技胜利设为“快速”时为3%）。一次只能用于一座城市，每回合仅限使用一次。[NEWLINE]奖励1个 [Icon_Governor] 总督头衔。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_GOV_CULTURE_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>提供任意 4 个巨作槽位。每回合获得的 [ICON_GREATWRITER] 大作家点数、[ICON_GREATARTIST] 大艺术家点数和 [ICON_GREATMUSICIAN] 大音乐家点数 +10%。[NEWLINE]奖励1个 [Icon_Governor] 总督头衔。</Text>
@@ -2381,7 +2381,7 @@
 			<Text>+20 [ICON_Tourism] 旅游业绩。只能在城市中建造一个，即使城市拥有多个社区也同样如此。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_HANGAR_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>当前城市训练的空中单位+25%战斗经验值。航空港区域+1空中单位槽位。每回合+2 [ICON_RESOURCE_ALUMINUM] 铝。</Text>
+			<Text>当前城市训练的空中单位+25%战斗经验值。航空港区域+1空中单位槽位。若已解锁铝，每回合+1 [ICON_RESOURCE_ALUMINUM] 铝。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_AIRPORT_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>该城市训练的空中单位+50%战斗经验值获取。航空港+2空中单位槽位。紧急部署市政解锁后，可以在带有机场的航空港之间空运陆地单位。每回合+1 [ICON_RESOURCE_ALUMINUM] 铝。若已解锁 [ICON_RESOURCE_URANIUM] 铀，每回合+1 [ICON_RESOURCE_URANIUM] 铀。</Text>
@@ -2411,7 +2411,7 @@
 			<Text>提供3点 [ICON_TOURISM] 旅游业绩。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_STADIUM_EXPANSION1_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>[ICON_Amenities] 宜居度加成延伸到6个单元格中的每个市中心。此加成每座城市仅能应用1次，因此市中心6个单元格以内相同的此建筑不会再额外提供加成。如城市 [ICON_CITIZEN] 人口大于等于10，则+6 [ICON_Tourism] 旅游业绩；如城市 [ICON_CITIZEN] 人口大于等于20，则+15 [ICON_Tourism] 旅游业绩。</Text>
+			<Text>[ICON_Amenities] 宜居度加成延伸到6个单元格中的每个市中心。此加成每座城市仅能应用1次，因此市中心6个单元格以内相同的此建筑不会再额外提供加成。如城市 [ICON_CITIZEN] 人口大于等于10，则+6 [ICON_Tourism] 旅游业绩；达到20 [ICON_CITIZEN] 人口时再+15 [ICON_Tourism] 旅游业绩（合计+21）。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_FERRIS_WHEEL_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>+6 [ICON_Tourism] 旅游业绩。</Text>
@@ -2638,7 +2638,7 @@
 			<Text>所有的城市+20% [ICON_SCIENCE] 科技和+10% [ICON_PRODUCTION] 生产力。若一座城市的3格范围内拥有5个冻土或者冻土丘陵单元格且为此玩家拥有，则该城的这些产出加倍。[NEWLINE][NEWLINE]必须建在相邻有研究实验室的学院的冻土或雪地单元格上。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_JEBEL_BARKAL_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>每回合奖励4点 [ICON_RESOURCE_IRON] 铁。为4个单元格内的所有战略资源提供+1 [ICON_Amenities] 宜居度。[NEWLINE][NEWLINE]必须建在丘陵地貌上，且相邻已改良 [ICON_RESOURCE_IRON] 铁。</Text>
+			<Text>每回合奖励6点 [ICON_RESOURCE_IRON] 铁。为4个单元格内的所有战略资源提供+1 [ICON_Amenities] 宜居度。[NEWLINE][NEWLINE]必须建在丘陵地貌上，且相邻已改良 [ICON_RESOURCE_IRON] 铁。</Text>
 		</Replace>
 		<Replace Tag="LOC_BUILDING_APADANA_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>在此城市中建造奇观（包括阿帕达纳宫）时获得两个巨作槽位，+1 [ICON_ENVOY] 使者。[NEWLINE][NEWLINE]必须和你的 [ICON_CAPITAL] 首都相邻。</Text>
@@ -2774,10 +2774,10 @@
 		</Replace>
 		<!-- = Armagh = -->
 		<Replace Tag="LOC_CIVILIZATION_ARMAGH_BONUS" Language="zh_Hans_CN">
-			<Text>建造者可以建造修道院改良设施。[NEWLINE][NEWLINE]修道院提供+2 [ICON_Faith] 信仰值。每2个相邻的区域使其+1 [ICON_FAITH] 信仰值。此单元格上暂未发动攻击的友方宗教单位生命值+15。[NEWLINE][NEWLINE]无法建在另一座修道院旁。</Text>
+			<Text>建造者可以建造修道院改良设施。[NEWLINE][NEWLINE]修道院提供+2 [ICON_Faith] 信仰值和+1 [ICON_FOOD] 食物。解锁“归正会”后，每个相邻区域提供+1 [ICON_FAITH] 信仰值。此单元格上暂未发动攻击的友方宗教单位生命值+15。[NEWLINE][NEWLINE]无法建在另一座修道院旁。</Text>
 		</Replace>
 		<Replace Tag="LOC_LEADER_TRAIT_ARMAGH_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>建造者可以建造修道院改良设施。[NEWLINE][NEWLINE]修道院提供+2 [ICON_Faith] 信仰值。每2个相邻的区域使其+1 [ICON_FAITH] 信仰值。此单元格上暂未发动攻击的友方宗教单位生命值+15。[NEWLINE][NEWLINE]无法建在另一座修道院旁。</Text>
+			<Text>建造者可以建造修道院改良设施。[NEWLINE][NEWLINE]修道院提供+2 [ICON_Faith] 信仰值和+1 [ICON_FOOD] 食物。解锁“归正会”后，每个相邻区域提供+1 [ICON_FAITH] 信仰值。此单元格上暂未发动攻击的友方宗教单位生命值+15。[NEWLINE][NEWLINE]无法建在另一座修道院旁。</Text>
 		</Replace>
 		<Replace Tag="LOC_CIVILIZATION_ARMAGH_BONUS_XP2" Language="zh_Hans_CN">
 			<Text>建造者现在能够建造修道院改良设施。[NEWLINE][NEWLINE]修道院提供+1 [ICON_FOOD] 食物、+2 [ICON_Faith] 信仰值、+1 [ICON_HOUSING] 住房。此单元格上的友方宗教单位生命值恢复+15（前提是其当前回合未发动攻击）。[NEWLINE][NEWLINE]每2个相邻的区域使其+1 [ICON_FAITH] 信仰值，“归正会”市政后提升至每1个相邻的区域使其+1 [ICON_FAITH] 信仰值。“殖民主义”市政后额外+1 [ICON_HOUSING] 住房。[NEWLINE][NEWLINE]无法建在另一座修道院旁。</Text>
@@ -2786,7 +2786,7 @@
 			<Text>建造者现在能够建造修道院改良设施。[NEWLINE][NEWLINE]修道院提供+1 [ICON_FOOD] 食物、+2 [ICON_Faith] 信仰值、+1 [ICON_HOUSING] 住房。此单元格上的友方宗教单位生命值恢复+15（前提是其当前回合未发动攻击）。[NEWLINE][NEWLINE]每2个相邻的区域使其+1 [ICON_FAITH] 信仰值，“归正会”市政后提升至每1个相邻的区域使其+1 [ICON_FAITH] 信仰值。“殖民主义”市政后额外+1 [ICON_HOUSING] 住房。[NEWLINE][NEWLINE]无法建在另一座修道院旁。</Text>
 		</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_MONASTERY_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>解锁建造者修建修道院的能力。[NEWLINE][NEWLINE]+2 [ICON_Faith] 信仰值。每2个相邻的区域使其+1 [ICON_FAITH] 信仰值。此单元格上的友方宗教单位生命值+15（前提是当前回合未进行攻击）。[NEWLINE][NEWLINE]研究完“飞行”后，可从 [ICON_FAITH] 信仰值获得 [ICON_TOURISM] 旅游业绩。[NEWLINE][NEWLINE]无法修建在另一座修道院旁。</Text>
+			<Text>解锁建造者修建修道院的能力。[NEWLINE][NEWLINE]+2 [ICON_Faith] 信仰值和+1 [ICON_FOOD] 食物。解锁“归正会”后，每个相邻区域提供+1 [ICON_FAITH] 信仰值。此单元格上的友方宗教单位生命值+15（前提是当前回合未进行攻击）。[NEWLINE][NEWLINE]研究完“飞行”后，可从 [ICON_FAITH] 信仰值获得 [ICON_TOURISM] 旅游业绩。[NEWLINE][NEWLINE]无法修建在另一座修道院旁。</Text>
 		</Replace>
 		<Replace Tag="LOC_IMPROVEMENT_MONASTERY_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>解锁建造者修建修道院的能力。[NEWLINE][NEWLINE]+1 [ICON_FOOD] 食物、+2 [ICON_Faith] 信仰值、+1 [ICON_HOUSING] 住房。此单元格上的友方宗教单位生命值+15（前提是当前回合未进行攻击）。[NEWLINE][NEWLINE]每2个相邻的区域使其+1 [ICON_FAITH] 信仰值，“归正会”市政后提升至每1个相邻的区域使其+1 [ICON_FAITH] 信仰值。“殖民主义”市政后额外+1 [ICON_HOUSING] 住房。[NEWLINE][NEWLINE]研究完“飞行”后，可从 [ICON_FAITH] 信仰值获得 [ICON_TOURISM] 旅游业绩。[NEWLINE][NEWLINE]无法修建在另一座修道院旁。</Text>
@@ -3033,7 +3033,7 @@
 
 		<!-- == To Arms! == -->		
 		<Replace Tag="LOC_MOMENT_CATEGORY_MILITARY_BONUS_GOLDEN_AGE" Language="zh_Hans_CN">
-			<Text>“全民皆兵”黄金时代：[NEWLINE]解锁特殊战争借口，谴责之后可立刻宣战，且好战程度-75%。生产军事单位+15% [ICON_Production] 生产力，军事单位对阵区域防御时+7 [ICON_Strength] 战斗力。战斗胜利后，获得等同于被击杀单位 [ICON_Strength] 战斗力50%的 [ICON_GOLD] 金币（联机速度下）。如果已解锁，提供每回合2点 [ICON_RESOURCE_NITER] 硝石、[ICON_RESOURCE_OIL] 石油和 [ICON_RESOURCE_COAL] 煤。</Text>
+			<Text>“全民皆兵”黄金时代：[NEWLINE]生产军事单位+15% [ICON_Production] 生产力，军事单位对阵区域防御时+7 [ICON_Strength] 战斗力。战斗胜利后，获得等同于被击杀单位 [ICON_Strength] 战斗力50%的 [ICON_GOLD] 金币（联机速度下）。如果已解锁，提供每回合2点 [ICON_RESOURCE_NITER] 硝石、[ICON_RESOURCE_OIL] 石油和 [ICON_RESOURCE_COAL] 煤。</Text>
 		</Replace>
 		<Replace Tag="LOC_MOMENT_CATEGORY_MILITARY_BONUS_NORMAL_AGE" Language="zh_Hans_CN">
 			<Text>“全民皆兵”着力点加成：[NEWLINE]在战斗中每击杀1个非蛮族 [ICON_Corps] 军团+1时代得分，或是击杀1一个非蛮族 [ICON_Army] 军队+2时代得分。</Text>
@@ -3042,13 +3042,13 @@
 			<Text>“全民皆兵”着力点加成：[NEWLINE]在战斗中每击杀1个非蛮族 [ICON_Corps] 军团+1时代得分，或是击杀1一个非蛮族 [ICON_Army] 军队+2时代得分。</Text>
 		</Replace>
 		<Replace Tag="LOC_PEDIA_CONCEPTS_PAGE_DEDICATIONS_CHAPTER_CONTENT_PARA_9" Language="zh_Hans_CN">
-			<Text>“全民皆兵”：在战斗中每击杀1个非蛮族 [ICON_Corps] 军团+1时代得分，或是击杀1一个非蛮族 [ICON_Army] 军队+2时代得分。如果在黄金时代开始选择此着力点，则解锁特殊战争借口，谴责之后可立刻宣战，且好战程度-75%。生产军事单位+15% [ICON_Production] 生产力，军事单位对城市+7 [ICON_Strength] 战斗力。战斗胜利后，获得等同于被击杀单位 [ICON_Strength] 战斗力50%的 [ICON_GOLD] 金币（联机速度下）。如果已解锁，提供每回合2点 [ICON_RESOURCE_NITER] 硝石、[ICON_RESOURCE_OIL] 石油和 [ICON_RESOURCE_COAL] 煤。可在文艺复兴时代和工业时代中选择。</Text>
+			<Text>“全民皆兵”：在战斗中每击杀1个非蛮族 [ICON_Corps] 军团+1时代得分，或是击杀1个非蛮族 [ICON_Army] 军队+2时代得分。如果在黄金时代开始选择此着力点，则生产军事单位+15% [ICON_Production] 生产力，军事单位对阵区域防御时+7 [ICON_Strength] 战斗力。战斗胜利后，获得等同于被击杀单位 [ICON_Strength] 战斗力50%的 [ICON_GOLD] 金币（联机速度下）。如果已解锁，提供每回合2点 [ICON_RESOURCE_NITER] 硝石、[ICON_RESOURCE_OIL] 石油和 [ICON_RESOURCE_COAL] 煤。可在文艺复兴时代和工业时代中选择。</Text>
 		</Replace>
 		<Row Tag="LOC_MILITARY_GA_BUFF_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>对城市+7 [ICON_STRENGTH] 战斗力（“全民皆兵”黄金时代着力点）</Text>
+			<Text>对阵区域防御时+7 [ICON_STRENGTH] 战斗力（“全民皆兵”黄金时代着力点）</Text>
 		</Row>
 		<Row Tag="LOC_ABILITY_MILITARY_GA_BUFF_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>对城市+7 [ICON_STRENGTH] 战斗力（“全民皆兵”黄金时代着力点）</Text>
+			<Text>对阵区域防御时+7 [ICON_STRENGTH] 战斗力（“全民皆兵”黄金时代着力点）</Text>
 		</Row>
 
 		<!-- == Bodyguard of Lies == -->
@@ -3193,7 +3193,7 @@
 			<Text>奖励1点外交胜利点数。[NEWLINE]农场、牧场和渔场改良设施提供 +1 [ICON_FOOD] 食物。</Text>
 		</Replace>
 		<Replace Tag="LOC_TECH_ADVANCED_AI_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>城市建造项目时 +20% [ICON_PRODUCTION] 生产力。[NEWLINE]解锁末日机甲升级：无人机防空[NEWLINE]+100 [ICON_AntiAir_Large] 防空战斗力。</Text>
+			<Text>城市建造项目时+20% [ICON_PRODUCTION] 生产力。[NEWLINE]解锁“无人机防空”升级，使末日机甲的 [ICON_AntiAir_Large] 防空战斗力从120提升至140。</Text>
 		</Replace>
 		<Replace Tag="LOC_TECH_ADVANCED_POWER_CELLS_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>单位的二氧化碳排放降低50%。所有发电厂额外向城市提供 +6 [ICON_PRODUCTION] 生产力。[NEWLINE]解锁末日机甲升级：粒子束攻城巨炮[NEWLINE]进攻城市和军营时 [ICON_Ranged] 远程攻击的效率为100%，+30 [ICON_Ranged] 远程攻击力。</Text>
@@ -3296,7 +3296,7 @@
 			<Text>铁幕</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_PEACEFUL_EVOLUTION_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>其他文明对您的 [ICON_TOURISM] 旅游业绩减少 20%。</Text>
+			<Text>其他文明对您的 [ICON_TOURISM] 旅游业绩减少 25%。</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_FUTURE_COUNTER_CULTURE_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>其他文明对您的 [ICON_TOURISM] 旅游业绩减少 33%。</Text>
@@ -3485,7 +3485,7 @@
 			<Text>文艺教育</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_CULTURE_EDUCATION_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>每回合的 [ICON_GreatWriter] 大作家、[ICON_GreatArtist] 大艺术家和 [ICON_GreatMusician] 大音乐家点数 +4。每有一个古罗马剧场，每回合的 [ICON_GreatWriter] 大作家点数便 +2；每有一个艺术博物馆，每回合的 [ICON_GreatArtist] 大作家点数便 +2；每有一个广播中心，每回合的 [ICON_GreatMusician] 大音乐家点数便 +4。</Text>
+			<Text>每回合的 [ICON_GreatWriter] 大作家、[ICON_GreatArtist] 大艺术家和 [ICON_GreatMusician] 大音乐家点数 +4。每有一个古罗马剧场，每回合的 [ICON_GreatWriter] 大作家点数便 +4；每有一个艺术博物馆，每回合的 [ICON_GreatArtist] 大艺术家点数便 +2；每有一个广播中心，每回合的 [ICON_GreatMusician] 大音乐家点数便 +2。</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_WAR_HOSPITAL_NAME" Language="zh_Hans_CN">
 			<Text>综合后勤保障</Text>
@@ -3551,7 +3551,7 @@
 			<Text>军备竞赛</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_ARMS_RACE_T_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>建造核装置时 +25% [ICON_Production] 生产力。维护核装置的 [ICON_Gold] 金币费用 -25%。</Text>
+			<Text>建造核装置与热核装置时 +25% [ICON_Production] 生产力。</Text>
 		</Replace>
 		<Replace Tag="LOC_POLICY_BATTLEFIELD_MEDICINE_NAME" Language="zh_Hans_CN">
 			<Text>战地医疗</Text>
@@ -3660,7 +3660,7 @@
 			<Text>斐迪南·麦哲伦提供+{1_Amount}战斗力</Text>
 			</Replace>
 		<Replace Tag="LOC_GREATPERSON_FRANCIS_DRAKE_EXPANSION2_ACTIVE" Language="zh_Hans_CN">
-			<Text>立即生产出拥有1次升级的私掠船单位。军事单位掠夺海上 [ICON_TradeRoute] 贸易路线时收益+50%。生产海军远程、海军袭击者单位时+20% [ICON_Production] 生产力。</Text>
+			<Text>立即生产出拥有1次升级的私掠船单位。军事单位掠夺海上 [ICON_TradeRoute] 贸易路线时收益+50%。生产海军远程、海军袭击者单位时+25% [ICON_Production] 生产力。</Text>
 		</Replace>
 		<Replace Tag="LOC_GREATPERSON_GAIN_THREE_ENVOYS_HERE" Language="zh_Hans_CN">
 			<Text>在此城邦中提供3名 [ICON_ENVOY] 使者。可在敌对城邦中使用。</Text>
@@ -4050,13 +4050,13 @@
 			<Text>无外交胜利</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_0_DESC" Language="zh_Hans_CN">
-			<Text>原版标准设定：领土包含66%的所有文明的领土</Text>
+			<Text>控制全球非水域单元格的66%（总数包含无主单元格）。</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_1_DESC" Language="zh_Hans_CN">
-			<Text>领土包含60%的所有文明的领土</Text>
+			<Text>控制全球非水域单元格的60%（总数包含无主单元格）。</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_2_DESC" Language="zh_Hans_CN">
-			<Text>领土包含50%的所有文明的领土</Text>
+			<Text>控制全球非水域单元格的50%（总数包含无主单元格）。</Text>
 		</Replace>
 		<Replace Tag="BBG_FRONT_VICTORY_DOMINATION_SETTING_3_DESC" Language="zh_Hans_CN">
 			<Text>无领土胜利</Text>
@@ -4098,13 +4098,13 @@
 			<Text>领土扩张胜利进度</Text>
 		</Replace>
 		<Replace Tag="LOC_VICTORY_TRADITIONAL_DOMINATION_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>为了达成 [COLOR:ResMilitaryLabelCS] 领土扩张 [ENDCOLOR] 胜利，你需要扩张你的军力，征服你的敌人，攻占最多的领土。[NEWLINE][NEWLINE]推荐拥有强力的军队。</Text>
+			<Text>扩张帝国，使您控制的非水域单元格达到全球总数的指定比例，即可获得 [COLOR:ResMilitaryLabelCS] 领土扩张 [ENDCOLOR] 胜利。全球总数包含无主单元格。</Text>
 		</Replace>
 		<Replace Tag="LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_DESC_LAST" Language="zh_Hans_CN">
-			<Text>[NEWLINE][NEWLINE]获得领土扩张胜利所需要的领土：  </Text>
+			<Text>[NEWLINE][NEWLINE]获胜所需的非水域单元格占比 </Text>
 		</Replace>
 		<Replace Tag="LOC_WORLD_RANKINGS_TRADITIONAL_DOMINATION_TT" Language="zh_Hans_CN">
-			<Text>拥有地格数：</Text>
+			<Text>已控制的非水域单元格数 / 全球总数（含无主单元格）</Text>
 		</Replace>
 		<Replace Tag="LOC_VICTORY_TRADITIONAL_DOMINATION_TEXT" Language="zh_Hans_CN">
 			<Text>世界认可您的统治，您因此建立了一个日不落帝国。</Text>
@@ -4868,7 +4868,7 @@
 			<Text>仿珊瑚式建造</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_SUK_CORAL_CONSTRUCTION_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>沿海城市建造区域时 +25% [ICON_PRODUCTION] 生产力。[NEWLINE]解锁“航海术”科技后，未改良的礁石+1 [ICON_PRODUCTION] 生产力。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1海岸。</Text>
+			<Text>建造位于海岸和湖泊的奇观时+20% [ICON_PRODUCTION] 生产力。沿海城市建造区域时 +25% [ICON_PRODUCTION] 生产力。[NEWLINE]解锁“航海术”科技后，未改良的礁石+1 [ICON_PRODUCTION] 生产力。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1海岸。</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_SUK_CORAL_CONSTRUCTION_DESCRIPTION_XP1" Language="zh_Hans_CN">
 			<Text>{LOC_TRAIT_CIVILIZATION_SUK_CORAL_CONSTRUCTION_DESCRIPTION}</Text>
@@ -4878,7 +4878,7 @@
 			<Text>千廊之殿</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_LEADER_SUK_HUSUNI_KUBWA_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>修建位于湖泊和海岸的奇观时 +20% [ICON_PRODUCTION] 生产力。相邻奇观的港口区域获得+1 [ICON_TradeRoute] 贸易路线容量。</Text>
+			<Text>相邻奇观的港口区域获得+1 [ICON_TradeRoute] 贸易路线容量。</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_LEADER_SUK_HUSUNI_KUBWA_XP2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>{LOC_TRAIT_LEADER_SUK_HUSUNI_KUBWA_DESCRIPTION}</Text>
@@ -4888,13 +4888,13 @@
 			<Text>方舟</Text>
 		</Replace>
 		<Replace Tag="LOC_UNIT_SUK_JAHAZI_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>斯瓦西里远古时代特色海军支援单位，可建造渔船并使其获得+2 [ICON_GOLD] 金币，拥有两次建造次数。2格范围内的海运单位获得+1 [ICON_MOVEMENT] 移动力并且无视地形惩罚。可以被俘获。</Text>
+			<Text>斯瓦西里远古时代特色海军支援单位，可建造渔船并使其获得+2 [ICON_GOLD] 金币，拥有两次建造次数。2格范围内的海运单位获得+1 [ICON_MOVEMENT] 移动力。可以被俘获。</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_SUK_JAHAZI_EMBARKED_MOVEMENT_NAME" Language="zh_Hans_CN">
-			<Text>+1 [ICON_MOVEMENT] 移动力，无视地形惩罚</Text>
+			<Text>+1 [ICON_MOVEMENT] 移动力</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_SUK_JAHAZI_EMBARKED_MOVEMENT_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>+1 [ICON_MOVEMENT] 移动力，无视地形惩罚</Text>
+			<Text>+1 [ICON_MOVEMENT] 移动力</Text>
 		</Replace>
 		<!-- = Unique building -->
 		<Replace Tag="LOC_BUILDING_SUK_PILLAR_TOMB_NAME" Language="zh_Hans_CN">
@@ -5900,7 +5900,7 @@
 			<Text>海峡执衡</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_LEADER_CVS_ISKANDAR_UA_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>“帝国初期”市政后，建立在海岸 3 个单元格范围内的城市获得 1 [ICON_CITIZEN] 人口（包括已经建立的）。[NEWLINE]海军近战单位 +1 [ICON_Movement] 移动力。</Text>
+			<Text>“帝国初期”市政后，建立在海岸 3 个单元格范围内的城市获得 1 [ICON_CITIZEN] 人口（包括已经建立的）。</Text>
 		</Replace>
 		<!-- = Agenda = -->
 		<Replace Tag="LOC_AGENDA_CVS_ISKANDAR_NAME" Language="zh_Hans_CN">
@@ -6060,7 +6060,7 @@
 			<Text>南洋聚市</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_CVS_MALAYSIA_UA_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>无法建造圣地区、获得大预言家，或创建宗教。[NEWLINE][NEWLINE][ICON_CVS_MALAYSIA_CSQ] 完成已经被其他文明宗主城邦的任务时，额外奖励 1 个 [ICON_ENVOY] 使者。每宗主一个城邦，则 +1 [ICON_TRADEROUTE] 贸易路线容量。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1海岸。</Text>
+			<Text>无法建造圣地区、获得大预言家，或创建宗教。海军近战单位+1 [ICON_Movement] 移动力。[NEWLINE][NEWLINE][ICON_CVS_MALAYSIA_CSQ] 完成宗主国为其他文明的城邦任务时，额外奖励 1 个 [ICON_ENVOY] 使者。每宗主一个城邦，则 +1 [ICON_TRADEROUTE] 贸易路线容量。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1海岸。</Text>
 		</Replace>
 		<!-- = Unique district = -->
 		<Replace Tag="LOC_DISTRICT_CVS_MALAYSIA_UI_NAME" Language="zh_Hans_CN">
@@ -6381,10 +6381,10 @@
 			<Text>卡勒瓦拉</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_MER_KALEVALA_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>冻土和冻土丘陵的非市中心单元格上：[NEWLINE][ICON_BULLET]树林或资源提供 +1 [ICON_FOOD] 食物（不可叠加）；[NEWLINE][ICON_BULLET]拥有“法典”市政后，魅力值为“惊艳”的资源提供 +1 [ICON_PRODUCTION] 生产力。[NEWLINE][NEWLINE]拥有“政治哲学”市政后即可在古树林 2 个单元格范围内栽种树林。建成 3 个古树林后，在 [ICON_CAPITAL] 首都获得 1 个自然学家。购买自然学家的 [ICON_FAITH] 花费 -50%。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1冻土、T4树林。</Text>
+			<Text>冻土和冻土丘陵的非市中心单元格上：[NEWLINE][ICON_BULLET]树林或资源提供 +1 [ICON_FOOD] 食物（不可叠加）；[NEWLINE][ICON_BULLET]拥有“法典”市政后，魅力值为“惊艳”的资源提供 +1 [ICON_PRODUCTION] 生产力。[NEWLINE][NEWLINE]拥有“政治哲学”市政后即可在“古树林”建筑的 2 个单元格范围内栽种树林。建成 3 个古树林后，在 [ICON_CAPITAL] 首都获得 1 个自然学家。购买自然学家的 [ICON_FAITH] 花费 -50%。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T1冻土、T1冻土丘陵、T3树林。</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_CCB_FINLAND_DISABLE_UNIT_BUILDER_PLANT_FOREST_NAME" Language="zh_Hans_CN">
-			<Text>可在古树林 2 个单元格范围内栽种树林。（来自{LOC_TRAIT_CIVILIZATION_MER_KALEVALA_NAME}）</Text>
+			<Text>可在“古树林”建筑的 2 个单元格范围内栽种树林。（来自{LOC_TRAIT_CIVILIZATION_MER_KALEVALA_NAME}）</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_CCB_FINLAND_DISABLE_UNIT_BUILDER_PLANT_FOREST_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>{LOC_ABILITY_CCB_FINLAND_DISABLE_UNIT_BUILDER_PLANT_FOREST_NAME}</Text>
@@ -6414,7 +6414,7 @@
 			<Text>雪地猎兵</Text>
 		</Replace>
 		<Replace Tag="LOC_UNIT_MER_SISSI_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>芬兰现代特色近战单位，替代步兵。夹击战斗力加成 +100%。允许进行 [ICON_Range] 范围为 1，[ICON_Ranged] 远程攻击力为 75 的远程攻击。无需维护资源。</Text>
+			<Text>芬兰现代特色近战单位，替代步兵。夹击战斗力加成 +100%。允许进行 [ICON_Range] 范围为 1，[ICON_Ranged] 远程攻击力为 78 的远程攻击。无需维护资源。</Text>
 		</Replace>
 		<Replace Tag="LOC_ABILITY_MER_SISSI_NAME" Language="zh_Hans_CN">
 			<Text>莫蒂战术</Text>
@@ -6540,7 +6540,7 @@
 			<Text>日内瓦公约</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_CVS_SWITZERLAND_UA_DESCRIPTION" Language="zh_Hans_CN">
-			<Text>获得城邦“日内瓦”的宗主国效果：[ICON_TechBoosted] 尤里卡提供 +5% [ICON_Science] 科技开销。[NEWLINE]训练间谍时 +50% [ICON_Production] 生产力。敌方间谍在我方城市中，效力降低 1 级。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T4草原山脉、T4平原山脉。</Text>
+			<Text>获得城邦“日内瓦”的宗主国效果：[ICON_TechBoosted] 尤里卡提供 +5% [ICON_Science] 科技开销。[NEWLINE]训练间谍时 +50% [ICON_Production] 生产力。敌方间谍在我方城市中，效力降低 1 级。[NEWLINE][NEWLINE][ICON_BULLET]出生地关联：T3草原山脉、T3平原山脉。</Text>
 		</Replace>
 		<Replace Tag="LOC_TRAIT_CIVILIZATION_CVS_SWITZERLAND_UA_XP2_DESCRIPTION" Language="zh_Hans_CN">
 			<Text>{LOC_TRAIT_CIVILIZATION_CVS_SWITZERLAND_UA_DESCRIPTION}</Text>
