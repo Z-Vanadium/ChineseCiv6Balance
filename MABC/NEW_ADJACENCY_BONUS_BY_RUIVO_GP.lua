@@ -63,6 +63,21 @@
 --============================================================================================================================
 
 
+-- 2026/12/29 地块属性会随城市保留。更换领袖后，清除失去资格的秦始皇奇观加成。
+-- 不重置 UI 计算的加成，或其他模组的自定义属性。
+local function RefreshAdjacency(row, civilization, leader, playerID, city, x, y, qinOnly)
+    local qinWonder = row.TraitType == "FIRST_EMPEROR_TRAIT" and row.AdjacencyType == "FROM_ADJACENT_WONDERS"
+    if qinOnly and not qinWonder then return end
+    if CanDisplayModule(row, civilization, leader, playerID, city) then
+        local bonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, x, y, playerID, city, row.Rings)
+        if bonus >= 0 then
+            Ruivo_Zip_SetProperty(row.ID, bonus, row.YieldChange, x, y)
+        end
+    elseif qinWonder then
+        Ruivo_Zip_SetProperty(row.ID, 0, row.YieldChange, x, y)
+    end
+end
+
 --其实我把刷新函数内置了，因为沟槽的参数传递问题
 --============================================================================================================================
 --SetProperty刷新核心函数--整合的刷新全部玩家
@@ -96,15 +111,7 @@
                             local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
                             --遍历此区域对应的相邻加成
                             for _, row in ipairs(cachedEntries) do
-                                -- 判断模块
-                                local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
-                                --开始统计
-                                if CanDisplay then
-                                    local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
-                                    if iBonus >= 0 then
-                                        Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
-                                    end
-                                end
+                                RefreshAdjacency(row, CivilizationType, LeaderType, playerID, pCity, iX, iY)
                             end
                         end
 
@@ -143,7 +150,7 @@
     end
 
 --遍历一个城市的所有区域
-    function Ruivo_Single_City(pCity)
+    function Ruivo_Single_City(pCity, qinOnly)
         if not pCity then return end
 
         local CityDistricts = pCity:GetDistricts()
@@ -154,13 +161,13 @@
         for DistrictIndex = 0, DistrictsNum - 1 do
             local district = CityDistricts:GetDistrictByIndex(DistrictIndex)
             if district then
-                Ruivo_Single_District(district)
+                Ruivo_Single_District(district, qinOnly)
             end
         end
     end
 
 --单个区域处理相邻加成
-    function Ruivo_Single_District(district)
+    function Ruivo_Single_District(district, qinOnly)
         if district and district:IsComplete() then
             local iDistrictType = district:GetType()
             local districtPlot = Map.GetPlot(district:GetX(), district:GetY())
@@ -185,13 +192,7 @@
                 --遍历本区域对应的相邻加成
                 local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {}
                 for _, row in ipairs(cachedEntries) do
-                    local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
-                    if CanDisplay then
-                        local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
-                        if iBonus >= 0 then
-                            Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
-                        end
-                    end
+                    RefreshAdjacency(row, CivilizationType, LeaderType, playerID, pCity, iX, iY, qinOnly)
                 end
 
 
@@ -254,13 +255,7 @@
                                     --遍历本区域对应的相邻加成
                                     local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {}
                                     for _, row in ipairs(cachedEntries) do
-                                        local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
-                                        if CanDisplay then
-                                            local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
-                                            if iBonus >= 0 then
-                                                Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
-                                            end
-                                        end
+                                        RefreshAdjacency(row, CivilizationType, LeaderType, playerID, pCity, iX, iY)
                                     end
 
 
@@ -313,6 +308,11 @@
         Events.DistrictBuildProgressChanged.Add(Ruivo_Refresh_OnDistrictCompleted)
         --Events.TurnEnd.Add(Ruivo_Refresh_Core)
         Events.PlayerTurnActivated.Add(Ruivo_Refresh_OnPlayerTurnActivated);
+        -- 先在征服时刷新；若新城市尚未可用，原有的回合刷新也会处理。
+        GameEvents.CityConquered.Add(function(newOwner, oldOwner, cityID)
+            local city = CityManager.GetCity(newOwner, cityID)
+            if city then Ruivo_Single_City(city, true) end
+        end)
         --给风暴灾难用的
         Events.RandomEventOccurred.Add(OnRandomEventOccurred);
         -- ================= 事件注册集中区 =================

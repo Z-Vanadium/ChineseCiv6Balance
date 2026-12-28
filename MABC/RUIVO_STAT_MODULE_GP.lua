@@ -2565,7 +2565,7 @@ end
                     AdjacencyType       = row.AdjacencyType,
                     CustomAdjacentObject= row.CustomAdjacentObject,
                     Rings               = row.Rings,
-                    DistrictModifiers   = row.DistrictModifiers,
+                    DistrictModifiers   = row.DistrictModifiers == true or row.DistrictModifiers == 1,
                     TraitType           = row.TraitType or false,
                     ModifierOwner       = row.ModifierOwner,
                     WhoIsTheOwner       = row.WhoIsTheOwner or false,
