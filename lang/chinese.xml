@@ -9726,5 +9726,143 @@
 		<Replace Tag="LOC_CCB_SAT_SAME" Language="zh_Hans_CN"><Text>请选择与当前目标不同的单元格。</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_WAIT" Language="zh_Hans_CN"><Text>正在等待选点确认…</Text></Replace>
 		<Replace Tag="LOC_CCB_SAT_RETRY" Language="zh_Hans_CN"><Text>未收到确认，请检查发射城并重试。</Text></Replace>
+		<Replace Tag="LOC_BBG_ABILITY_AOE_MELEE_NAVAL_ESCORT_CIVILIANS_NAME" Language="zh_Hans_CN">
+			<Text>海军近战单位编队时，所有编队单位将继承护卫队的 [ICON_Movement] 移动力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_ELISABETH_RAIDER_MOVE_PROMOTE_ATTACK_NAME" Language="zh_Hans_CN">
+			<Text>[ICON_PROMOTION] 升级海军袭击者单位时不会结束其回合。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_MINAS_COMBAT_REFINING_NAME" Language="zh_Hans_CN">
+			<Text>“精炼”科技后+10 [ICON_Strength] 近战攻击力、+10 [ICON_Ranged] 远程攻击力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_NO_SUPPORT_BONUS_NAME" Language="zh_Hans_CN">
+			<Text>单位不会受到支援加成。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SPEC_OPS_L1_NAME" Language="zh_Hans_CN">
+			<Text>特种部队：游侠</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SPEC_OPS_L1_DESC" Language="zh_Hans_CN">
+			<Text>在树林和雨林中移动时无 [ICON_Movement] 移动力减益。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SPEC_OPS_R1_NAME" Language="zh_Hans_CN">
+			<Text>特种部队：山地</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SPEC_OPS_R1_DESC" Language="zh_Hans_CN">
+			<Text>在丘陵中移动时无 [ICON_Movement] 移动力减益。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SPEC_OPS_L2_NAME" Language="zh_Hans_CN">
+			<Text>特种部队：哨兵</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SPEC_OPS_L2_DESC" Language="zh_Hans_CN">
+			<Text>+1视野。视野能穿过森林和丛林。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_SUPPORT_NAVAL_MELEE_NAME" Language="zh_Hans_CN">
+			<Text>+2支援加成来自每个相邻海军单位</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ABILITY_WAR_CART_ESCORT_CIVILIANS" Language="zh_Hans_CN">
+			<Text>可利用自身的高 [ICON_Movement] 移动力护送平民和支援单位。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_ALCAZAR_CULTURE_ENCAMPMENT" Language="zh_Hans_CN">
+			<Text>每相邻一个军营类区域+{1_num} [ICON_CULTURE] 文化值。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_CHANDRA_MOVEMENT_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>+1 [ICON_Movement] 移动力，来自神社（政事论）</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_CHANDRA_SIGHT_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>+1视野，来自寺庙（政事论）</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_DUMMY_RESOURCE_MACEDON_NAME" Language="zh_Hans_CN">
+			<Text>马其顿虚拟资源</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_GORGO_COMBAT_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>从你当前政体中的每一张军事槽位获得+1 [ICON_Strength] 战斗力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_HUSZAR_DISPLAY_MODIFIER" Language="zh_Hans_CN">
+			<Text>来自宗主城邦：</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_HUSZAR_NO_CITY_STATE" Language="zh_Hans_CN">
+			<Text>无</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_IGNORE_WOODS_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>陆地单位和大将军在树林和雨林中移动时无 [ICON_Movement] 移动力减益。（宗教转换）</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_IGNORE_WOODS_MBANDE_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>平民单位在树林和雨林中移动时无 [ICON_Movement] 移动力减益。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_IGNORE_WOODS_MBANDE_ABILITY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>平民单位在树林和雨林中移动时无 [ICON_Movement] 移动力减益。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_OLYMPIA_MELEE_HEAVY_CS_PER_SUZ_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>每宗主1个城邦，对阵该城邦时+1 [ICON_Strength] 战斗力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_OLYMPIA_MELEE_HEAVY_CS_PER_SUZ_ABILITY_DESC" Language="zh_Hans_CN">
+			<Text>每宗主1个城邦，对阵该城邦时+1 [ICON_Strength] 战斗力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_PTOLE_NO_MALUSES_ON_RIVER_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>通过科技或市政进入古典时期后，不会受到来自河流的 [ICON_Movement] 移动力和 [ICON_Strength] 战斗力减益。（哈庇的降临）</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_SCOTLAND_XP_RECON_MODIFIER_NAME" Language="zh_Hans_CN">
+			<Text>侦察单位获得+50%经验值。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_THEODORA_HIPPODROME_CULTURE" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_CULTURE] 文化值，来自相邻赛马场。</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_WUZETIAN_COMBAT_FROM_RECON_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>位于侦察单位3单元格范围时+3 [ICON_Strength] 战斗力。（罗织经）</Text>
+		</Replace>
+		<Replace Tag="LOC_BBG_WUZETIAN_RECON_GRANT_COMBATSTRENGTH_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>为3单元格范围内的陆地军事单位+3 [ICON_Strength] 战斗力。（罗织经）</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_ABILITY_WAR_OF_RELIGION_IDEOLOGY_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>宗教战争</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_BLACK_MARKETEER_IZ_ADJACENT_BONUS_T1_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>从相邻区域获得 +{1_num} [ICON_PRODUCTION] 生产力相邻加成（来自黑市商人）。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_BLACK_MARKETEER_IZ_ADJACENT_BONUS_T2_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>从相邻区域获得 +{1_num} [ICON_PRODUCTION] 生产力相邻加成（来自黑市商人）。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_BLACK_MARKETEER_IZ_ADJACENT_BONUS_T3_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>从相邻区域获得 +{1_num} [ICON_PRODUCTION] 生产力相邻加成（来自黑市商人）。</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_SETTLER_MOVEMENT_ABILITY_NAME" Language="zh_Hans_CN">
+			<Text>开拓者 +1 [ICON_Movement] 移动力。（马格努斯）</Text>
+		</Replace>
+		<Replace Tag="LOC_CCB_SETTLER_MOVEMENT_ABILITY_DESC" Language="zh_Hans_CN">
+			<Text>开拓者 +1 [ICON_Movement] 移动力。（马格努斯）</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_MILITARY_GA_BUFF_NAME" Language="zh_Hans_CN">
+			<Text>全民皆兵（黄金时代）</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_TRAIT_MAPUCHE_NAME" Language="zh_Hans_CN">
+			<Text>迅捷之鹰</Text>
+		</Replace>
+		<Replace Tag="LOC_ABILITY_WAR_CART_COMBAT_STRENGTH_VS_BARBS_NAME_BBG" Language="zh_Hans_CN">
+			<Text>战车对蛮族</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_TRADITIONAL_DOMINATION_VICTORY_FLAG_NAME" Language="zh_Hans_CN">
+			<Text>传统征服胜利（内部标记）</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_TRADITIONAL_DOMINATION_VICTORY_FLAG_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>传统征服胜利条件的内部标记建筑，不可建造。</Text>
+		</Replace>
+		<Replace Tag="LOC_DISTRICT_QUARRY_1_GOLD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_GOLD] 金币，来自相邻采石场。</Text>
+		</Replace>
+		<Replace Tag="LOC_DISTRICT_QUARRY_1_SCIENCE" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_SCIENCE] 科技值，来自相邻采石场。</Text>
+		</Replace>
+		<Replace Tag="LOC_DISTRICT_QUARRY_1_CULTURE" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_CULTURE] 文化值，来自相邻采石场。</Text>
+		</Replace>
+		<Replace Tag="LOC_DISTRICT_QUARRY_1_FAITH" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FAITH] 信仰值，来自相邻采石场。</Text>
+		</Replace>
+		<Replace Tag="LOC_VAN_ENCAMPMENT_BISMARK_CH" Language="zh_Hans_CN">
+			<Text>相邻商业中心提供+{1_num} [ICON_CULTURE] 文化值。</Text>
+		</Replace>
+		<Replace Tag="LOC_VAN_ENCAMPMENT_BISMARK_HANSA" Language="zh_Hans_CN">
+			<Text>相邻商业同业公会提供+{1_num} [ICON_PRODUCTION] 生产力。</Text>
+		</Replace>
 </LocalizedText>
 </GameData>
